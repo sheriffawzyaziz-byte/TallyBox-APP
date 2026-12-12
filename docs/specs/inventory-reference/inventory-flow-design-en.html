@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TallyBox — Inventory Flow Diagram (Restaurant Model)</title>
+<style>
+  :root{
+    --bg:#0b0f1a; --panel:#121829; --panel2:#0f1524; --line:#1f2a44;
+    --txt:#e6ebf5; --muted:#8b97b3; --accent:#7c6cff; --accent2:#4cc3ff;
+    --ok:#22c55e; --warn:#f59e0b; --bad:#ef4444; --chip:#1a2340;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--txt);
+       font-family:"Segoe UI",Tahoma,system-ui,sans-serif;font-size:14px}
+  header{padding:16px 20px;border-bottom:1px solid var(--line);
+         display:flex;gap:14px;align-items:center;flex-wrap:wrap;background:var(--panel2)}
+  h1{font-size:17px;margin:0}
+  .sub{color:var(--muted);font-size:12px;margin-top:3px;line-height:1.6}
+  .bar{padding:10px 20px;border-bottom:1px solid var(--line);display:flex;gap:10px;
+       align-items:center;flex-wrap:wrap;background:var(--panel)}
+  .bar label{color:var(--muted);font-size:12.5px}
+  button{background:var(--accent);color:#fff;border:0;border-radius:8px;padding:8px 14px;
+         font-family:inherit;font-size:13px;cursor:pointer}
+  button.ghost{background:transparent;border:1px solid var(--line);color:var(--txt)}
+  select{background:var(--chip);color:var(--txt);border:1px solid var(--line);
+         border-radius:8px;padding:7px 10px;font-family:inherit}
+  .banner{margin:14px 20px 0;padding:12px 14px;border:1px solid #5b2b3a;background:#2a1220;
+          border-radius:10px;color:#ffd7de;font-size:13px;line-height:1.9}
+  .banner b{color:#fff}
+  .layout{display:grid;grid-template-columns:340px 1fr;gap:14px;padding:14px 20px}
+  @media(max-width:980px){.layout{grid-template-columns:1fr}}
+  .rail{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;
+        max-height:74vh;overflow:auto;position:relative}
+  .rail::before{content:"";position:absolute;top:14px;bottom:14px;left:26px;width:2px;
+        background:linear-gradient(180deg,var(--accent),var(--accent2));opacity:.35}
+  .zone{margin:10px 0 6px;font-size:11px;letter-spacing:.4px;color:var(--accent2);
+        font-weight:700;padding-left:34px;text-transform:uppercase}
+  .stage{position:relative;display:flex;gap:10px;align-items:flex-start;padding:8px 6px 8px 8px;
+         border-radius:10px;cursor:pointer;border:1px solid transparent}
+  .stage:hover{background:#16203a}
+  .stage.sel{background:#1b2450;border-color:var(--accent)}
+  .stage.active{background:#221a4d;border-color:var(--accent2);box-shadow:0 0 0 1px var(--accent2)}
+  .dot{flex:0 0 22px;height:22px;border-radius:50%;background:var(--chip);border:1px solid var(--line);
+       display:grid;place-items:center;font-size:11px;color:var(--muted);z-index:1}
+  .stage.active .dot{background:var(--accent2);color:#04121f;border-color:var(--accent2)}
+  .stage.done .dot{background:#123a24;border-color:var(--ok);color:#7ee2a3}
+  .stage.miss .dot{background:#3a1420;border-color:var(--bad);color:#ff9aa8}
+  .stage.part .dot{background:#3a2c10;border-color:var(--warn);color:#ffd37e}
+  .st-body b{font-size:13px}
+  .st-body small{display:block;color:var(--muted);margin-top:2px;line-height:1.5}
+  .tag{display:inline-block;font-size:10px;padding:1px 7px;border-radius:20px;margin-top:4px}
+  .tag.ok{background:#123a24;color:#7ee2a3}.tag.part{background:#3a2c10;color:#ffd37e}
+  .tag.miss{background:#3a1420;color:#ff9aa8}
+  .detail{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+  .detail h2{margin:0 0 4px;font-size:16px}
+  .kv{display:grid;grid-template-columns:160px 1fr;gap:6px 12px;margin:12px 0;font-size:13px}
+  .kv div:nth-child(odd){color:var(--muted)}
+  .pill{display:inline-block;background:var(--chip);border:1px solid var(--line);
+        border-radius:6px;padding:2px 8px;margin:2px;font-size:12px;color:#c9d4ee}
+  .effect{border-left:3px solid var(--accent);background:#141b31;padding:10px 12px;
+          border-radius:0 8px 8px 0;margin:10px 0;line-height:1.8;font-size:13px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:0 20px 14px}
+  @media(max-width:980px){.grid2{grid-template-columns:1fr}}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px}
+  .card h3{margin:0 0 10px;font-size:14px;color:var(--accent2)}
+  table{width:100%;border-collapse:collapse;font-size:12px}
+  th,td{padding:6px 7px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+  th{color:var(--muted);font-weight:600;background:var(--panel2);position:sticky;top:0}
+  td.num{font-variant-numeric:tabular-nums}
+  .kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}
+  .kpi div{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px}
+  .kpi small{color:var(--muted);display:block;font-size:11px}
+  .kpi b{font-size:16px}
+  .in{color:#7ee2a3}.out{color:#ff9aa8}
+  .badtab{display:none}
+  .showbad .goodtab{display:none}
+  .showbad .badtab{display:block}
+  .wrong{border:1px dashed var(--bad);border-radius:10px;padding:10px 12px;margin:8px 0;background:#200f16}
+  .wrong b{color:#ff9aa8}
+  .wrong p{margin:6px 0 0;color:#ffc9d2;font-size:12.5px;line-height:1.8}
+  canvas{width:100%;height:190px;background:var(--panel2);border:1px solid var(--line);border-radius:10px}
+  .foot{padding:0 20px 24px;color:var(--muted);font-size:11.5px;line-height:1.9}
+  .foot a{color:#7c9cff}
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>Inventory Flow Diagram — Restaurant Model (Supplier → Valuation Report)</h1>
+    <div class="sub">Interactive discussion model · Unit of tracking is the <b>raw material</b>, never the menu item ·
+      every stock in/out is produced by a <b>document</b>, never a manual balance edit</div>
+  </div>
+</header>
+
+<div class="bar">
+  <button id="play">▶ Run simulation</button>
+  <button id="reset" class="ghost">↺ Reset</button>
+  <label>Speed
+    <select id="speed">
+      <option value="1400">Slow</option>
+      <option value="800" selected>Normal</option>
+      <option value="350">Fast</option>
+    </select>
+  </label>
+  <button id="toggleModel" class="ghost">Show the wrong model (supermarket)</button>
+  <span class="pill" id="status">Ready</span>
+</div>
+
+<div class="banner">
+  <b>Structural risks from the Phase 1 audit plus your field observations:</b>
+  ① There is no <b>actual Receiving document</b> linking stock entry to a supplier, invoice and unit cost — entry today behaves like a balance edit.
+  ② The <b>sales catalogue is mixed with the inventory catalogue</b> (pizza and omelette are being counted as stock items).
+  ③ Therefore stages <b>3 → 8</b> of the flow rest on an unsound foundation, and everything downstream (stocktake, valuation) inherits the drift.
+</div>
+
+<div class="layout">
+  <div class="rail" id="rail"></div>
+  <div class="detail" id="detail"></div>
+</div>
+
+<div class="grid2">
+  <div class="card">
+    <h3>Live simulation — Flour (kg) · single branch</h3>
+    <div class="kpi" id="kpis"></div>
+    <div style="height:10px"></div>
+    <canvas id="chart" width="900" height="190"></canvas>
+    <div class="sub" style="margin-top:6px">Bars = quantity balance · Line = weighted average cost (WAC)</div>
+  </div>
+
+  <div class="card">
+    <h3>Automatically generated movement ledger</h3>
+    <div style="max-height:330px;overflow:auto">
+      <table id="ledger">
+        <thead><tr>
+          <th>#</th><th>Document</th><th>Movement</th>
+          <th>In</th><th>Out</th><th>Unit cost</th><th>Balance</th><th>WAC</th>
+        </tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<div class="grid2 goodtab">
+  <div class="card">
+    <h3>Stage 15 — Valuation and price drift</h3>
+    <div id="valuation" class="sub">Run the simulation to see the result.</div>
+  </div>
+  <div class="card">
+    <h3>Cost outputs (COGS)</h3>
+    <div id="cogs" class="sub">—</div>
+  </div>
+</div>
+
+<div class="badtab">
+  <div class="card" style="margin:0 20px 14px">
+    <h3 style="color:#ff9aa8">The wrong model — treating a restaurant as a supermarket</h3>
+    <div class="wrong"><b>① Buying a ready-made pizza as an "inventory item"</b>
+      <p>A restaurant does not buy pizza; it buys flour, eggs, yeast, tomato, onion, mushroom and processed meats. Letting a sales item enter stock produces a PURCHASE movement with no supplier, no invoice and no real unit cost.</p></div>
+    <div class="wrong"><b>② Counting finished dishes on a "shelf"</b>
+      <p>Stocktake must count raw materials in the store, not baked pizza. Counting pizza produces phantom variances and consumes the accountant's time with no accounting value.</p></div>
+    <div class="wrong"><b>③ Editing the balance manually with no document</b>
+      <p>Without a receiving document there is no invoice reference, no audit trail and no correct WAC effect — so inventory value and COGS are not auditable.</p></div>
+    <div class="wrong"><b>④ Cost of sale = today's purchase price</b>
+      <p>Editing the purchase price tomorrow rewrites yesterday's cost of sales retroactively (historical cost drift) — the highest financial risk identified in the Phase 1 audit.</p></div>
+    <div class="wrong"><b>⑤ Waste stays hidden and does not deduct ingredients</b>
+      <p>Voiding a prepared item must produce a WasteLog plus a WASTE movement on its ingredients; otherwise the book balance inflates and reorder alerts fire falsely.</p></div>
+  </div>
+</div>
+
+<div class="foot">
+  Comparison sources: Toast (xtraCHEF), TouchBistro, Lightspeed Restaurant, Square/MarketMan —
+  <a href="https://pos.toasttab.com/products/inventory-management">Toast Inventory</a> ·
+  <a href="https://www.touchbistro.com/inventory-management">TouchBistro Inventory</a> ·
+  <a href="https://www.lightspeedhq.com/blog/what-is-inventory-management">Lightspeed</a> ·
+  <a href="https://squareup.com/us/en/point-of-sale/features/inventory-management">Square Inventory</a>
+  <br>Discussion artefact — not code shipped in the project.
+</div>
+
+<script>
+const ZONES = {
+  A:"A. Entry into stock (documents)",
+  B:"B. Storage and recipe",
+  C:"C. Issue and consumption",
+  D:"D. Stocktake, adjustments, transfers",
+  E:"E. Valuation and reporting"
+};
+const STAGES = [
+ {id:1,z:"A",t:"Supplier",d:"Master record: contacts, terms, supply items",doc:"Supplier master record",own:"Purchasing",
+  fields:["Supplier name","Contact details","Payment terms","Supplied items"],mv:"—",
+  fx:"No movement; it is the reference data behind every entry document",
+  st:"part",note:"Supplier settings exist in the system, but the supplier model and vendor performance were not audited in Phase 1."},
+ {id:2,z:"A",t:"Purchase Order",d:"The request sent to the supplier before delivery",doc:"Purchase Order",own:"Purchasing",
+  fields:["Supplier","Item","Ordered qty","Order unit","Agreed price"],mv:"—",
+  fx:"No stock movement; it is a commitment only",
+  st:"miss",note:"The system has a PurchaseInvoice, but the Phase 1 audit found no prior purchase-order document."},
+ {id:3,z:"A",t:"Actual Receiving",doc:"Receiving note / supplier invoice",own:"Storekeeper",
+  d:"The heart of the process: what actually arrived, at what price, in what unit",
+  fields:["Invoice number","Supplier","Receiving branch","Receiving unit (case / pallet)","Conversion factor to stock unit","Quantity actually received","Unit cost at time of receipt"],
+  mv:"— (source of the next movement)",fx:"Generates a PURCHASE movement automatically and updates WAC",
+  st:"miss",note:"Missing: stock today enters with no receiving document and no unit conversion — this is the core problem."},
+ {id:4,z:"A",t:"Purchase movement + WAC update",d:"Records the inflow and its unit cost",doc:"InventoryMovement (PURCHASE)",own:"System (automatic)",
+  fields:["qty_in","unit_cost","balance_after","branch"],mv:"PURCHASE",
+  fx:"WAC = (old qty × old WAC + received qty × receipt price) ÷ new qty",
+  st:"part",note:"Movement exists, but receipts were not costed at posting time; Phase 4 added WAC on costed receipts — conditional on a real receiving document existing."},
+ {id:5,z:"B",t:"Raw-material store",d:"Stock balance per branch (flour, eggs, yeast, tomato, onion, mushroom, processed meats)",doc:"Stock balance",own:"Storekeeper",
+  fields:["Inventory items only — no sales items","Branch","Balance = Σ(qty_in − qty_out)"],mv:"—",
+  fx:"Source of the balance for every later movement",
+  st:"part",note:"The structure exists but the catalogue is mixed: sales items (pizza / omelette) are counted as stock items."},
+ {id:6,z:"B",t:"Recipe",d:"Links a menu item to its raw-material components",doc:"RecipeIngredient",own:"Chef / menu",
+  fields:["Menu item","Ingredient","Quantity (4 decimals)","Ingredient unit"],mv:"—",
+  fx:"Defines the quantities consumed by each sale",
+  st:"done",note:"Implemented; 4-decimal precision, protected in Phase 2 by 6-decimal movement precision."},
+ {id:7,z:"C",t:"Sale of a menu item (POS)",d:"The sale itself — the finished dish carries no balance",doc:"RestaurantOrder / SalesInvoice",own:"Cashier",
+  fields:["Menu item","Quantity","Branch","Preparation state"],mv:"—",
+  fx:"A trigger for consumption only; the pizza itself is not stock",
+  st:"done",note:"POS is fully independent of whether the inventory module is enabled — the principle you insisted on."},
+ {id:8,z:"C",t:"Automatic consumption + cost snapshot",d:"Deduct ingredients and freeze cost at time of sale",doc:"SALE movements + unit_cost_snapshot",own:"System (automatic)",
+  fields:["Consumed quantity","WAC at time of sale","Branch"],mv:"SALE",
+  fx:"COGS = Σ(sold quantity × WAC at time of sale)",
+  st:"done",note:"Implemented in Phase 2 (recipe consumption) plus Phase 4 (cost snapshot)."},
+ {id:9,z:"C",t:"Operational waste",d:"Voiding a prepared item or spoilage in the kitchen",doc:"WasteLog",own:"Kitchen",
+  fields:["Ingredient","Quantity","Reason","User","Branch","Source void"],mv:"WASTE",
+  fx:"Deducted from stock even when negative-stock blocking is enabled; excluded from COGS",
+  st:"done",note:"Implemented in Phase 2 — one of the most severe gaps in the Phase 1 audit."},
+ {id:10,z:"C",t:"Sales return",d:"Item returned → restock or discard",doc:"SalesReturnItem / OrderReturnItem",own:"Cashier",
+  fields:["restock = true/false","waste","Return cost snapshot"],mv:"RETURN or WASTE",
+  fx:"A restock increases stock at the original sale cost; a discard only adds to the WasteLog",
+  st:"done",note:"Implemented in Phase 2 (per line, restock defaults to true)."},
+ {id:11,z:"D",t:"Stocktake session",d:"Physical count of raw materials per branch",doc:"StocktakeSession + StocktakeItem",own:"Storekeeper",
+  fields:["Branch","Counter","Status","expected vs counted","Variance"],mv:"—",
+  fx:"Records the variance only — it does not touch stock before approval",
+  st:"done",note:"Implemented in Phase 3 with snapshots and partial counts."},
+ {id:12,z:"D",t:"Variance approval",d:"An authorised accountant approves before posting",doc:"Approval + AuditLog",own:"Accountant (inventory.approve_stocktake)",
+  fields:["Approver","Timestamp","Variance threshold"],mv:"—",
+  fx:"Unlocks posting of the adjustment movement",
+  st:"done",note:"Implemented in Phase 3; the permission is granted to accountant roles only."},
+ {id:13,z:"D",t:"Adjustment movement",d:"Posts the approved variance to the balance",doc:"InventoryMovement (ADJUSTMENT)",own:"System (automatic)",
+  fields:["before / counted / difference","actor","notes"],mv:"ADJUSTMENT",
+  fx:"Corrects the balance and records the actor and time",
+  st:"done",note:"Implemented; before Phase 3 a spot check posted the adjustment directly with no approval."},
+ {id:14,z:"D",t:"Inter-branch transfer",d:"Dispatch from one branch and receive at another",doc:"InventoryTransfer",own:"Both storekeepers",
+  fields:["Source branch","Destination branch","Quantity","Status"],mv:"TRANSFER_OUT on dispatch / TRANSFER_IN on receipt",
+  fx:"Dispatch reduces the source immediately; receipt is idempotent",
+  st:"done",note:"Implemented in Phase 3; the decision (deduct at dispatch) is documented."},
+ {id:15,z:"E",t:"Valuation and reports",d:"Inventory value, cost of goods and alerts",doc:"Valuation / COGS / cost-profit reports",own:"Management and accounting",
+  fields:["Value = balance × WAC","COGS from snapshots","Below-threshold alerts","Value hidden without permission"],mv:"—",
+  fx:"An auditable report based on history rather than the current purchase price",
+  st:"done",note:"Implemented in Phases 4–5; shows “Not available” when cost coverage is incomplete."}
+];
+
+const SIM = [
+ {s:1, type:"OPENING", doc:"Approved opening count", note:"Documented opening balance", qtyIn:20, cost:18.00},
+ {s:3, type:"PURCHASE", doc:"Supplier invoice #P-1001", note:"Receiving 50 kg flour", qtyIn:50, cost:20.00},
+ {s:3, type:"PURCHASE", doc:"Supplier invoice #P-1002", note:"Supplier price increase", qtyIn:30, cost:25.00},
+ {s:7, type:"SALE", doc:"POS — 10 pizzas", note:"Recipe: 0.3 kg flour × 10", qtyOut:3.0},
+ {s:9, type:"WASTE", doc:"WasteLog — spoilage", note:"Operational waste (outside COGS)", qtyOut:1.0},
+ {s:10,type:"RETURN", doc:"Customer return — restock", note:"Returned at original sale cost", qtyIn:0.6},
+ {s:14,type:"TRANSFER_OUT", doc:"Transfer #T-7 → Branch 2", note:"Deducted at dispatch", qtyOut:5.0},
+ {s:11,type:"STOCKTAKE", doc:"Stocktake session — counted 90.6", note:"Variance pending approval", counted:90.6},
+ {s:12,type:"APPROVAL", doc:"Accountant approval", note:"Posting the approved variance", qtyOut:0},
+ {s:15,type:"VALUATION", doc:"Valuation report", note:"Balance × WAC"}
+];
+
+const rail = document.getElementById("rail");
+let lastZone = "";
+STAGES.forEach(st=>{
+  if(st.z!==lastZone){ lastZone=st.z;
+    rail.insertAdjacentHTML("beforeend",`<div class="zone">${ZONES[st.z]}</div>`); }
+  rail.insertAdjacentHTML("beforeend",`
+   <div class="stage ${st.st}" data-id="${st.id}" onclick="sel(${st.id})">
+     <div class="dot">${st.id}</div>
+     <div class="st-body"><b>${st.t}</b><small>${st.d}</small>
+       <span class="tag ${st.st}">${st.st==="done"?"Shipped":st.st==="part"?"Partial":"Missing / unverified"}</span>
+     </div>
+   </div>`);
+});
+
+function sel(id){
+  document.querySelectorAll(".stage").forEach(e=>e.classList.toggle("sel",+e.dataset.id===id));
+  const s = STAGES.find(x=>x.id===id);
+  document.getElementById("detail").innerHTML = `
+    <h2>${s.id}. ${s.t}</h2>
+    <div class="sub">${s.d}</div>
+    <div class="kv">
+      <div>Document</div><div>${s.doc}</div>
+      <div>Owner</div><div>${s.own}</div>
+      <div>Resulting movement</div><div>${s.mv}</div>
+      <div>Accounting effect</div><div>${s.fx}</div>
+      <div>Key fields</div><div>${s.fields.map(f=>`<span class="pill">${f}</span>`).join("")}</div>
+    </div>
+    <div class="effect"><b>Current state in TallyBox:</b> ${s.note}</div>`;
+}
+sel(3);
+
+let qty=0, val=0, wac=0, cogs=0, waste=0, variance=0, step=0, timer=null;
+const tbody=document.querySelector("#ledger tbody");
+const f2=n=>n.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
+const f6=n=>n.toLocaleString("en-US",{minimumFractionDigits:6,maximumFractionDigits:6});
+const series={qty:[],wac:[]};
+
+function ledgerRow(r){
+  tbody.insertAdjacentHTML("beforeend",`<tr>
+    <td>${r.n}</td><td>${r.doc}<div style="color:var(--muted);font-size:11px">${r.note}</div></td>
+    <td>${r.type}</td>
+    <td class="num in">${r.qIn? "+ "+f2(r.qIn):"—"}</td>
+    <td class="num out">${r.qOut? "− "+f2(r.qOut):"—"}</td>
+    <td class="num">${r.cost!=null?f6(r.cost):"—"}</td>
+    <td class="num">${f2(qty)}</td><td class="num">${f6(wac)}</td></tr>`);
+}
+function kpis(){
+  document.getElementById("kpis").innerHTML = `
+   <div><small>Closing balance (kg)</small><b>${f2(qty)}</b></div>
+   <div><small>Current WAC</small><b>${f6(wac)}</b></div>
+   <div><small>Inventory value (WAC)</small><b>${f2(val)}</b></div>
+   <div><small>Sales COGS</small><b>${f2(cogs)}</b></div>
+   <div><small>Operational waste (outside COGS)</small><b>${f2(waste)}</b></div>
+   <div><small>Approved count variance</small><b>${f2(variance)}</b></div>`;
+}
+function draw(){
+  const c=document.getElementById("chart"), x=c.getContext("2d");
+  x.clearRect(0,0,c.width,c.height);
+  const n=series.qty.length; if(!n) return;
+  const maxQ=Math.max(...series.qty)*1.15||1,
+        maxW=Math.max(...series.wac)*1.15||1,
+        minW=Math.min(...series.wac)*0.85;
+  const W=c.width,H=c.height,pad=30,bw=(W-pad*2)/Math.max(n,1);
+  x.strokeStyle="#1f2a44"; x.beginPath(); x.moveTo(pad,H-20); x.lineTo(W-20,H-20); x.stroke();
+  series.qty.forEach((q,i)=>{
+    const h=(q/maxQ)*(H-60);
+    x.fillStyle="rgba(124,108,255,.55)";
+    x.fillRect(pad+i*bw+4, H-20-h, bw-10, h);
+  });
+  x.strokeStyle="#4cc3ff"; x.lineWidth=2; x.beginPath();
+  series.wac.forEach((w,i)=>{
+    const y=H-20-((w-minW)/((maxW-minW)||1))*(H-60);
+    const px=pad+i*bw+bw/2;
+    i?x.lineTo(px,y):x.moveTo(px,y);
+  });
+  x.stroke();
+  x.fillStyle="#8b97b3"; x.font="11px Tahoma";
+  x.fillText("Quantity ↑",6,20); x.fillText("WAC ↑",6,36);
+}
+function apply(st){
+  const n=tbody.rows.length+1; let row={n,doc:st.doc,note:st.note,type:st.type};
+  switch(st.type){
+    case "OPENING":
+    case "PURCHASE":
+      qty+=st.qtyIn; val+=st.qtyIn*st.cost; wac=val/qty;
+      row.qIn=st.qtyIn; row.cost=st.cost; break;
+    case "SALE":
+      val-=st.qtyOut*wac; cogs+=st.qtyOut*wac; qty-=st.qtyOut;
+      row.qOut=st.qtyOut; row.cost=wac; break;
+    case "WASTE":
+      val-=st.qtyOut*wac; waste+=st.qtyOut*wac; qty-=st.qtyOut;
+      row.qOut=st.qtyOut; row.cost=wac; break;
+    case "RETURN":
+      qty+=st.qtyIn; val+=st.qtyIn*wac; row.qIn=st.qtyIn; row.cost=wac; break;
+    case "TRANSFER_OUT":
+      val-=st.qtyOut*wac; qty-=st.qtyOut; row.qOut=st.qtyOut; row.cost=wac; break;
+    case "STOCKTAKE": {
+      const diff=st.counted-qty;
+      row.note=`Pending variance: ${diff>0?"+":""}${f2(diff)} kg — awaiting accountant approval (not posted)`;
+      row.cost=null; break; }
+    case "APPROVAL": {
+      const diff=st.counted-qty;
+      if(Math.abs(diff)>1e-9){
+        qty=st.counted; val=qty*wac; variance+=Math.abs(diff)*wac;
+        row.type="ADJUSTMENT";
+        row.qOut=diff<0?Math.abs(diff):0; row.qIn=diff>0?diff:0; row.cost=wac;
+        row.note="Posting the approved variance";
+      }
+      break; }
+    case "VALUATION":
+      row.cost=null; row.note=`${f2(qty)} × ${f6(wac)} = ${f2(val)}`; break;
+  }
+  ledgerRow(row); series.qty.push(qty); series.wac.push(wac); kpis(); draw();
+  document.querySelectorAll(".stage").forEach(e=>{
+    if(+e.dataset.id===st.s){ e.classList.add("active"); }
+  });
+  if(st.type==="VALUATION"){
+    const curPrice=25.00, drift=qty*curPrice-val, pct=(val?drift/val*100:0);
+    document.getElementById("valuation").innerHTML =
+      `<b style="color:#fff">True inventory value (WAC):</b> ${f2(qty)} kg × ${f6(wac)} = <b class="in">${f2(val)}</b>
+       <br><b style="color:#fff">If today's purchase price were used (${f2(curPrice)}):</b> ${f2(qty*curPrice)}
+       <br><b style="color:#ff9aa8">Phantom retroactive drift:</b> +${f2(drift)} (+${f2(pct)}%) — exactly what happened before Phase 4.`;
+    document.getElementById("cogs").innerHTML =
+      `<b style="color:#fff">Sales COGS (from snapshots):</b> ${f2(cogs)}
+       <br><b style="color:#fff">Operational waste (outside COGS):</b> ${f2(waste)}
+       <br><b style="color:#fff">Approved count variance:</b> ${f2(variance)}
+       <br><b style="color:#fff">Flour cost per pizza:</b> 0.3 × ${f6(wac)} = <b>${f2(0.3*wac)}</b>`;
+  }
+}
+SIM.forEach(s=>{ if(s.type==="APPROVAL") s.counted = SIM.find(x=>x.type==="STOCKTAKE").counted; });
+
+function tick(){
+  if(step>=SIM.length){ stop("Cycle complete — review valuation and drift below"); return; }
+  apply(SIM[step]); step++;
+  document.getElementById("status").textContent = `Step ${step}/${SIM.length}`;
+}
+function stop(msg){ clearInterval(timer); timer=null;
+  document.getElementById("play").textContent="▶ Run simulation";
+  document.getElementById("status").textContent=msg||"Stopped"; }
+document.getElementById("play").onclick=()=>{
+  if(timer){ stop("Paused"); return; }
+  if(step>=SIM.length) resetSim();
+  document.getElementById("play").textContent="⏸ Pause";
+  document.getElementById("status").textContent="Running…";
+  timer=setInterval(tick,+document.getElementById("speed").value); tick();
+};
+function resetSim(){
+  stop("Ready"); step=0; qty=0; val=0; wac=0; cogs=0; waste=0; variance=0;
+  tbody.innerHTML=""; series.qty.length=0; series.wac.length=0;
+  document.getElementById("valuation").innerHTML="Run the simulation to see the result.";
+  document.getElementById("cogs").textContent="—"; kpis(); draw();
+  document.querySelectorAll(".stage").forEach(e=>e.classList.remove("active"));
+}
+document.getElementById("reset").onclick=resetSim;
+document.getElementById("toggleModel").onclick=e=>{
+  document.body.classList.toggle("showbad");
+  e.target.textContent = document.body.classList.contains("showbad")
+    ? "Back to the correct model (restaurant)" : "Show the wrong model (supermarket)";
+};
+kpis(); draw();
+</script>
+</body>
+</html>

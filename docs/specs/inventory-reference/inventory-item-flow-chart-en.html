@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inventory Item Flow Chart — Restaurant Model</title>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11.17.2/dist/mermaid.min.js"></script>
+<style>
+  body{font-family:"Segoe UI",Tahoma,system-ui,sans-serif;background:#0b0f1a;color:#e6ebf5;margin:0;padding:20px}
+  header{padding-bottom:16px;border-bottom:1px solid #1f2a44;margin-bottom:20px}
+  h1{font-size:20px;margin:0 0 4px 0}
+  .sub{font-size:13px;color:#8b97b3}
+  .mermaid{background:#121829;border:1px solid #1f2a44;border-radius:12px;padding:16px;margin-bottom:24px}
+  table{width:100%;border-collapse:collapse;font-size:13px;margin-top:12px}
+  th,td{padding:7px 9px;border-bottom:1px solid #1f2a44;text-align:left}
+  th{color:#7c6cff;background:#0f1524}
+  .badge{display:inline-block;font-size:11px;padding:1px 7px;border-radius:10px;color:#fff}
+  .b-doc{background:#1b2450;border-color:#7c6cff}
+  .b-movement{background:#123a24;border-color:#22c55e}
+  .b-balance{background:#1a2c4d;border-color:#4cc3ff}
+  .b-report{background:#3a1420;border-color:#ef4444}
+  .note{font-size:12px;color:#ff9aa8;background:#200f16;border-radius:8px;padding:10px 12px;margin-top:16px}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Inventory Item Flow Chart — Restaurant Model (Supplier to Report)</h1>
+  <div class="sub">Track raw materials, not sales items · Every stock in/out is produced by a source document</div>
+</header>
+
+<div class="mermaid">
+  flowchart TD
+    classDef doc fill:#1b2450,stroke:#7c6cff,color:#fff,stroke-width:2px
+    classDef movement fill:#123a24,stroke:#22c55e,color:#fff,stroke-width:2px
+    classDef balance fill:#1a2c4d,stroke:#4cc3ff,color:#fff,stroke-width:2px
+    classDef report fill:#3a1420,stroke:#ef4444,color:#fff,stroke-width:2px
+    classDef decision fill:#3a2c10,stroke:#f59e0b,color:#fff,stroke-width:2px
+
+    A[1. Supplier &amp; Purchase Order] --> B[2. Actual Receiving<br/>Receiving Document]
+    B --> C[3. Purchase Movement +<br/>WAC Update]
+    C --> D[4. Raw-material Store<br/>Balance per Branch]
+    D --> E[5. Recipe Linkage]
+    E --> F[6. Sale – POS /<br/>Sales Order]
+    F --> G[Automatic Consumption<br/>+ Cost Snapshot]
+    G --> H{Operational Waste?}
+    H -- Yes --> I[7. WasteLog<br/>WASTE Movement]
+    H -- No --> J
+    J[8. Sales Return] --> K{Restock or Discard?}
+    K -- Restock --> L[RETURN Movement<br/>Add back to stock]
+    K -- Discard --> M[WASTE Movement<br/>No stock recovery]
+    L --> N[9. Stocktake Session<br/>Expected vs Counted]
+    M --> N
+    I --> N
+    N --> O[10. Variance Approval<br/>Accountant authorized]
+    O --> P[11. Adjustment Movement<br/>ADJUSTMENT posted]
+    P --> Q[12. Inter-branch Transfer<br/>TRANSFER_OUT / TRANSFER_IN]
+    Q --> R[13. Valuation &amp; Cost-Profit<br/>Reports]
+
+    class A,B doc
+    class C movement
+    class D,E balance
+    class F,G,H decision
+    class I,J,K,L,M movement
+    class N,O,P,Q,R report
+</div>
+
+<table>
+  <thead>
+    <tr><th>#</th><th>Stage</th><th>Document / Source</th><th>Owner</th><th>Accounting Type</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>1</td><td>Supplier &amp; Purchase Order</td><td>Purchase Order</td><td>Purchasing</td><td>Financial commitment</td></tr>
+    <tr><td>2</td><td>Actual Receiving</td><td>Receiving note + Supplier invoice</td><td>Storekeeper</td><td>Primary source of movement</td></tr>
+    <tr><td>3</td><td>Purchase Movement + WAC Update</td><td>InventoryMovement (PURCHASE)</td><td>System (automatic)</td><td>Stock-in + receipt cost</td></tr>
+    <tr><td>4</td><td>Raw-material Store</td><td>Stock Balance</td><td>Storekeeper</td><td>Available balance per branch</td></tr>
+    <tr><td>5</td><td>Recipe Linkage</td><td>RecipeIngredient</td><td>Chef / Menu</td><td>Defines ingredients and quantities</td></tr>
+    <tr><td>6</td><td>Sale – POS / Sales Order</td><td>SalesInvoice / RestaurantOrder</td><td>Cashier</td><td>Consumption trigger only</td></tr>
+    <tr><td>7</td><td>Automatic Consumption + Cost Snapshot</td><td>SALE movement + unit_cost_snapshot</td><td>System (automatic)</td><td>COGS = quantity × WAC at time of sale</td></tr>
+    <tr><td>8</td><td>Operational Waste</td><td>WasteLog</td><td>Kitchen</td><td>WASTE movement (outside COGS)</td></tr>
+    <tr><td>9</td><td>Sales Return</td><td>SalesReturnItem / OrderReturnItem</td><td>Cashier</td><td>Restock or discard</td></tr>
+    <tr><td>10</td><td>Stocktake Session</td><td>StocktakeSession + StocktakeItem</td><td>Storekeeper</td><td>Physical count vs system balance</td></tr>
+    <tr><td>11</td><td>Variance Approval</td><td>Accountant approval + Audit trail</td><td>Authorized accountant</td><td>Post variance only after approval</td></tr>
+    <tr><td>12</td><td>Adjustment Movement</td><td>InventoryMovement (ADJUSTMENT)</td><td>System (automatic)</td><td>Correct balance + record actor/time</td></tr>
+    <tr><td>13</td><td>Inter-branch Transfer</td><td>InventoryTransfer</td><td>Both storekeepers</td><td>TRANSFER_OUT then TRANSFER_IN</td></tr>
+    <tr><td>14</td><td>Valuation &amp; Cost-Profit Reports</td><td>Valuation / COGS / cost-profit reports</td><td>Management &amp; Accounting</td><td>Balance × WAC + COGS snapshots</td></tr>
+  </tbody>
+</table>
+
+<div class="note"><b>Key note:</b> The flow assumes separate catalogues: <b>Sales Catalogue</b> (pizza, omelette...) carries no stock balance, and the <b>Inventory Catalogue</b> (flour, eggs, tomato...) is the only one that moves through these stages. Mixing the two catalogues breaks WAC, COGS, and stocktake integrity.</div>
+
+<script>mermaid.initialize({startOnLoad:true,theme:'dark',securityLevel:'loose'});</script>
+</body>
+</html>
