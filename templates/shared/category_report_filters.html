@@ -1,0 +1,56 @@
+{% load i18n %}
+<form method="get" class="card shadow-sm border-0 mb-4">
+    <div class="card-body d-flex flex-wrap align-items-end gap-3">
+        {% if date_filters %}
+            <input type="hidden" name="date_from" value="{{ date_filters.date_from_value }}">
+            <input type="hidden" name="date_to" value="{{ date_filters.date_to_value }}">
+        {% endif %}
+        {% if filters.branch %}<input type="hidden" name="branch" value="{{ filters.branch }}">{% endif %}
+        <div>
+            <label for="report-major-category" class="form-label">{% trans "Major category" %}</label>
+            <select id="report-major-category" name="major_category" class="form-select">
+                <option value="">{% trans "All major categories" %}</option>
+                {% for major in category_filters.major_categories %}
+                    <option value="{{ major.pk }}" {% if category_filters.major_id == major.pk|stringformat:"s" %}selected{% endif %}>{{ major.name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div>
+            <label for="report-family-category" class="form-label">{% trans "Family category" %}</label>
+            <select id="report-family-category" name="family_category" class="form-select">
+                <option value="">{% trans "All family categories" %}</option>
+                {% for family in category_filters.family_categories %}
+                    <option value="{{ family.pk }}" data-major="{{ family.major_category_id|default_if_none:'' }}" {% if category_filters.family_id == family.pk|stringformat:"s" %}selected{% endif %}>{% if family.major_category %}{{ family.major_category.name }}{% else %}{% trans "Unassigned" %}{% endif %} / {{ family.name_ar }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        {% if category_filters.products %}
+        <div>
+            <label for="report-product" class="form-label">{% trans "Product" %}</label>
+            <select id="report-product" name="product" class="form-select">
+                <option value="">{% trans "All products" %}</option>
+                {% for product in category_filters.products %}
+                    <option value="{{ product.pk }}" {% if filters.product == product.pk|stringformat:"s" %}selected{% endif %}>{{ product.name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        {% endif %}
+        <button type="submit" class="btn btn-outline-primary">{% trans "Filter" %}</button>
+        <a href="{{ request.path }}" class="btn btn-outline-secondary">{% trans "Clear" %}</a>
+    </div>
+</form>
+<script>
+const reportMajorCategory = document.getElementById("report-major-category");
+const reportFamilyCategory = document.getElementById("report-family-category");
+function filterReportFamilies() {
+    for (const option of reportFamilyCategory.options) {
+        if (!option.value) continue;
+        const visible = !reportMajorCategory.value ||
+            option.dataset.major === reportMajorCategory.value;
+        option.hidden = !visible;
+        if (!visible && option.selected) reportFamilyCategory.value = "";
+    }
+}
+reportMajorCategory.addEventListener("change", filterReportFamilies);
+filterReportFamilies();
+</script>

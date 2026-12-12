@@ -1,0 +1,15 @@
+{% load i18n %}
+<div class="export-toolbar no-print d-flex flex-wrap gap-2 mb-3">
+    <button type="button" class="btn btn-outline-primary" data-print-document{% if print_language_for_export %} data-print-language{% endif %}>
+        <i class="bi bi-printer"></i>
+        {% trans "Print" %}
+    </button>
+    <button type="button" class="btn btn-outline-success" data-export-excel>
+        <i class="bi bi-file-earmark-excel"></i>
+        {% trans "Export to Excel" %}
+    </button>
+    <button type="button" class="btn btn-outline-danger" data-print-document{% if print_language_for_export %} data-print-language{% endif %}>
+        <i class="bi bi-file-earmark-pdf"></i>
+        {% trans "Print / Save as PDF" %}
+    </button>
+</div>

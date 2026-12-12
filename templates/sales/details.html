@@ -1,0 +1,185 @@
+{% extends "layouts/base.html" %}
+{% load humanize i18n %}
+
+{% block content %}
+
+<h3 class="mb-4">
+    Sales invoice
+    {{ invoice.invoice_no }}
+</h3>
+{% with print_language_for_export=True %}
+{% include "shared/export_toolbar.html" %}
+{% endwith %}
+
+<div class="card shadow-sm border-0">
+
+    <div class="card-body">
+
+        <div class="row">
+
+            <div class="col-md-3">
+                <strong>Customer</strong>
+                <br>
+                {{ invoice.customer }}
+            </div>
+
+            <div class="col-md-2">
+                <strong>Subtotal</strong>
+                <br>
+                {{ invoice.invoice_total|floatformat:2|intcomma }}
+            </div>
+
+            {% if invoice.is_charge_enabled %}
+            <div class="col-md-2">
+                <strong>Service charge ({{ invoice.charge_rate|floatformat:2|intcomma }}%)</strong>
+                <br>
+                {{ invoice.charge_amount|floatformat:2|intcomma }}
+            </div>
+            {% endif %}
+
+            <div class="col-md-2">
+                <strong>VAT %</strong>
+                <br>
+                {{ invoice.vat_rate|floatformat:2|intcomma }}
+            </div>
+
+            <div class="col-md-2">
+                <strong>Tax amount</strong>
+                <br>
+                {{ invoice.vat_amount|floatformat:2|intcomma }}
+            </div>
+
+            <div class="col-md-2">
+                <strong>Net total</strong>
+                <br>
+                {{ invoice.net_total|floatformat:2|intcomma }}
+            </div>
+
+            <div class="col-md-2">
+                <strong>Payment type</strong>
+                <br>
+                {{ invoice.get_payment_type_display }}
+            </div>
+
+            <div class="col-md-2">
+                <strong>Amount paid</strong>
+                <br>
+                {{ invoice.received_amount|floatformat:2|intcomma }}
+            </div>
+
+            <div class="col-md-1">
+                <strong>Status</strong>
+                <br>
+
+                {% if invoice.is_cancelled %}
+                    Cancelled
+                {% elif invoice.is_posted %}
+                    Posted
+                {% else %}
+                    Not posted
+                {% endif %}
+
+            </div>
+
+        </div>
+
+        <hr>
+
+        {% if not invoice.is_posted and not invoice.is_cancelled %}
+
+        {% if "pos.complete_sale" in user_authorities %}
+        <a
+            href="/sales/post/{{ invoice.id }}/"
+            class="btn btn-success no-export">
+
+            {% trans "Post invoice" %}
+
+        </a>
+
+        {% endif %}
+
+        {% if "pos.cancel_sales" in user_authorities %}
+        <form method="post" action="{% url 'sales_cancel' invoice.id %}" class="d-inline no-export">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-outline-danger ms-2" onclick="return confirm('{% trans 'Cancel this invoice?' %}')">
+                <i class="bi bi-x-circle"></i>
+                {% trans "Cancel invoice" %}
+            </button>
+        </form>
+        {% endif %}
+        {% endif %}
+
+        {% if invoice.is_posted and "pos.process_returns" in user_authorities and not restaurant_order %}
+        <a href="{% url 'sales_return_create' invoice.id %}" class="btn btn-outline-danger ms-2 no-export">
+            <i class="bi bi-arrow-return-left"></i>
+            Return items
+        </a>
+        {% endif %}
+
+    </div>
+
+</div>
+
+<br>
+
+<div class="card shadow-sm border-0">
+
+    <div class="card-body">
+
+        <table class="table">
+
+            <thead>
+
+                <tr>
+                    <th>Product</th>
+                    <th>Quantity</th>
+                    <th>Price</th>
+                    <th>Total</th>
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+                {% for item in invoice.items.all %}
+
+                <tr>
+                    <td>{{ item.product }}</td>
+                    <td>{{ item.qty|floatformat:2|intcomma }}</td>
+                    <td>{{ item.unit_price|floatformat:2|intcomma }}</td>
+                    <td>{{ item.line_total|floatformat:2|intcomma }}</td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+{% if invoice.returns.all %}
+<div class="card shadow-sm border-0 mt-4">
+    <div class="card-body">
+        <h5 class="mb-3">Sales returns</h5>
+        {% for sales_return in invoice.returns.all %}
+        <div class="border rounded p-3 mb-3">
+            <div class="d-flex justify-content-between gap-3 mb-2">
+                <strong>{{ sales_return.return_no }}</strong>
+                <span>{{ sales_return.total_amount|floatformat:2|intcomma }}</span>
+            </div>
+            <small class="text-muted d-block mb-2">{{ sales_return.created_at|date:"d M Y H:i" }}</small>
+            {% for return_item in sales_return.items.all %}
+            <div class="small">
+                {{ return_item.sales_item.product.name }} — {{ return_item.qty|floatformat:2|intcomma }}
+            </div>
+            {% endfor %}
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+
+{% endblock %}

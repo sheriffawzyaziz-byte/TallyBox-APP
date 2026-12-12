@@ -1,0 +1,111 @@
+{% extends "layouts/base.html" %}
+{% load humanize i18n %}
+
+{% block content %}
+
+<div class="d-flex justify-content-between mb-4">
+
+    <h3>
+        {% trans "Sales Invoices" %}
+    </h3>
+
+
+</div>
+
+<div class="card shadow-sm border-0">
+
+    <div class="card-body">
+
+        <table class="table table-hover align-middle">
+
+            <thead class="table-light">
+
+                <tr>
+
+                    <th>Invoice Number</th>
+
+                    <th>Customer</th>
+
+                    <th>Total</th>
+
+                    <th>Status</th>
+
+                    <th>Date</th>
+
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+                {% for invoice in invoices %}
+
+                <tr>
+
+                    <td>
+
+                        <a href="/sales/{{ invoice.id }}/">
+
+                            {{ invoice.invoice_no }}
+
+                        </a>
+
+                    </td>
+
+                    <td>
+
+                        {{ invoice.customer }}
+
+                    </td>
+
+                    <td>
+
+                        {{ invoice.invoice_total|floatformat:2|intcomma }}
+
+                    </td>
+
+                    <td>
+
+                        {% if invoice.is_cancelled %}
+                            <span class="badge bg-secondary">
+                                Cancelled
+                            </span>
+                        {% elif invoice.is_posted %}
+
+                            <span class="badge bg-success">
+
+                                Posted
+
+                            </span>
+
+                        {% else %}
+
+                            <span class="badge bg-warning text-dark">
+
+                                Not Posted
+
+                            </span>
+
+                        {% endif %}
+
+                    </td>
+
+                    <td>
+
+                        {{ invoice.invoice_date }}
+
+                    </td>
+
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+{% endblock %}

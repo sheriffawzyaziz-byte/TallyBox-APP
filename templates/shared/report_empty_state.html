@@ -1,0 +1,10 @@
+{% load i18n %}
+{% if report_empty_state and not errors %}
+    <section class="report-empty-state mb-4"
+             role="status"
+             aria-labelledby="report-empty-state-title">
+        <h2 id="report-empty-state-title">{% trans "No report activity found" %}</h2>
+        <p class="mb-3">{% trans "No results were found for" %} {{ report_period }} {% trans "and the selected filters." %}</p>
+        <a class="tb-button tb-button--secondary" href="{{ request.path }}">{% trans "Reset filters" %}</a>
+    </section>
+{% endif %}

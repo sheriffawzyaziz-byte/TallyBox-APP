@@ -1,0 +1,35 @@
+{% load static humanize i18n money_formatting %}
+{% if daily_trend %}
+    <section class="tb-card report-daily-trend-card mb-4"
+             aria-labelledby="report-daily-trend-title">
+        <div class="tb-card__header">
+            <h2 id="report-daily-trend-title">{% trans daily_trend_title %}</h2>
+        </div>
+        <p class="text-muted small px-3 mb-0" id="report-daily-trend-summary">{% trans daily_trend_summary %}</p>
+        <p class="report-chart-overflow-cue" id="report-daily-trend-overflow-cue">
+            {% trans "Scroll horizontally to view each business date." %}
+        </p>
+        <div class="report-daily-trend-scroll"
+             data-report-trend-scroll
+             role="region"
+             aria-label="{% trans daily_trend_title %}"
+             aria-describedby="report-daily-trend-summary">
+            <div class="tb-hourly-bars report-daily-trend" role="img"
+                 aria-label="{% trans daily_trend_summary %}">
+                {% for point in daily_trend %}
+                    <div class="tb-hourly-bars__item{% if point.is_peak %} is-peak{% endif %}{% if point.is_negative %} is-negative{% endif %}">
+                        <span class="tb-hourly-bars__value">{{ point.amount|money_format }}</span>
+                        <div class="tb-hourly-track"
+                             aria-label="{{ point.date|date:'d M Y' }}: {{ point.amount|money_format }}">
+                            <span class="tb-hourly-bar{% if point.is_negative %} tb-hourly-bar--negative{% endif %}"
+                                  data-bar-height="{{ point.bar_height }}"></span>
+                        </div>
+                        <span class="tb-hourly-bars__label"
+                              title="{{ point.date|date:'d M Y' }}">{{ point.date|date:"j" }}</span>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    </section>
+    <script src="{% static 'js/report-daily-trend.js' %}" defer></script>
+{% endif %}

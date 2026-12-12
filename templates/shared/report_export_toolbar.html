@@ -1,0 +1,5 @@
+{% load i18n %}
+<div class="report-export-toolbar no-print d-flex flex-wrap gap-2 mb-3">
+    <button type="button" class="btn btn-outline-primary" data-print-document data-print-language>{% trans "Print / Save as PDF" %}</button>
+    {% if report_xlsx_url %}<a class="btn btn-outline-success" href="{{ report_xlsx_url }}">{% trans "Export to XLSX" %}</a>{% endif %}
+</div>

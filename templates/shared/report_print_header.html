@@ -1,0 +1,25 @@
+{% load i18n %}
+<header class="report-print-header">
+    {% if report_logo_url %}<img class="report-print-logo" src="{{ report_logo_url }}" alt="">{% endif %}
+    <h1>{{ report_company_name }}</h1>
+    <h2>{% trans report_title %}</h2>
+    <p><strong>{% trans "Branches" %}:</strong>
+        {% for branch in report_branches %}{{ branch.name }}{% if not forloop.last %}, {% endif %}{% empty %}{% trans "All available branches" %}{% endfor %}
+    </p>
+    <p><strong>{% trans "Period" %}:</strong> {{ report_period }}</p>
+    {% if report_amounts_currency %}<p>{% trans "Amounts in EGP" %}</p>{% endif %}
+    {% if date_basis_note %}<p>{% trans date_basis_note %}</p>{% endif %}
+    {% if status_rule %}<p>{% trans status_rule %}</p>{% endif %}
+    {% if report_major_category_name %}<p>Major Category: {{ report_major_category_name }}</p>{% endif %}
+    {% if report_active_filters %}
+        <p><strong>{% trans "Filters" %}:</strong>
+            {% for label, value in report_active_filters %}{% trans label %}:
+                {% if label == "Period" or label == "Payment method" or label == "Weekday" %}{% trans value %}{% else %}{{ value }}{% endif %}
+                {% if not forloop.last %}; {% endif %}
+            {% endfor %}
+        </p>
+    {% else %}
+        <p><strong>{% trans "Filters" %}:</strong> {% trans "None" %}</p>
+    {% endif %}
+    <p class="report-print-generated">{% trans "Generated" %} {{ report_generated_at|date:"d M Y H:i T" }} {% trans "by" %} {{ report_generated_by }}</p>
+</header>

@@ -1,0 +1,24 @@
+{% load i18n %}
+{% if branches|length > 1 %}
+<form method="get" class="card shadow-sm border-0 mb-4 no-print">
+    <div class="card-body d-flex flex-wrap align-items-end gap-3">
+        {% for key, value in request.GET.items %}
+            {% if key != "branch" and key != "format" %}
+                <input type="hidden" name="{{ key }}" value="{{ value }}">
+            {% endif %}
+        {% endfor %}
+        <div>
+            <label class="form-label" for="report-branch">{% trans "Branch" %}</label>
+            <select class="form-select" id="report-branch" name="branch">
+                {% if request.user.is_superuser %}<option value="">{% trans "All branches" %}</option>{% endif %}
+                {% for branch in branches %}
+                    <option value="{{ branch.pk }}" {% if filters.branch == branch.pk|stringformat:"s" %}selected{% endif %}>
+                        {{ branch.company.name }} / {{ branch.name }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+        <button class="btn btn-outline-primary" type="submit">{% trans "Apply branch" %}</button>
+    </div>
+</form>
+{% endif %}

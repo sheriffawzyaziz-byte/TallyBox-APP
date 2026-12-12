@@ -1,0 +1,195 @@
+{% load i18n %}
+<form method="get"
+      class="card shadow-sm border-0 mb-3 no-print report-filters tb-report-filter-form"
+      id="report-filter-form"
+      aria-label="{% trans 'Report filters' %}">
+    <div class="card-body">
+        <fieldset class="tb-report-preset-group">
+            <legend>{% trans "Business date presets" %}</legend>
+            <div class="tb-report-preset-bar">
+                {% for preset, label in date_filters.period_choices %}
+                    <button class="tb-report-preset{% if date_filters.period == preset %} is-active{% endif %}"
+                            type="submit"
+                            name="preset"
+                            value="{{ preset }}"
+                            aria-pressed="{% if date_filters.period == preset %}true{% else %}false{% endif %}">
+                        {% trans label %}
+                    </button>
+                {% endfor %}
+            </div>
+        </fieldset>
+
+        {% if date_filters.period == "custom" %}
+            <div class="tb-report-custom-dates">
+                <div class="tb-report-filter-field">
+                    <label class="form-label" for="report-date-from">{% trans "Date from" %}</label>
+                    <input class="form-control" type="date" id="report-date-from"
+                           name="date_from" value="{{ report_filter_values.date_from }}"
+                           {% if date_filters.errors %}aria-invalid="true" aria-describedby="report-date-error"{% endif %}>
+                </div>
+                <div class="tb-report-filter-field">
+                    <label class="form-label" for="report-date-to">{% trans "Date to" %}</label>
+                    <input class="form-control" type="date" id="report-date-to"
+                           name="date_to" value="{{ report_filter_values.date_to }}"
+                           {% if date_filters.errors %}aria-invalid="true" aria-describedby="report-date-error"{% endif %}>
+                </div>
+                {% if date_filters.errors %}
+                    <p class="tb-report-date-error" id="report-date-error" role="alert">
+                        {% for error in date_filters.errors %}{% trans error %}{% if not forloop.last %} {% endif %}{% endfor %}
+                    </p>
+                {% endif %}
+            </div>
+        {% endif %}
+
+        <div class="tb-report-filter-row">
+            {% if report_filter_applicability.branch %}
+                <div class="tb-report-filter-field">
+                    <label class="form-label" for="report-branch">{% trans "Branch" %}</label>
+                    <select class="form-select" id="report-branch" name="branch">
+                        {% if request.user.is_superuser %}
+                            <option value="">{% trans "All available branches" %}</option>
+                        {% endif %}
+                        {% for branch in report_filter_options.branches %}
+                            <option value="{{ branch.pk }}"
+                                    {% if report_filter_values.branch == branch.pk|stringformat:"s" %}selected{% endif %}>
+                                {{ branch.company.name }} / {{ branch.name }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+            {% endif %}
+
+            <details class="tb-report-more-filters">
+                <summary class="tb-button tb-button--secondary"
+                         aria-controls="report-more-filters-panel">{% trans "More filters" %}</summary>
+                <div class="tb-report-filter-drawer" id="report-more-filters-panel">
+                    {% if report_filter_applicability.cashier %}
+                        <div class="tb-report-filter-field">
+                            <label class="form-label" for="report-cashier">{% trans "Cashier" %}</label>
+                            <select class="form-select" id="report-cashier" name="cashier">
+                                <option value="">{% trans "All cashiers" %}</option>
+                                {% for cashier in report_filter_options.cashiers %}
+                                    <option value="{{ cashier.pk }}"
+                                            {% if report_filter_values.cashier == cashier.pk|stringformat:"s" %}selected{% endif %}>
+                                        {{ cashier.get_username }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    {% endif %}
+
+                    {% if report_filter_applicability.method %}
+                        <div class="tb-report-filter-field">
+                            <label class="form-label" for="report-method">{% trans "Payment method" %}</label>
+                            <select class="form-select" id="report-method" name="method">
+                                <option value="">{% trans "All methods" %}</option>
+                                {% for value, label in report_filter_options.methods %}
+                                    <option value="{{ value }}"
+                                            {% if report_filter_values.method == value %}selected{% endif %}>
+                                        {% trans label %}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    {% endif %}
+
+                    {% if report_filter_applicability.category %}
+                        <div class="tb-report-filter-field">
+                            <label class="form-label" for="report-category">{% trans "Category" %}</label>
+                            <select class="form-select" id="report-category" name="category">
+                                <option value="">{% trans "All categories" %}</option>
+                                {% for category in report_filter_options.categories %}
+                                    <option value="{{ category.pk }}"
+                                            {% if report_filter_values.category == category.pk|stringformat:"s" %}selected{% endif %}>
+                                        {{ category.major_category.name|default:"Unassigned" }} / {{ category.name_ar }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    {% endif %}
+
+                    {% if report_filter_applicability.item %}
+                        <div class="tb-report-filter-field">
+                            <label class="form-label" for="report-item">{% trans "Item" %}</label>
+                            <select class="form-select" id="report-item" name="item">
+                                <option value="">{% trans "All items" %}</option>
+                                {% for item in report_filter_options.items %}
+                                    <option value="{{ item.pk }}"
+                                            {% if report_filter_values.item == item.pk|stringformat:"s" %}selected{% endif %}>
+                                        {{ item.name }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    {% endif %}
+
+                    {% if report_filter_applicability.hour %}
+                        <div class="tb-report-filter-field">
+                            <label class="form-label" for="report-hour-from">{% trans "Hour from" %}</label>
+                            <input class="form-control" type="number" min="0" max="23"
+                                   id="report-hour-from" name="hour_from"
+                                   value="{{ report_filter_values.hour_from }}">
+                        </div>
+                        <div class="tb-report-filter-field">
+                            <label class="form-label" for="report-hour-to">{% trans "Hour to" %}</label>
+                            <input class="form-control" type="number" min="0" max="23"
+                                   id="report-hour-to" name="hour_to"
+                                   value="{{ report_filter_values.hour_to }}">
+                        </div>
+                    {% endif %}
+
+                    {% if report_filter_applicability.weekday %}
+                        <div class="tb-report-filter-field">
+                            <label class="form-label" for="report-weekday">{% trans "Weekday" %}</label>
+                            <select class="form-select" id="report-weekday" name="weekday">
+                                <option value="">{% trans "All weekdays" %}</option>
+                                {% for value, label in report_filter_options.weekdays %}
+                                    <option value="{{ value }}"
+                                            {% if report_filter_values.weekday == value %}selected{% endif %}>
+                                        {% trans label %}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    {% endif %}
+
+                    {% if report_filter_applicability.reason %}
+                        <div class="tb-report-filter-field">
+                            <label class="form-label" for="report-reason">{% trans "Reason contains" %}</label>
+                            <input class="form-control" type="search" id="report-reason"
+                                   name="reason" value="{{ report_filter_values.reason }}"
+                                   maxlength="500">
+                        </div>
+                    {% endif %}
+
+                    <div class="tb-report-drawer-actions">
+                        <button class="tb-button tb-button--primary" type="submit"
+                                name="preset" value="{{ date_filters.period }}">{% trans "Apply" %}</button>
+                        <a class="tb-button tb-button--ghost" href="{{ request.path }}">{% trans "Reset" %}</a>
+                    </div>
+                </div>
+            </details>
+
+            <button class="tb-button tb-button--primary" type="submit"
+                    name="preset" value="{{ date_filters.period }}">{% trans "Apply filters" %}</button>
+            <a class="tb-button tb-button--ghost" href="{{ request.path }}">{% trans "Reset" %}</a>
+        </div>
+    </div>
+</form>
+
+{% if active_filter_chips %}
+    <div class="tb-chips mb-3 no-print" role="group" aria-label="{% trans 'Active filters' %}">
+        {% for chip in active_filter_chips %}
+            <span class="tb-chip">
+                {% trans chip.label %}:
+                {% if chip.label == "Period" or chip.label == "Payment method" or chip.label == "Weekday" %}
+                    {% trans chip.value %}
+                {% else %}
+                    {{ chip.value }}
+                {% endif %}
+                <a class="tb-chip__remove" href="{{ chip.remove_url }}"
+                   aria-label="{% trans 'Remove filter' %} {{ chip.label }}">×</a>
+            </span>
+        {% endfor %}
+    </div>
+{% endif %}

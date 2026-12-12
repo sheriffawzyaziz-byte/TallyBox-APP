@@ -1,0 +1,24 @@
+{% load humanize i18n money_formatting %}
+{% if summary_cards %}
+    <section class="row g-3 mb-4 report-summary-cards" aria-label="{% trans 'Report summary' %}">
+        {% for card in summary_cards %}
+            <div class="col-12 col-sm-6 col-lg-3">
+                <article class="card shadow-sm border-0 h-100">
+                    <div class="card-body">
+                        <div class="text-muted small">{% trans card.label %}</div>
+                        <div class="fs-4 fw-bold">
+                            {% if card.format == "money" %}
+                                {{ card.value|money_format }}
+                            {% elif card.format == "quantity" %}
+                                {{ card.value|floatformat:2|intcomma }}
+                            {% else %}
+                                {{ card.value|intcomma }}
+                            {% endif %}
+                        </div>
+                        <div class="text-muted small">{% trans card.note %}</div>
+                    </div>
+                </article>
+            </div>
+        {% endfor %}
+    </section>
+{% endif %}
