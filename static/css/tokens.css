@@ -1,0 +1,100 @@
+@font-face {
+    font-family: Inter;
+    font-style: normal;
+    font-weight: 100 900;
+    font-display: swap;
+    src: url("../fonts/inter-latin-wght-normal.woff2") format("woff2");
+}
+
+:root[data-theme="dark"] {
+    color-scheme: dark;
+    --tb-bg: #0B1020;
+    --tb-s1: #131A2E;
+    --tb-s2: #1C2542;
+    --tb-ln: #273055;
+    --tb-tx: #EEF1FA;
+    --tb-mu: #A3ACCB;
+    --tb-ac: #8B7CFF;
+    --tb-ac-contrast: #0B1020;
+    --tb-tl: #2DD4BF;
+    --tb-pos: #34D399;
+    --tb-wn: #FBBF24;
+    --tb-ng: #FB7185;
+    --tb-poss: rgba(52, 211, 153, .14);
+    --tb-wns: rgba(251, 191, 36, .12);
+    --tb-ngs: rgba(251, 113, 133, .12);
+    --bs-primary: var(--tb-ac);
+    --bs-primary-rgb: 139, 124, 255;
+    --bs-success: var(--tb-pos);
+    --bs-success-rgb: 52, 211, 153;
+    --bs-warning: var(--tb-wn);
+    --bs-warning-rgb: 251, 191, 36;
+    --bs-danger: var(--tb-ng);
+    --bs-danger-rgb: 251, 113, 133;
+    --bs-info: var(--tb-tl);
+    --bs-info-rgb: 45, 212, 191;
+}
+
+:root[data-theme="light"] {
+    color-scheme: light;
+    --tb-bg: #F3F5FB;
+    --tb-s1: #FFFFFF;
+    --tb-s2: #ECEFF8;
+    --tb-ln: #DCE1EE;
+    --tb-tx: #101828;
+    --tb-mu: #566083;
+    --tb-ac: #5340D6;
+    --tb-ac-contrast: #FFFFFF;
+    --tb-tl: #0F9E8E;
+    --tb-pos: #0B7F58;
+    --tb-wn: #9A6700;
+    --tb-ng: #C42B52;
+    --tb-poss: rgba(11, 127, 88, .10);
+    --tb-wns: rgba(154, 103, 0, .10);
+    --tb-ngs: rgba(196, 43, 82, .09);
+    --bs-primary: var(--tb-ac);
+    --bs-primary-rgb: 83, 64, 214;
+    --bs-success: var(--tb-pos);
+    --bs-success-rgb: 11, 127, 88;
+    --bs-warning: var(--tb-wn);
+    --bs-warning-rgb: 154, 103, 0;
+    --bs-danger: var(--tb-ng);
+    --bs-danger-rgb: 196, 43, 82;
+    --bs-info: var(--tb-tl);
+    --bs-info-rgb: 15, 158, 142;
+}
+
+:root {
+    --tb-font-13: 13px;
+    --tb-font-14: 14px;
+    --tb-font-16: 16px;
+    --tb-font-22: 22px;
+    --tb-font-28: 28px;
+    --primary: var(--tb-ac);
+    --primary-soft: color-mix(in srgb, var(--tb-ac) 12%, var(--tb-s1));
+    --success: var(--tb-pos);
+    --danger: var(--tb-ng);
+    --sidebar: var(--tb-s1);
+    --sidebar-hover: var(--tb-s2);
+    --sidebar-active: var(--tb-ac);
+    --bg: var(--tb-bg);
+    --surface: var(--tb-s1);
+    --border: var(--tb-ln);
+    --text: var(--tb-tx);
+    --text-muted: var(--tb-mu);
+    --bs-body-bg: var(--tb-bg);
+    --bs-body-color: var(--tb-tx);
+    --bs-border-color: var(--tb-ln);
+    --bs-secondary-color: var(--tb-mu);
+    --bs-tertiary-bg: var(--tb-s2);
+    --bs-emphasis-color: var(--tb-tx);
+    --bs-link-color: var(--tb-ac);
+    --bs-link-hover-color: var(--tb-ac);
+    --bs-table-color: var(--tb-tx);
+    --bs-table-bg: var(--tb-s1);
+    --bs-table-border-color: var(--tb-ln);
+    --bs-table-striped-color: var(--tb-tx);
+    --bs-table-striped-bg: color-mix(in srgb, var(--tb-s2) 60%, var(--tb-s1));
+    --bs-table-hover-color: var(--tb-tx);
+    --bs-table-hover-bg: var(--tb-s2);
+}

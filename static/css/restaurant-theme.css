@@ -1,0 +1,133 @@
+.restaurant-app {
+    color: var(--text);
+    font-family: inherit;
+    font-size: 16px;
+}
+
+.restaurant-app h1,
+.restaurant-app h2,
+.restaurant-app h3,
+.restaurant-app h4,
+.restaurant-app h5 {
+    color: var(--text);
+    font-weight: 750;
+}
+
+.restaurant-app .card,
+.restaurant-app .erp-card {
+    border-color: var(--border);
+    border-radius: var(--app-card-radius);
+    background-color: var(--surface);
+    color: var(--text);
+    box-shadow: 0 4px 16px rgba(15, 23, 42, .05);
+}
+
+.restaurant-app .card-header,
+.restaurant-app .card-footer {
+    border-color: var(--border);
+    background-color: var(--surface);
+    color: var(--text);
+}
+
+.restaurant-app .list-group-item {
+    border-color: var(--border);
+    background-color: var(--surface);
+    color: var(--text);
+}
+
+.restaurant-app .table {
+    --bs-table-color: var(--text);
+    --bs-table-bg: var(--surface);
+    --bs-table-border-color: var(--border);
+    --bs-table-striped-color: var(--text);
+    --bs-table-striped-bg: color-mix(in srgb, var(--surface) 92%, var(--text));
+    --bs-table-hover-color: var(--text);
+    --bs-table-hover-bg: color-mix(in srgb, var(--surface) 86%, var(--primary));
+}
+
+.restaurant-app .form-control,
+.restaurant-app .form-select,
+.restaurant-app textarea,
+.restaurant-app input:not([type="checkbox"]):not([type="radio"]),
+.restaurant-app select {
+    min-height: var(--app-control-height);
+    border-color: var(--border);
+    background-color: var(--surface);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 1rem;
+}
+
+.restaurant-app textarea {
+    min-height: 100px;
+}
+
+.restaurant-app input[type="checkbox"],
+.restaurant-app input[type="radio"] {
+    accent-color: var(--primary);
+}
+
+.restaurant-app .form-control:focus,
+.restaurant-app .form-select:focus,
+.restaurant-app textarea:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 .2rem color-mix(in srgb, var(--primary) 20%, transparent);
+}
+
+.restaurant-app .btn {
+    min-height: 44px;
+    padding: .55rem .9rem;
+    border-radius: 9px;
+    font-family: inherit;
+    font-size: 1rem;
+    font-weight: 600;
+}
+
+html[data-theme="dark"] .restaurant-app .table-light,
+html[data-theme="dark"] .restaurant-app .table-light > th,
+html[data-theme="dark"] .restaurant-app .table-light > td {
+    --bs-table-color: var(--text);
+    --bs-table-bg: #1c2739;
+    --bs-table-border-color: var(--border);
+}
+
+html[data-theme="dark"] .restaurant-app .card-header,
+html[data-theme="dark"] .restaurant-app .card-footer {
+    border-color: var(--border);
+}
+
+html[data-theme="dark"] .restaurant-app .alert {
+    border-color: var(--border);
+}
+
+html[data-theme="dark"] .restaurant-app .alert-light,
+html[data-theme="dark"] .restaurant-app .bg-light,
+html[data-theme="dark"] .restaurant-app .bg-white {
+    background-color: var(--surface) !important;
+    color: var(--text) !important;
+}
+
+html[data-theme="dark"] .restaurant-app .dropdown-menu,
+html[data-theme="dark"] .restaurant-app .modal-content,
+html[data-theme="dark"] .restaurant-app .popover {
+    border-color: var(--border);
+    background-color: var(--surface);
+    color: var(--text);
+}
+
+html[data-theme="dark"] .restaurant-app .form-control:disabled,
+html[data-theme="dark"] .restaurant-app .form-control[readonly],
+html[data-theme="dark"] .restaurant-app .form-select:disabled {
+    background-color: #202a3a;
+}
+
+html[data-theme="dark"] .restaurant-app .form-control::placeholder,
+html[data-theme="dark"] .restaurant-app textarea::placeholder {
+    color: var(--text-muted);
+}
+
+@media (max-width: 600px) {
+    .restaurant-app .table {
+        white-space: nowrap;
+    }
+}

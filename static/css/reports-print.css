@@ -1,0 +1,575 @@
+@page {
+    size: auto;
+    margin: 14mm;
+}
+
+@page report-a4 {
+    size: A4 portrait;
+    margin: 14mm;
+}
+
+@page report-a4-wide {
+    size: A4 landscape;
+    margin: 10mm;
+}
+
+body:has(.report-print-root) {
+    page: report-a4;
+}
+
+body:has(.report-print-root--wide) {
+    page: report-a4-wide;
+}
+
+.report-kpi {
+    color: inherit;
+    transition: transform 120ms ease, box-shadow 120ms ease;
+}
+
+.report-kpi:hover,
+.report-kpi:focus-visible {
+    color: inherit;
+    transform: translateY(-2px);
+    box-shadow: 0 0.5rem 1rem rgb(0 0 0 / 12%);
+}
+
+.report-print-header {
+    display: none;
+}
+
+@media print {
+    html,
+    body {
+        width: auto !important;
+        height: auto !important;
+        min-height: 0 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        overflow: visible !important;
+    }
+
+    body > :not([data-print-root="true"]):not(.tb-shell) {
+        display: none !important;
+    }
+
+    [data-print-root="true"] {
+        position: static !important;
+        inset: auto !important;
+        transform: none !important;
+        min-height: 0 !important;
+        height: auto !important;
+        margin: 0 !important;
+        break-before: auto !important;
+        page-break-before: auto !important;
+        break-after: auto !important;
+        page-break-after: auto !important;
+    }
+
+    .global-tools,
+    .sidebar,
+    .topbar,
+    .no-print,
+    .report-filters,
+    .report-overflow-cue,
+    .report-export-toolbar {
+        display: none !important;
+    }
+
+    body:has(.report-print-root) .print-brand {
+        display: none !important;
+    }
+
+    .content,
+    .page {
+        margin: 0 !important;
+        padding: 0 !important;
+        width: 100% !important;
+    }
+
+    .report-print-header {
+        display: block !important;
+        margin-bottom: 8mm;
+        color: #111;
+        text-align: center;
+    }
+
+    .report-print-logo {
+        display: block;
+        max-width: 35mm;
+        max-height: 22mm;
+        margin: 0 auto 3mm;
+        object-fit: contain;
+    }
+
+    .report-print-header h1 {
+        margin: 0 0 2mm;
+        font-size: 16pt;
+    }
+
+    .report-print-header h2 {
+        margin: 0 0 4mm;
+        font-size: 13pt;
+    }
+
+    .report-print-header p {
+        margin: 1mm 0;
+        font-size: 8pt;
+        text-align: start;
+    }
+
+    .report-print-generated {
+        margin-top: 3mm !important;
+        color: #444;
+    }
+
+    .card,
+    .table-responsive {
+        box-shadow: none !important;
+        overflow: visible !important;
+    }
+
+    .report-table {
+        width: 100% !important;
+        font-size: 8pt;
+        color: #111 !important;
+    }
+
+    .report-print-root--wide .report-table {
+        font-size: 6.5pt;
+    }
+
+    .report-table th,
+    .report-table td {
+        overflow-wrap: anywhere;
+    }
+
+    .report-table thead {
+        display: table-header-group;
+    }
+
+    .report-table tfoot {
+        display: table-row-group;
+    }
+
+    .report-total-row {
+        border-top: 2px solid #222;
+        font-weight: 700;
+        background: #f0f0f0 !important;
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+    }
+
+    .report-summary-cards {
+        color: #111 !important;
+    }
+
+    .report-summary-cards .card {
+        border: 1px solid #aaa !important;
+    }
+
+    .report-heatmap {
+        font-size: 6pt;
+    }
+
+    .report-heatmap th,
+    .report-heatmap td {
+        padding: 2px;
+    }
+
+    tr,
+    .card {
+        break-inside: avoid;
+    }
+}
+
+.eod-report {
+    color: #111;
+    background: #fff;
+    margin: 0 auto;
+    padding: 1rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.eod-report--80mm {
+    max-width: 76mm;
+    font-size: 1rem;
+}
+
+.eod-report--a4 {
+    max-width: 100%;
+    font-size: 1rem;
+}
+
+.eod-controls {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+}
+
+.eod-controls a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0.5rem;
+    color: #164e8a;
+    text-decoration: underline;
+}
+
+.eod-print-button {
+    font-weight: 700;
+}
+
+.eod-header {
+    text-align: center;
+    border-bottom: 1px solid #222;
+    padding-bottom: 0.6rem;
+}
+
+.eod-header h1 {
+    font-size: 1.3em;
+    margin: 0.4rem 0;
+}
+
+.eod-header-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.5rem;
+    text-align: start;
+}
+
+.eod-header-row strong {
+    text-align: end;
+}
+
+.eod-section {
+    margin-top: 0.8rem;
+}
+
+.eod-section h2 {
+    font-size: 1.05em;
+    border-bottom: 1px solid #555;
+    margin: 0 0 0.35rem;
+    padding-bottom: 0.15rem;
+}
+
+.eod-amount-row {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: baseline;
+    gap: 0.3rem;
+    padding: 0.12rem 0;
+}
+
+.eod-amount-leader {
+    min-width: 0.5rem;
+    border-bottom: 1px dotted #777;
+}
+
+.eod-amount-total {
+    border-top: 1px solid #222;
+    margin-top: 0.2rem;
+    padding-top: 0.25rem;
+    font-weight: 700;
+}
+
+.eod-payment-count {
+    text-align: end;
+    font-size: 0.82em;
+    margin-top: -0.15rem;
+}
+
+.eod-order-summary {
+    margin-top: 0.3rem;
+}
+
+.eod-overview {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.25rem;
+}
+
+.eod-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.eod-table th,
+.eod-table td {
+    border: 1px solid #888;
+    padding: 0.35rem;
+    text-align: start;
+    vertical-align: top;
+    overflow-wrap: anywhere;
+}
+
+.eod-till-row {
+    display: grid;
+    gap: 0.18rem;
+    padding: 0.35rem 0;
+    border-bottom: 1px dotted #888;
+}
+
+.eod-signature {
+    min-height: 2rem;
+    padding-top: 1.2rem;
+}
+
+.eod-footer {
+    margin-top: 1rem;
+    padding-top: 0.4rem;
+    border-top: 1px solid #555;
+    font-size: 0.82em;
+    text-align: center;
+}
+
+.eod-historical-note {
+    margin: 1rem 0;
+    font-weight: 700;
+}
+
+.eod-screen-only {
+    margin-top: 0.5rem;
+}
+
+@media print {
+    .eod-controls,
+    .eod-screen-only,
+    .no-print {
+        display: none !important;
+    }
+
+    .eod-report {
+        margin: 0 !important;
+        padding: 0 !important;
+        max-width: none !important;
+        color: #000 !important;
+        background: #fff !important;
+        font-size: 8pt;
+    }
+
+    .eod-report--80mm {
+        width: 72mm !important;
+        font-size: 8pt;
+    }
+
+    .eod-report--80mm .eod-section,
+    .eod-report--80mm .eod-card,
+    .eod-report--80mm .eod-till-row {
+        break-inside: auto !important;
+        page-break-inside: auto !important;
+    }
+
+    .eod-report--a4 {
+        box-sizing: border-box !important;
+        width: 170mm !important;
+        max-width: 170mm !important;
+        margin: 0 auto !important;
+        font-size: 10pt;
+        break-inside: avoid !important;
+        page-break-inside: avoid !important;
+    }
+
+    .eod-report--80mm .eod-overview {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 0;
+    }
+
+    .eod-report--a4 .eod-overview {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 4mm;
+    }
+
+    .eod-section,
+    .eod-card,
+    .eod-till-row {
+        break-inside: avoid;
+    }
+
+    .eod-table {
+        font-size: 7pt;
+    }
+
+    .eod-table th,
+    .eod-table td {
+        padding: 1.5mm;
+    }
+}
+
+.till-closing-report {
+    color: #111;
+    background: #fff;
+    margin: 0 auto;
+    padding: 1rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.till-closing-report--80mm {
+    width: 76mm;
+    max-width: 100%;
+    font-size: 12px;
+}
+
+.till-closing-report--a4 {
+    max-width: 190mm;
+    font-size: 10pt;
+}
+
+.till-report-header {
+    text-align: center;
+    border-bottom: 1px solid #222;
+    padding-bottom: 0.6rem;
+}
+
+.till-report-header h1 {
+    margin: 0.4rem 0;
+    font-size: 1.35em;
+}
+
+.till-report-header p {
+    margin: 0.15rem 0;
+}
+
+.till-report-toolbar,
+.till-report-layout-toggle,
+.till-report-print-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.till-report-toolbar {
+    justify-content: space-between;
+    margin: 0.75rem 0;
+}
+
+.till-report-toolbar a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0.5rem;
+}
+
+.till-report-toolbar p {
+    margin: 0;
+    width: 100%;
+}
+
+.till-report-overview {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.75rem;
+}
+
+.till-report-section {
+    margin-top: 0.8rem;
+    padding-bottom: 0.55rem;
+    border-bottom: 1px dashed #555;
+}
+
+.till-report-section h2 {
+    margin: 0 0 0.35rem;
+    padding-bottom: 0.15rem;
+    border-bottom: 1px solid #555;
+    font-size: 1.05em;
+}
+
+.till-report-row {
+    display: flex;
+    align-items: baseline;
+    gap: 0.25rem;
+    padding: 0.12rem 0;
+}
+
+.till-report-row span {
+    min-width: 0;
+}
+
+.till-report-row i {
+    flex: 1 1 auto;
+    min-width: 0.5rem;
+    border-bottom: 1px dotted #777;
+}
+
+.till-report-row strong {
+    flex: 0 0 auto;
+    white-space: nowrap;
+    text-align: right;
+}
+
+.till-report-total {
+    margin-top: 0.2rem;
+    padding-top: 0.25rem;
+    border-top: 1px solid #222;
+    font-weight: 700;
+}
+
+.till-report-variance {
+    font-size: 1.08em;
+    font-weight: 700;
+}
+
+.till-report-note,
+.till-report-subrow {
+    margin: 0.2rem 0 0;
+    font-size: 0.9em;
+    overflow-wrap: anywhere;
+}
+
+.till-report-signature {
+    min-height: 2rem;
+    padding-top: 1rem;
+}
+
+.till-report-reprint {
+    margin-top: 0.8rem;
+    padding-top: 0.4rem;
+    border-top: 1px solid #222;
+    text-align: center;
+    font-weight: 700;
+}
+
+@media print {
+    .till-report-toolbar {
+        display: none !important;
+    }
+
+    .till-closing-report {
+        margin: 0 !important;
+        padding: 0 !important;
+        color: #000 !important;
+        background: #fff !important;
+    }
+
+    .till-closing-report--80mm {
+        width: 72mm !important;
+        font-size: 11px;
+    }
+
+    .till-closing-report--a4 {
+        box-sizing: border-box !important;
+        width: 170mm !important;
+        max-width: 170mm !important;
+        margin: 0 auto !important;
+        font-size: 10pt;
+        break-inside: avoid !important;
+        page-break-inside: avoid !important;
+    }
+
+    .till-closing-report--a4 .till-report-overview {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 4mm;
+    }
+
+    .till-report-section {
+        break-inside: avoid;
+    }
+
+    .till-closing-report--80mm .till-report-section {
+        break-inside: auto !important;
+        page-break-inside: auto !important;
+    }
+}
