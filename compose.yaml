@@ -1,0 +1,4 @@
+name: restaurant-test
+
+include:
+  - path: compose.restaurant.yaml

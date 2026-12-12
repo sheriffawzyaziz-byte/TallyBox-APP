@@ -1,0 +1,15 @@
+.git
+.env
+.env.*
+!.env.example
+.restaurant*.env
+*.env
+venv
+.venv
+__pycache__
+*.pyc
+*.sqlite3
+backups
+media
+staticfiles
+*.bak

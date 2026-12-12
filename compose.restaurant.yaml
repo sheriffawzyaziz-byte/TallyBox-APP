@@ -1,0 +1,45 @@
+services:
+  db:
+    image: postgres:17
+    env_file: .restaurant-test.env
+    volumes:
+      - restaurant_test_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U restaurant_test -d restaurant_test"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  web:
+    build: .
+    env_file: .restaurant-test.env
+    depends_on:
+      db:
+        condition: service_healthy
+    command: >
+      sh -c "python manage.py migrate --noinput &&
+             gunicorn store_system.wsgi:application --bind 0.0.0.0:8000 --workers 1 --timeout 60"
+    ports:
+      - "127.0.0.1:8600:8000"
+    volumes:
+      - restaurant_test_media:/app/media
+    restart: unless-stopped
+
+  kitchen-printer-worker:
+    build: .
+    env_file: .restaurant-test.env
+    depends_on:
+      db:
+        condition: service_healthy
+      web:
+        condition: service_started
+    command: >
+      sh -c "until python manage.py showmigrations restaurant
+      | grep -qF '[X] 0019_restaurantorder_table_section_name_snapshot'; do sleep 2; done;
+      exec python manage.py run_kitchen_printer_worker"
+    restart: unless-stopped
+
+volumes:
+  restaurant_test_pgdata:
+  restaurant_test_media:
