@@ -1,0 +1,108 @@
+{% load i18n %}
+{% if not report %}
+<main class="till-closing-report till-closing-report--{{ layout }}" data-print-root="true">
+    <h1>{% trans "Till Closing Report" %}</h1>
+    <p>{% trans "Report not recorded" %}</p>
+</main>
+{% else %}
+<main class="till-closing-report till-closing-report--{{ layout }}" data-print-root="true">
+    <header class="till-report-header">
+        <h1>{% trans "TILL CLOSING REPORT" %}</h1>
+        <p>{{ report.company_name }}</p>
+        <p>{{ report.branch_name }} ({{ report.branch_reference }})</p>
+        <p>{% trans "Report" %} #{{ report.report_number }} · {% trans "Till" %} #{{ report.till_id }}</p>
+        <p>{% trans "Cashier" %}: {{ report.cashier_name }}</p>
+        <p>{% trans "Business date" %}: {{ report.business_date_display }}</p>
+        <p>{% trans "Opened" %}: {{ report.opened_at }} · {% trans "Closed" %}: {{ report.closed_at }}</p>
+        <p>{% trans "Closed by" %}: {{ report.closed_by_name }}</p>
+        <p>{% trans "Amounts in" %} {{ report.currency }}</p>
+        {% if printed_at %}<p>{% trans "Printed" %} {{ printed_at }} {% trans "by" %} {{ printed_by }}</p>{% endif %}
+    </header>
+
+    <nav class="till-report-toolbar no-print" aria-label="{% trans 'Report actions' %}">
+        <div class="till-report-layout-toggle">
+            <a href="?layout=80mm">80mm</a>
+            <a href="?layout=a4">A4</a>
+        </div>
+        {% if can_print %}
+        <div class="till-report-print-actions">
+            <a href="?layout=80mm&print=1">{% trans "Print 80mm" %}</a>
+            <a href="?layout=a4&print=1">{% trans "Print A4" %}</a>
+        </div>
+        {% endif %}
+        <p>{% trans "Browser print / Save as PDF. No physical printer was verified." %}</p>
+    </nav>
+
+    <div class="till-report-overview">
+        <section class="till-report-section till-report-section--reconciliation">
+            <h2>{% trans "SALES" %}</h2>
+            <div class="till-report-row"><span>{% trans "Gross sales" %}</span><i></i><strong>{{ report.gross_sales_display }}</strong></div>
+            <div class="till-report-row"><span>{% trans "Discounts" %}</span><i></i><strong>{{ report.discounts_display }}</strong></div>
+            <div class="till-report-row"><span>{% trans "Net sales" %}</span><i></i><strong>{{ report.net_sales_display }}</strong></div>
+            <div class="till-report-row"><span>VAT</span><i></i><strong>{{ report.tax_total_display }}</strong></div>
+            <div class="till-report-row"><span>{% trans "Service" %}</span><i></i><strong>{{ report.service_total_display }}</strong></div>
+            <div class="till-report-row till-report-total"><span>{% trans "TOTAL" %}</span><i></i><strong>{{ report.total_with_tax_display }}</strong></div>
+            <p class="till-report-note">{% trans "Orders" %}: {{ report.orders_count }}</p>
+        </section>
+
+        <section class="till-report-section">
+            <h2>{% trans "PAYMENTS" %}</h2>
+            {% for row in report.sales_by_method %}
+            <div class="till-report-row"><span>{% trans row.method|title %} ({{ row.count }})</span><i></i><strong>{{ row.amount_display }}</strong></div>
+            {% empty %}
+            <p>{% trans "None" %}</p>
+            {% endfor %}
+            <div class="till-report-row till-report-total"><span>{% trans "Net payments" %}</span><i></i><strong>{{ report.net_payments_display }}</strong></div>
+        </section>
+    </div>
+
+    {% if can_view_till_variance %}
+    <section class="till-report-section">
+        <h2>{% trans "CASH RECONCILIATION" %}</h2>
+        <div class="till-report-row"><span>{% trans "Opening cash" %}</span><i></i><strong>{{ report.opening_cash_display }}</strong></div>
+        <div class="till-report-row"><span>+ {% trans "Cash sales" %}</span><i></i><strong>{{ report.cash_sales_display }}</strong></div>
+        <div class="till-report-row"><span>- {% trans "Cash refunds" %}</span><i></i><strong>{{ report.cash_returns_display }}</strong></div>
+        <div class="till-report-row"><span>+ {% trans "Pay-in" %}</span><i></i><strong>{{ report.pay_ins_display }}</strong></div>
+        <div class="till-report-row"><span>- {% trans "Pay-out" %}</span><i></i><strong>{{ report.pay_outs_display }}</strong></div>
+        <div class="till-report-row"><span>- {% trans "Cash drop" %}</span><i></i><strong>{{ report.cash_drops_display }}</strong></div>
+        <div class="till-report-row till-report-total"><span>{% trans "EXPECTED" %}</span><i></i><strong>{{ report.expected_amount_display }}</strong></div>
+        <div class="till-report-row"><span>{% trans "COUNTED" %}</span><i></i><strong>{{ report.counted_cash_display }}</strong></div>
+        <div class="till-report-row till-report-variance"><span>{% trans report.variance_label %}</span><i></i><strong>{{ report.variance_display }}</strong></div>
+    </section>
+    {% endif %}
+
+    <section class="till-report-section till-report-section--exceptions">
+        <h2>{% trans "EXCEPTIONS" %}</h2>
+        <div class="till-report-row"><span>{% trans "Voids" %} ({{ report.void_count }}) - {% trans "item value, pre-tax" %}</span><i></i><strong>{{ report.void_amount_display }}</strong></div>
+        <div class="till-report-row"><span>{% trans "Refunds" %} ({{ report.return_count }})</span><i></i><strong>{{ report.return_amount_display }}</strong></div>
+        {% for row in report.refunds_by_method %}
+        <div class="till-report-subrow">{% trans row.method|title %} ({{ row.count }}) · {{ row.amount_display }}</div>
+        {% for reason in row.reasons %}
+        <div class="till-report-subrow">{% trans "Reason" %}: {{ reason }}</div>
+        {% endfor %}
+        {% endfor %}
+        <div class="till-report-row"><span>{% trans "Comps" %} ({{ report.comp_count }})</span><i></i><strong>{{ report.comp_amount_display }}</strong></div>
+    </section>
+
+    <section class="till-report-section">
+        <h2>{% trans "CASH OPERATIONS" %}</h2>
+        {% for operation in report.cash_operations %}
+        <div class="till-report-row"><span>{% trans operation.type %} · {{ operation.at }}</span><i></i><strong>{{ operation.amount_display }}</strong></div>
+        <div class="till-report-subrow">{% trans "Reason" %}: {{ operation.reason }} · {% trans "User" %}: {{ operation.user }}</div>
+        {% empty %}
+        <p>{% trans "No cash operations." %}</p>
+        {% endfor %}
+    </section>
+
+    <section class="till-report-section till-report-signatures">
+        <h2>{% trans "SIGNATURES" %}</h2>
+        <div class="till-report-signature">{% trans "Cashier" %}: ____________________</div>
+        <div class="till-report-signature">{% trans "Manager" %}: ____________________</div>
+    </section>
+
+    {% if reprint_footer %}
+    <footer class="till-report-reprint">{{ reprint_footer }}</footer>
+    {% endif %}
+</main>
+{% endif %}
+{% if auto_print %}<script>window.addEventListener("load", () => window.print());</script>{% endif %}

@@ -1,0 +1,26 @@
+{{ family_categories|json_script:"family-category-options" }}
+<script>
+const majorCategorySelect = document.getElementById("id_major_category");
+const familyCategorySelect = document.getElementById("id_category");
+const familyCategoryOptions = JSON.parse(
+    document.getElementById("family-category-options").textContent,
+);
+
+function updateFamilyCategories() {
+    const selectedMajor = majorCategorySelect.value;
+    const selectedFamily = familyCategorySelect.value;
+    familyCategorySelect.replaceChildren(new Option("---------", ""));
+    for (const family of familyCategoryOptions) {
+        if (String(family.major_id ?? "") !== selectedMajor) continue;
+        familyCategorySelect.add(new Option(family.label, family.id));
+    }
+    if ([...familyCategorySelect.options].some(
+        option => option.value === selectedFamily,
+    )) {
+        familyCategorySelect.value = selectedFamily;
+    }
+}
+
+majorCategorySelect.addEventListener("change", updateFamilyCategories);
+updateFamilyCategories();
+</script>

@@ -1,0 +1,65 @@
+{% extends "restaurant/base.html" %}
+{% load i18n %}
+
+{% block restaurant_content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2>Categories</h2>
+        <p class="text-muted mb-0">Organize restaurant items into major and family categories.</p>
+    </div>
+</div>
+
+<div class="d-flex flex-wrap gap-2 mb-4">
+    <a class="btn btn-primary" href="{% url 'restaurant:major_category_create' %}">Add major category</a>
+    {% if has_major_categories %}
+        <a class="btn btn-outline-primary" href="{% url 'restaurant:menu_category_create' %}">Add family category</a>
+    {% endif %}
+    <a class="btn btn-outline-secondary" href="{% url 'restaurant:menu_products' %}">Products</a>
+    {% if "restaurant.manage_digital_menu" in user_authorities %}
+        <a class="btn btn-outline-primary" href="{% url 'restaurant:digital_menu_studio' %}">{% trans "Digital Menu Studio" %}</a>
+    {% endif %}
+</div>
+
+<div class="card">
+    <div class="card-header fw-semibold">Major and family categories</div>
+    <ul class="list-group list-group-flush">
+        {% for major in major_categories %}
+            <li class="list-group-item">
+                <strong>{{ major.name }}</strong>
+                {% for category in major.family_categories.all %}
+                    <div class="d-flex justify-content-between ps-3 pt-2">
+                        <span>
+                            <span dir="auto">{{ category.name_ar }}</span>
+                            <a class="small ms-2" href="{% url 'restaurant:family_category_edit' category.pk %}">Edit</a>
+                        </span>
+                        <span class="text-muted">{{ category.menu_items.count }} items</span>
+                    </div>
+                {% empty %}
+                    <div class="small text-muted ps-3 pt-2">No family categories configured.</div>
+                {% endfor %}
+            </li>
+        {% empty %}
+            <li class="list-group-item text-muted">No major categories configured.</li>
+        {% endfor %}
+        {% if unassigned_family_categories %}
+            <li class="list-group-item">
+                <strong>Unassigned family categories</strong>
+                {% for category in unassigned_family_categories %}
+                    <div class="d-flex justify-content-between ps-3 pt-2">
+                        <span>
+                            <span dir="auto">{{ category.name_ar }}</span>
+                            <a class="small ms-2" href="{% url 'restaurant:family_category_edit' category.pk %}">Assign major category</a>
+                        </span>
+                        <span class="text-muted">{{ category.menu_items.count }} items</span>
+                    </div>
+                {% endfor %}
+            </li>
+        {% endif %}
+    </ul>
+    {% if not has_major_categories %}
+        <p class="card-body text-muted mb-0">Start by adding a major category, then add family categories under it.</p>
+    {% elif not has_family_categories %}
+        <p class="card-body text-muted mb-0">Add a family category under a major category to continue to menu items.</p>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,305 @@
+{% extends "restaurant/base.html" %}
+{% load i18n %}
+
+{% block restaurant_content %}
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+    <div>
+        <h2>{% trans "Digital Menu Studio" %}</h2>
+        <p class="text-muted mb-0">
+            {% trans "Arrange customer-facing items, save a draft, preview its QR, then publish when ready." %}
+        </p>
+    </div>
+    {% if "restaurant.manage_menu" in user_authorities %}
+        <a class="btn btn-outline-secondary" href="{% url 'restaurant:menu' %}">
+            {% trans "Back to categories" %}
+        </a>
+    {% endif %}
+</div>
+
+{% if not published %}
+    <div class="alert alert-info" role="status">
+        {% trans "The public menu is still using its current settings. Your changes remain a draft until published." %}
+    </div>
+{% elif draft %}
+    <div class="alert alert-secondary" role="status">
+        {% trans "A saved draft is available. The public menu continues to use the published version." %}
+    </div>
+{% endif %}
+
+<form method="post" id="digital-menu-studio">
+    {% csrf_token %}
+    {% if form.non_field_errors %}
+        <div class="alert alert-danger" role="alert">{{ form.non_field_errors }}</div>
+    {% endif %}
+
+    <section class="card mb-4" aria-labelledby="digital-menu-options-heading">
+        <div class="card-header fw-semibold" id="digital-menu-options-heading">
+            {% trans "Menu appearance and preview" %}
+        </div>
+        <div class="card-body row g-3">
+            <div class="col-md-6">
+                <label class="form-label" for="{{ form.theme.id_for_label }}">{{ form.theme.label }}</label>
+                {{ form.theme }}
+                {% for error in form.theme.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+            </div>
+            <div class="col-md-6">
+                <label class="form-label" for="{{ form.table.id_for_label }}">{{ form.table.label }}</label>
+                {{ form.table }}
+                {% for error in form.table.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+                <div class="form-text">{% trans "The QR preview is temporary and never enables ordering." %}</div>
+            </div>
+        </div>
+    </section>
+
+    {% if major_category_filters %}
+        <div class="d-flex flex-wrap gap-2 mb-3"
+             role="group"
+             aria-label="{% trans 'Filter family categories by major category' %}">
+            <button type="button"
+                    class="btn btn-primary digital-menu-major-filter"
+                    data-major-category-filter=""
+                    aria-pressed="true">
+                {% trans "All" %}
+            </button>
+            {% for major_category in major_category_filters %}
+                <button type="button"
+                        class="btn btn-outline-primary digital-menu-major-filter"
+                        data-major-category-filter="{{ major_category.pk }}"
+                        aria-pressed="false">
+                    {{ major_category.name }}
+                </button>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <div id="digital-menu-categories">
+    {% for group in menu_categories %}
+        <section class="card mb-4 digital-menu-category"
+                 data-major-category-id="{{ group.category.major_category_id|default_if_none:'' }}"
+                 aria-labelledby="digital-menu-category-{{ group.category.pk }}">
+            <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2"
+                 id="digital-menu-category-{{ group.category.pk }}"
+                 dir="auto">
+                <span class="fw-semibold">{{ group.category.name_ar }}</span>
+                <div class="d-flex align-items-center gap-2">
+                    {{ group.studio_order_field }}
+                    <div class="btn-group" role="group" aria-label="{% blocktrans with name=group.category.name_ar %}Reorder {{ name }}{% endblocktrans %}">
+                        <button class="btn btn-outline-secondary digital-menu-category-move"
+                                type="button"
+                                data-direction="up"
+                                aria-label="{% blocktrans with name=group.category.name_ar %}Move {{ name }} up{% endblocktrans %}">↑</button>
+                        <button class="btn btn-outline-secondary digital-menu-category-move"
+                                type="button"
+                                data-direction="down"
+                                aria-label="{% blocktrans with name=group.category.name_ar %}Move {{ name }} down{% endblocktrans %}">↓</button>
+                    </div>
+                </div>
+            </div>
+            <div class="list-group list-group-flush digital-menu-items">
+                {% for item in group.items %}
+                    <article class="list-group-item digital-menu-row d-flex flex-wrap align-items-center gap-3"
+                             data-menu-item-id="{{ item.pk }}">
+                        {% if item.product.image %}
+                            <img src="{{ item.product.image.url }}"
+                                 alt=""
+                                 loading="lazy"
+                                 width="48"
+                                 height="48"
+                                 class="rounded object-fit-cover digital-menu-product-image">
+                        {% endif %}
+                        <div class="flex-grow-1 digital-menu-product-details">
+                            <strong dir="auto">{{ item.product.name }}</strong>
+                            {% if item.product.description %}
+                                <div class="small text-muted digital-menu-product-description" dir="auto">{{ item.product.description }}</div>
+                            {% endif %}
+                            {% if not item.is_available %}
+                                <span class="badge text-bg-warning">{% trans "Unavailable in POS" %}</span>
+                            {% endif %}
+                        </div>
+                        <div class="form-check">
+                            {{ item.studio_visible_field }}
+                            <label class="form-check-label" for="{{ item.studio_visible_field.id_for_label }}">
+                                {% trans "Show to customers" %}
+                            </label>
+                            {% for error in item.studio_visible_field.errors %}
+                                <div class="text-danger small">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                        <div class="digital-menu-order-control">
+                            <label class="form-label small mb-1" for="{{ item.studio_order_field.id_for_label }}">
+                                {% trans "Display order" %}
+                            </label>
+                            {{ item.studio_order_field }}
+                            {% for error in item.studio_order_field.errors %}
+                                <div class="text-danger small">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                        <div class="btn-group" role="group" aria-label="{% trans 'Reorder item' %}">
+                            <button class="btn btn-outline-secondary digital-menu-move"
+                                    type="button"
+                                    data-direction="up"
+                                    aria-label="{% blocktrans with name=item.product.name %}Move {{ name }} up{% endblocktrans %}">↑</button>
+                            <button class="btn btn-outline-secondary digital-menu-move"
+                                    type="button"
+                                    data-direction="down"
+                                    aria-label="{% blocktrans with name=item.product.name %}Move {{ name }} down{% endblocktrans %}">↓</button>
+                        </div>
+                    </article>
+                {% empty %}
+                    <p class="list-group-item text-muted mb-0">{% trans "No items in this category." %}</p>
+                {% endfor %}
+            </div>
+        </section>
+    {% empty %}
+        <div class="alert alert-warning" role="status">
+            {% trans "Add active menu items and categories before configuring the digital menu." %}
+        </div>
+    {% endfor %}
+    </div>
+
+    <div class="d-flex flex-wrap gap-2 mb-4">
+        <button class="btn btn-primary" type="submit" name="action" value="save_draft">
+            {% trans "Save draft" %}
+        </button>
+        <button class="btn btn-outline-primary" type="submit" name="action" value="preview_draft">
+            {% trans "Save and preview QR" %}
+        </button>
+        <button class="btn btn-success" type="submit" name="action" value="publish">
+            {% trans "Publish menu" %}
+        </button>
+    </div>
+</form>
+
+{% if preview_qr %}
+    <section class="card mb-4" aria-labelledby="digital-menu-qr-heading">
+        <div class="card-header fw-semibold" id="digital-menu-qr-heading">{% trans "Draft QR preview" %}</div>
+        <div class="card-body text-center">
+            <img class="img-fluid mb-3"
+                 src="{{ preview_qr }}"
+                 width="260"
+                 height="260"
+                 alt="{% trans 'QR code for the temporary draft preview' %}">
+            <p>{% trans "Scan to view this draft. The link expires in 15 minutes and ordering is disabled." %}</p>
+            <a class="btn btn-outline-primary"
+               href="{{ preview_url }}"
+               target="_blank"
+               rel="noopener">
+                {% trans "Open draft preview" %}
+            </a>
+        </div>
+    </section>
+{% endif %}
+
+<style>
+    .digital-menu-product-image {
+        flex: 0 0 48px;
+        width: 48px;
+        height: 48px;
+    }
+
+    .digital-menu-product-details {
+        min-width: min(100%, 180px);
+    }
+
+    .digital-menu-product-description {
+        overflow-wrap: anywhere;
+    }
+
+    .digital-menu-order-control {
+        width: 120px;
+    }
+
+    .digital-menu-move,
+    .digital-menu-category-move,
+    .digital-menu-major-filter {
+        min-width: 44px;
+        min-height: 44px;
+    }
+
+    .digital-menu-row:focus-within {
+        outline: 2px solid #1d4ed8;
+        outline-offset: -2px;
+    }
+</style>
+
+<script>
+    (() => {
+        const studio = document.getElementById("digital-menu-studio");
+        if (!studio) return;
+
+        const reindex = (list) => {
+            Array.from(list.querySelectorAll(".digital-menu-row")).forEach((row, index) => {
+                const order = row.querySelector(".digital-menu-order");
+                if (order) order.value = String((index + 1) * 10);
+            });
+        };
+
+        const categoryCards = Array.from(
+            studio.querySelectorAll(".digital-menu-category"),
+        );
+        const reindexCategories = () => {
+            Array.from(studio.querySelectorAll(".digital-menu-category")).forEach(
+                (category, index) => {
+                    const order = category.querySelector(
+                        ".digital-menu-category-order",
+                    );
+                    if (order) order.value = String((index + 1) * 10);
+                },
+            );
+        };
+
+        studio.querySelectorAll(".digital-menu-category-move").forEach((button) => {
+            button.addEventListener("click", () => {
+                const category = button.closest(".digital-menu-category");
+                const sibling = button.dataset.direction === "up"
+                    ? category.previousElementSibling
+                    : category.nextElementSibling;
+                if (!sibling || !sibling.classList.contains("digital-menu-category")) return;
+                if (button.dataset.direction === "up") {
+                    category.parentElement.insertBefore(category, sibling);
+                } else {
+                    category.parentElement.insertBefore(sibling, category);
+                }
+                reindexCategories();
+            });
+        });
+
+        const filterButtons = Array.from(
+            studio.querySelectorAll(".digital-menu-major-filter"),
+        );
+        filterButtons.forEach((button) => {
+            button.addEventListener("click", () => {
+                const selectedMajorCategory = button.dataset.majorCategoryFilter;
+                categoryCards.forEach((category) => {
+                    category.hidden = Boolean(
+                        selectedMajorCategory
+                        && category.dataset.majorCategoryId !== selectedMajorCategory
+                    );
+                });
+                filterButtons.forEach((filterButton) => {
+                    const selected = filterButton === button;
+                    filterButton.setAttribute("aria-pressed", String(selected));
+                    filterButton.classList.toggle("btn-primary", selected);
+                    filterButton.classList.toggle("btn-outline-primary", !selected);
+                });
+            });
+        });
+
+        studio.querySelectorAll(".digital-menu-move").forEach((button) => {
+            button.addEventListener("click", () => {
+                const row = button.closest(".digital-menu-row");
+                const sibling = button.dataset.direction === "up"
+                    ? row.previousElementSibling
+                    : row.nextElementSibling;
+                if (!sibling || !sibling.classList.contains("digital-menu-row")) return;
+                if (button.dataset.direction === "up") {
+                    row.parentElement.insertBefore(row, sibling);
+                } else {
+                    row.parentElement.insertBefore(sibling, row);
+                }
+                reindex(row.parentElement);
+            });
+        });
+    })();
+</script>
+{% endblock %}

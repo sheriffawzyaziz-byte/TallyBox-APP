@@ -1,0 +1,40 @@
+{% load i18n %}
+
+{{ item_formset.management_form }}
+{% if item_formset.non_form_errors %}
+    <div class="alert alert-danger">{{ item_formset.non_form_errors }}</div>
+{% endif %}
+<div id="purchase-item-forms">
+    {% for item_form in item_formset %}
+        <div class="border rounded p-3 mb-3 purchase-item-form">
+            {{ item_form.as_p }}
+        </div>
+    {% endfor %}
+</div>
+<template id="empty-purchase-item-form">
+    <div class="border rounded p-3 mb-3 purchase-item-form">
+        {{ item_formset.empty_form.as_p }}
+    </div>
+</template>
+<button
+    type="button"
+    class="btn btn-outline-primary mb-3"
+    data-add-purchase-item
+    style="min-height:44px">
+    {% trans "Add another item" %}
+</button>
+<script>
+    (() => {
+        const button = document.querySelector("[data-add-purchase-item]");
+        const template = document.getElementById("empty-purchase-item-form");
+        const totalForms = document.getElementById("id_{{ item_formset.prefix }}-TOTAL_FORMS");
+        const container = document.getElementById("purchase-item-forms");
+        if (!button || !template || !totalForms || !container) return;
+        button.addEventListener("click", () => {
+            const row = template.content.firstElementChild.cloneNode(true);
+            row.innerHTML = row.innerHTML.replaceAll("__prefix__", totalForms.value);
+            container.appendChild(row);
+            totalForms.value = Number(totalForms.value) + 1;
+        });
+    })();
+</script>

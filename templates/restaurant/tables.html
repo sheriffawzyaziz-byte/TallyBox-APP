@@ -1,0 +1,360 @@
+{% extends "restaurant/base.html" %}
+{% load i18n %}
+
+{% block restaurant_content %}
+<div class="ops-screen ops-tables-page">
+<header class="tb-page-header ops-page-header">
+    <div>
+        <h1>Dining tables</h1>
+        <p class="ops-page-header__subtitle">Table availability and active dine-in orders.</p>
+    </div>
+    <div class="ops-page-header__actions">
+    {% if "restaurant.manage_orders" in user_authorities %}
+    <a class="tb-button tb-button--primary ops-orders-header-button" href="{% url 'restaurant:pos' %}">{% trans "POS" %}</a>
+    {% endif %}
+    {% if "restaurant.access" in user_authorities or "restaurant.manage_orders" in user_authorities %}
+    <a class="tb-button ops-orders-header-button ops-tables-header-button--orders" href="{% url 'restaurant:orders' %}">{% trans "Orders" %}</a>
+    {% endif %}
+    {% if "restaurant.manage_tables" in user_authorities %}
+    <a class="tb-button tb-button--secondary" href="{% url 'restaurant:tables_qr_print_all' %}">
+        <i class="bi bi-qr-code"></i> {% trans "Print all table QR codes" %}
+    </a>
+    <button class="tb-button tb-button--primary" type="button" id="open-add-section">
+        <i class="bi bi-plus-lg"></i> Add section
+    </button>
+    {% endif %}
+</div>
+</header>
+
+<nav class="table-section-tabs" aria-label="Table sections">
+    <a class="tb-button {% if not selected_section %}tb-button--primary{% else %}tb-button--secondary{% endif %}"
+       href="{% url 'restaurant:tables' %}">All sections</a>
+    {% for section_option in section_options %}
+    <a class="tb-button section-tab {% if selected_section.pk == section_option.pk %}tb-button--primary{% else %}tb-button--secondary{% endif %}"
+       data-section-sort-id="{{ section_option.pk }}"
+       {% if "restaurant.manage_tables" in user_authorities %}draggable="true"{% endif %}
+       href="{% url 'restaurant:tables' %}?section={{ section_option.pk }}">
+        {% if "restaurant.manage_tables" in user_authorities %}<i class="bi bi-grip-vertical table-sort-handle" aria-hidden="true"></i>{% endif %}
+        {{ section_option.name }}
+    </a>
+    {% endfor %}
+</nav>
+
+<div class="d-flex flex-wrap gap-4 mb-3" aria-label="Table status legend">
+    <span class="tb-badge tb-badge--success">Available</span>
+    <span class="tb-badge tb-badge--danger">Occupied — open check</span>
+</div>
+{% if "restaurant.manage_tables" in user_authorities %}
+<p id="table-sort-status" class="ops-table-help" role="status" aria-live="polite">
+    Drag section names or table cards to arrange them, then save the layout.
+</p>
+<button class="tb-button tb-button--primary mb-3" id="save-table-order" type="button" disabled>
+    Save layout
+</button>
+{% endif %}
+
+{% if "restaurant.manage_tables" in user_authorities %}
+<dialog class="tb-dialog table-section-dialog" id="add-section-dialog" aria-labelledby="add-section-title">
+    <h2 id="add-section-title">Add section</h2>
+    <form method="post" action="{% url 'restaurant:table_section_create' %}">
+        {% csrf_token %}
+        <p>
+            <label for="section-name">Section Name</label>
+            <input class="form-control" id="section-name" name="name" maxlength="80" required>
+        </p>
+        <p>
+            <label for="section-number-of-tables">Number Of Tables</label>
+            <input class="form-control" id="section-number-of-tables" name="number_of_tables"
+                   type="number" min="1" max="500" value="20" required>
+            <small class="text-muted">Tables are numbered from 1 to the number entered.</small>
+        </p>
+        <div class="ops-dialog-actions">
+            <button class="tb-button tb-button--secondary" type="button" id="cancel-add-section">Cancel</button>
+            <button class="tb-button tb-button--primary" type="submit">Save</button>
+        </div>
+    </form>
+</dialog>
+<script>
+(() => {
+    const dialog = document.getElementById("add-section-dialog");
+    document.getElementById("open-add-section").addEventListener("click", () => dialog.showModal());
+    document.getElementById("cancel-add-section").addEventListener("click", () => dialog.close());
+})();
+</script>
+{% endif %}
+
+{% for section_data in sections %}
+<section class="table-section"
+         data-sort-section-id="{{ section_data.section.pk }}">
+    <div class="table-section-heading">
+        <h2>{{ section_data.section.name }}</h2>
+        <div class="d-flex flex-wrap align-items-center gap-2">
+            {% if "restaurant.manage_tables" in user_authorities %}
+                {% if section_data.has_open_orders %}
+                <span class="ops-table-help">Section editing is locked while a table is occupied.</span>
+                {% else %}
+                <a class="tb-button tb-button--secondary"
+                   href="{% url 'restaurant:table_section_edit' section_data.section.pk %}">
+                    <i class="bi bi-pencil"></i> Edit section
+                </a>
+                {% endif %}
+                <a class="tb-button tb-button--secondary"
+                   href="{% url 'restaurant:section_table_create' section_data.section.pk %}">
+                    <i class="bi bi-plus-lg"></i> Add table
+                </a>
+            {% endif %}
+        </div>
+    </div>
+    <div class="table-grid">
+        {% for table, order in section_data.table_rows %}
+        <div class="table-sort-item"
+             data-sort-table-id="{{ table.pk }}"
+             data-sort-section-id="{{ section_data.section.pk }}"
+             {% if "restaurant.manage_tables" in user_authorities %}draggable="true"{% endif %}>
+            <div class="card table-card {% if order %}is-occupied{% else %}is-available{% endif %} h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start gap-2">
+                        <div>
+                            <h3>{{ section_data.section.name }} · Table {{ table.name }}</h3>
+                            <p class="text-muted">{{ table.capacity }} seats</p>
+                        </div>
+                        {% if "restaurant.manage_tables" in user_authorities and not order %}
+                        <a class="tb-button tb-button--secondary table-card-edit"
+                           href="{% url 'restaurant:table_edit' table.pk %}"
+                           aria-label="Edit {{ section_data.section.name }} Table {{ table.name }}">
+                            <i class="bi bi-pencil"></i> Edit
+                        </a>
+                        {% elif order %}
+                        <span class="ops-table-help">Editing unavailable while occupied</span>
+                        {% endif %}
+                    </div>
+                    {% if order %}
+                        <span class="tb-badge tb-badge--danger table-card-status">Occupied — open check</span>
+                        <a class="table-card-order-link mt-2" href="{% url 'restaurant:order_detail' order.pk %}">
+                            {{ order.order_number }} · {{ order.get_status_display }}
+                        </a>
+                    {% else %}
+                        <span class="tb-badge tb-badge--success table-card-status">Available</span>
+                        <a class="tb-button tb-button--primary mt-2"
+                           href="{% url 'restaurant:pos' %}?table={{ table.pk }}">
+                            Start dine-in order
+                        </a>
+                    {% endif %}
+                    {% if "restaurant.manage_tables" in user_authorities %}
+                    <div class="d-flex flex-wrap gap-2 mt-3">
+                        <a class="tb-button tb-button--secondary"
+                           href="{% url 'restaurant:table_qr_image' table.pk %}"
+                           target="_blank" rel="noopener">
+                            <i class="bi bi-qr-code"></i> {% trans "View QR" %}
+                        </a>
+                        <a class="tb-button tb-button--secondary"
+                           href="{% url 'restaurant:table_qr_print' table.pk %}"
+                           target="_blank" rel="noopener">
+                            <i class="bi bi-printer"></i> {% trans "Print QR" %}
+                        </a>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="tb-alert ops-empty-state">This section has no active tables.</div>
+        {% endfor %}
+    </div>
+</section>
+{% endfor %}
+
+{% if unassigned_tables %}
+<section class="table-section">
+    <div class="table-section-heading"><h3>Other tables</h3></div>
+    <div class="table-grid">
+        {% for table, order in unassigned_tables %}
+        <div class="table-sort-item"
+             data-sort-table-id="{{ table.pk }}"
+             data-sort-section-id=""
+             {% if "restaurant.manage_tables" in user_authorities %}draggable="true"{% endif %}>
+            <div class="card table-card {% if order %}is-occupied{% else %}is-available{% endif %} h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start gap-2">
+                        <div>
+                            <h3>{{ table.name }}</h3>
+                            <p class="text-muted">{{ table.capacity }} seats</p>
+                        </div>
+                        {% if "restaurant.manage_tables" in user_authorities and not order %}
+                        <a class="tb-button tb-button--secondary table-card-edit"
+                           href="{% url 'restaurant:table_edit' table.pk %}" aria-label="Edit {{ table.name }}">
+                            <i class="bi bi-pencil"></i> Edit
+                        </a>
+                        {% elif order %}
+                        <span class="ops-table-help">Editing unavailable while occupied</span>
+                        {% endif %}
+                    </div>
+                    {% if order %}
+                    <span class="tb-badge tb-badge--danger table-card-status">Occupied — open check</span>
+                    <a class="table-card-order-link mt-2" href="{% url 'restaurant:order_detail' order.pk %}">
+                        {{ order.order_number }} · {{ order.get_status_display }}
+                    </a>
+                    {% else %}
+                    <span class="tb-badge tb-badge--success table-card-status">Available</span>
+                    <a class="tb-button tb-button--primary mt-2"
+                       href="{% url 'restaurant:pos' %}?table={{ table.pk }}">
+                        Start dine-in order
+                    </a>
+                    {% endif %}
+                    {% if "restaurant.manage_tables" in user_authorities %}
+                    <div class="d-flex flex-wrap gap-2 mt-3">
+                        <a class="tb-button tb-button--secondary"
+                           href="{% url 'restaurant:table_qr_image' table.pk %}"
+                           target="_blank" rel="noopener">
+                            <i class="bi bi-qr-code"></i> {% trans "View QR" %}
+                        </a>
+                        <a class="tb-button tb-button--secondary"
+                           href="{% url 'restaurant:table_qr_print' table.pk %}"
+                           target="_blank" rel="noopener">
+                            <i class="bi bi-printer"></i> {% trans "Print QR" %}
+                        </a>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+
+{% if not sections and not unassigned_tables %}
+<div class="tb-alert">No active tables are configured.</div>
+{% endif %}
+
+{% if "restaurant.manage_tables" in user_authorities %}
+<script>
+(() => {
+    const status = document.getElementById("table-sort-status");
+    const sectionTabs = document.querySelector(".table-section-tabs");
+    const sectionCards = Array.from(document.querySelectorAll("[data-sort-section-id].table-section"));
+    const token = document.querySelector('input[name="csrfmiddlewaretoken"]')?.value;
+    const saveButton = document.getElementById("save-table-order");
+    let draggedItem = null;
+    let saving = false;
+    const pendingSaves = new Map();
+
+    const persistPendingOrders = async () => {
+        if (saving || pendingSaves.size === 0) return;
+        saving = true;
+        saveButton.disabled = true;
+        try {
+            while (pendingSaves.size > 0) {
+                const [key, pendingSave] = pendingSaves.entries().next().value;
+                pendingSaves.delete(key);
+                status.textContent = "Saving layout…";
+                try {
+                    const response = await fetch(pendingSave.url, {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/json",
+                            "X-CSRFToken": token,
+                        },
+                        body: JSON.stringify(pendingSave.payload),
+                    });
+                    const result = await response.json();
+                    if (!response.ok) {
+                        throw new Error(result.error || "Could not save this order.");
+                    }
+                } catch (error) {
+                    if (!pendingSaves.has(key)) pendingSaves.set(key, pendingSave);
+                    status.textContent = `${error.message} Use Save layout to retry.`;
+                    return;
+                }
+            }
+            status.textContent = "Layout saved for this branch.";
+        } catch (error) {
+            status.textContent = `Could not save this order: ${error.message}`;
+        } finally {
+            saving = false;
+            saveButton.disabled = pendingSaves.size === 0;
+            if (pendingSaves.size > 0) {
+                saveButton.focus();
+            }
+        }
+    };
+
+    const queueOrder = (url, payload, key = url) => {
+        pendingSaves.set(key, { url, payload });
+        saveButton.disabled = false;
+        status.textContent = "Layout changes are not saved yet.";
+    };
+
+    saveButton.addEventListener("click", persistPendingOrders);
+
+    const persistSections = () => {
+        const ids = Array.from(sectionTabs.querySelectorAll("[data-section-sort-id]"))
+            .map(tab => Number(tab.dataset.sectionSortId));
+        const cardById = new Map(sectionCards.map(card => [card.dataset.sortSectionId, card]));
+        const orderedCards = ids.map(id => cardById.get(String(id))).filter(Boolean);
+        let insertionPoint = sectionCards[0];
+        orderedCards.forEach(card => {
+            card.parentNode.insertBefore(card, insertionPoint);
+            insertionPoint = card.nextSibling;
+        });
+        queueOrder("{% url 'restaurant:reorder_table_sections' %}", { section_ids: ids });
+    };
+
+    const sortItems = [
+        ...sectionTabs.querySelectorAll("[data-section-sort-id]"),
+        ...document.querySelectorAll(".table-sort-item"),
+    ];
+    sortItems.forEach(item => {
+        item.addEventListener("dragstart", event => {
+            draggedItem = item;
+            item.classList.add("is-dragging");
+            event.dataTransfer.effectAllowed = "move";
+            event.dataTransfer.setData("text/plain", "reorder");
+        });
+        item.addEventListener("dragend", () => {
+            item.classList.remove("is-dragging");
+            draggedItem = null;
+        });
+        item.addEventListener("dragover", event => {
+            if (!draggedItem || draggedItem === item) return;
+            const isSectionTab = item.matches("[data-section-sort-id]");
+            const sameList = isSectionTab
+                ? draggedItem.matches("[data-section-sort-id]")
+                : draggedItem.matches(".table-sort-item")
+                    && draggedItem.dataset.sortSectionId === item.dataset.sortSectionId;
+            if (!sameList) return;
+            event.preventDefault();
+            const bounds = item.getBoundingClientRect();
+            const pointerPosition = isSectionTab ? event.clientX : event.clientY;
+            const itemMidpoint = isSectionTab
+                ? bounds.left + bounds.width / 2
+                : bounds.top + bounds.height / 2;
+            const insertAfter = pointerPosition > itemMidpoint;
+            item.parentNode.insertBefore(draggedItem, insertAfter ? item.nextSibling : item);
+        });
+        item.addEventListener("drop", event => {
+            if (!draggedItem) return;
+            event.preventDefault();
+            if (item.matches("[data-section-sort-id]")) {
+                persistSections();
+                return;
+            }
+            const tableItem = draggedItem.closest(".table-sort-item");
+            const container = tableItem?.parentElement;
+            if (!container) return;
+            const ids = Array.from(container.querySelectorAll(".table-sort-item"))
+                .map(table => Number(table.dataset.sortTableId));
+            const sectionId = tableItem.dataset.sortSectionId || null;
+            const url = "{% url 'restaurant:reorder_section_tables' %}";
+            const saveKey = `${url}:${sectionId || "unassigned"}`;
+            queueOrder(url, {
+                section_id: sectionId ? Number(sectionId) : null,
+                table_ids: ids,
+            }, saveKey);
+        });
+    });
+})();
+</script>
+{% endif %}
+</div>
+{% endblock %}

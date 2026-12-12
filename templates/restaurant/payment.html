@@ -1,0 +1,377 @@
+{% extends "restaurant/base.html" %}
+{% load humanize %}
+{% load static %}
+
+{% block restaurant_content %}
+<link href="{% static 'css/pages/restaurant-pos.css' %}" rel="stylesheet">
+
+<main class="restaurant-payment">
+<header class="tb-page-header restaurant-payment__header">
+    <div>
+        <h1>Take payment</h1>
+        <p class="restaurant-payment__subtitle">{{ order.order_number }} · {{ order.get_order_type_display }}</p>
+    </div>
+</header>
+
+<div class="restaurant-payment__grid">
+    <section class="restaurant-payment__section">
+        <div class="tb-card restaurant-payment__card"><div class="tb-table-wrap">
+            <table class="tb-table">
+                <thead><tr><th>Item</th><th>Quantity</th><th>Amount</th></tr></thead>
+                <tbody>
+                    {% for item in order.items.all %}
+                        {% if not item.is_voided %}
+                            <tr>
+                                <td dir="auto">{{ item.item_name }}</td>
+                                <td>{{ item.quantity }}</td>
+                                <td>{{ item.quantity|floatformat:2|intcomma }} × {{ item.unit_price|floatformat:2|intcomma }}</td>
+                            </tr>
+                        {% endif %}
+                    {% endfor %}
+                </tbody>
+                <tfoot>
+                    <tr><th colspan="2">Subtotal</th><th>{{ subtotal|floatformat:2|intcomma }} {{ currency }}</th></tr>
+                    <tr><th colspan="2">Discount</th><th>{{ discount_amount|floatformat:2|intcomma }} {{ currency }}</th></tr>
+                    {% if is_charge_enabled %}<tr><th colspan="2">Service charge ({{ charge_rate }}%)</th><th>{{ charge_amount|floatformat:2|intcomma }} {{ currency }}</th></tr>{% endif %}
+                    <tr><th colspan="2">Taxable amount</th><th>{{ net_before_vat|floatformat:2|intcomma }} {{ currency }}</th></tr>
+                    <tr><th colspan="2">Tax ({{ vat_rate }}%)</th><th>{{ vat_amount|floatformat:2|intcomma }} {{ currency }}</th></tr>
+                    <tr><th colspan="2">Total due</th><th>{{ total|floatformat:2|intcomma }} {{ currency }}</th></tr>
+                    <tr><th colspan="2">Paid so far</th><th>{{ paid_total|floatformat:2|intcomma }} {{ currency }}</th></tr>
+                    <tr class="restaurant-payment__total-row"><th colspan="2">Balance remaining</th><th>{{ remaining|floatformat:2|intcomma }} {{ currency }}</th></tr>
+                </tfoot>
+            </table>
+        </div></div>
+
+        {% if check_balances %}
+        <div class="tb-card restaurant-payment__card">
+            <div class="restaurant-payment__card-header">Split checks</div>
+            <div class="tb-table-wrap">
+                <table class="tb-table">
+                    <thead><tr><th>Check</th><th>Split</th><th>Items</th><th>Due</th><th>Paid</th><th>Remaining</th></tr></thead>
+                    <tbody>
+                        {% for row in check_balances %}
+                        <tr>
+                            <td>{{ row.check.label }}</td>
+                            <td>
+                                {{ row.check.get_split_method_display }}
+                                {% if row.check.percentage %} · {{ row.check.percentage|floatformat:2|intcomma }}%{% endif %}
+                            </td>
+                            <td>
+                                {% for assigned in row.check.assigned_items.all %}
+                                    <span dir="auto">{{ assigned.order_item.item_name }}</span>{% if not forloop.last %}, {% endif %}
+                                {% empty %}—{% endfor %}
+                            </td>
+                            <td>{{ row.check.amount_due|floatformat:2|intcomma }}</td>
+                            <td>{{ row.paid|floatformat:2|intcomma }}</td>
+                            <td>{{ row.remaining|floatformat:2|intcomma }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        {% elif not payment_history %}
+        <form method="post" action="{% url 'restaurant:order_split_bill' order.pk %}" class="tb-card restaurant-payment__card" id="split-bill-form">
+            {% csrf_token %}
+            <div class="restaurant-payment__card-body">
+                <div class="restaurant-payment__split-controls">
+                    <div>
+                        <label for="split-method">Split method</label>
+                        <select class="tb-select" id="split-method" name="split_method" required>
+                            <option value="equal">Equal shares</option>
+                            <option value="percentage">By percentage</option>
+                            <option value="items">By items</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="check-count">Number of checks</label>
+                        <input class="tb-form-control" id="check-count" name="check_count" type="number" min="2" max="20" value="2" required>
+                    </div>
+                    <button class="tb-button tb-button--secondary" type="submit">Split bill</button>
+                </div>
+                <input type="hidden" name="percentages_json" id="split-percentages-json">
+                <input type="hidden" name="item_assignments_json" id="split-item-assignments-json">
+                {{ split_form.percentages_json.errors }}
+                {{ split_form.item_assignments_json.errors }}
+                <div id="percentage-controls" class="mt-3" hidden></div>
+                <div id="item-controls" class="tb-table-wrap mt-3" hidden>
+                    <table class="tb-table">
+                        <thead><tr><th>Order item</th><th>Quantity</th><th>Assign to check</th></tr></thead>
+                        <tbody>
+                            {% for item in split_items %}
+                            <tr>
+                                <td dir="auto">{{ item.item_name }}</td>
+                                <td>{{ item.quantity|floatformat:2|intcomma }}</td>
+                                <td><select class="tb-select item-check-select" data-item-id="{{ item.pk }}" aria-label="Assign {{ item.item_name }} to a check"></select></td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                    <small class="restaurant-payment__muted">Each complete order line is assigned to one check. Line amounts are allocated proportionally, including discount, service charge, and tax.</small>
+                </div>
+                <div id="equal-help" class="restaurant-payment__form-text mt-3">The total is divided evenly; any rounding cents go to the first checks.</div>
+            </div>
+        </form>
+        {% endif %}
+
+        {% if payment_history %}
+        <div class="tb-card restaurant-payment__card">
+            <div class="restaurant-payment__card-header">Payment history</div>
+            <div class="tb-table-wrap">
+                <table class="tb-table">
+                    <thead><tr><th>Receipt</th><th>Date</th><th>Methods</th><th>Amount</th></tr></thead>
+                    <tbody>
+                        {% for payment in payment_history %}
+                        <tr>
+                            <td>{{ payment.payment_number }}{% if payment.split_check %}<div class="restaurant-payment__muted">{{ payment.split_check.label }}</div>{% endif %}</td>
+                            <td>{{ payment.created_at|date:"d M Y H:i" }}</td>
+                            <td>{% for tender in payment.tenders.all %}{{ tender.get_payment_type_display }} {{ tender.amount|floatformat:2|intcomma }}{% if not forloop.last %}<br>{% endif %}{% endfor %}</td>
+                            <td>{{ payment.amount|floatformat:2|intcomma }} {{ currency }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        {% endif %}
+    </section>
+
+    <section class="restaurant-payment__section restaurant-payment__section--action">
+        <div class="tb-card restaurant-payment__payment-summary" id="payment-status-summary"
+             data-due="{{ total }}" data-paid="{{ paid_total }}" data-remaining="{{ remaining }}">
+            <div class="restaurant-payment__summary-heading">Amounts in {{ currency }}</div>
+            <div class="restaurant-payment__summary-item">
+                <span>{% if checks %}Amount due for check{% else %}Order total{% endif %}</span>
+                <strong id="payment-amount-due">{{ total|floatformat:2|intcomma }}</strong>
+            </div>
+            <div class="restaurant-payment__summary-item">
+                <span>Paid so far</span>
+                <strong id="payment-paid-total">{{ paid_total|floatformat:2|intcomma }}</strong>
+            </div>
+            <div class="restaurant-payment__summary-item">
+                <span>Balance remaining</span>
+                <strong id="payment-balance-remaining">{{ remaining|floatformat:2|intcomma }}</strong>
+            </div>
+            <div class="restaurant-payment__summary-item">
+                <span>Change due</span>
+                <strong id="payment-change-preview">0.00</strong>
+            </div>
+        </div>
+        <div class="tb-card restaurant-payment__card"><div class="restaurant-payment__card-body">
+            <form method="post" id="payment-form" class="restaurant-payment__form">
+                {% csrf_token %}
+                {% if form.non_field_errors %}<div class="tb-alert tb-alert--danger" role="alert">{{ form.non_field_errors }}</div>{% endif %}
+                {% if checks %}
+                    <div class="mb-3">
+                        <label for="{{ form.check_id.id_for_label }}">Split check</label>
+                        <select class="tb-select payment-check-select" id="{{ form.check_id.id_for_label }}" name="{{ form.check_id.html_name }}" required>
+                            {% for row in check_balances %}
+                                <option value="{{ row.check.pk }}"
+                                        data-due="{{ row.check.amount_due }}"
+                                        data-paid="{{ row.paid }}"
+                                        data-remaining="{{ row.remaining }}"
+                                        {% if form.check_id.value|stringformat:"s" == row.check.pk|stringformat:"s" %}selected{% elif not form.check_id.value and forloop.first %}selected{% endif %}>
+                                    {{ row.check.label }} · {{ row.check.amount_due|floatformat:2|intcomma }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                        {{ form.check_id.errors }}
+                    </div>
+                {% endif %}
+                <div class="mb-3">
+                    <label for="{{ form.payment_type.id_for_label }}">First payment method</label>
+                    {{ form.payment_type }}
+                    {{ form.payment_type.errors }}
+                </div>
+                <div class="mb-3">
+                    <label for="{{ form.received_amount.id_for_label }}">First method amount</label>
+                    {{ form.received_amount }}
+                    {{ form.received_amount.errors }}
+                    <div class="restaurant-payment__form-text">Enter a partial amount, or leave blank to pay the remaining balance.</div>
+                </div>
+                <div id="additional-tenders" class="vstack gap-2"></div>
+                <button type="button" class="tb-button tb-button--secondary" id="add-tender">Add another payment method</button>
+                {{ form.tenders_json }}
+                <p class="restaurant-payment__help">The Invoice is issued once the full order balance has been paid. Each earlier partial payment receives its own receipt.</p>
+                <div class="restaurant-payment__actions">
+                    <button class="tb-button tb-button--primary" type="submit">Record payment</button>
+                    <a class="tb-button tb-button--secondary" href="{% url 'restaurant:order_detail' order.pk %}">Cancel</a>
+                </div>
+            </form>
+        </div></div>
+    </section>
+</div>
+</main>
+
+<script>
+(() => {
+    const splitForm = document.getElementById("split-bill-form");
+    if (splitForm) {
+        const method = document.getElementById("split-method");
+        const count = document.getElementById("check-count");
+        const percentageControls = document.getElementById("percentage-controls");
+        const itemControls = document.getElementById("item-controls");
+        const equalHelp = document.getElementById("equal-help");
+        const percentagesData = document.getElementById("split-percentages-json");
+        const assignmentsData = document.getElementById("split-item-assignments-json");
+        const itemSelects = [...splitForm.querySelectorAll(".item-check-select")];
+
+        function rebuildSplitInputs() {
+            const checkCount = Math.max(2, Math.min(20, Number(count.value) || 2));
+            percentageControls.replaceChildren();
+            itemSelects.forEach((select, index) => {
+                const current = Number(select.value) || (index % checkCount) + 1;
+                select.replaceChildren();
+                for (let checkNumber = 1; checkNumber <= checkCount; checkNumber += 1) {
+                    const option = document.createElement("option");
+                    option.value = String(checkNumber);
+                    option.textContent = `Check ${checkNumber}`;
+                    option.selected = checkNumber === Math.min(current, checkCount);
+                    select.appendChild(option);
+                }
+            });
+            if (method.value === "percentage") {
+                const base = Math.floor(10000 / checkCount);
+                let remainder = 10000 - base * checkCount;
+                for (let index = 0; index < checkCount; index += 1) {
+                    const wrapper = document.createElement("div");
+                    wrapper.className = "mb-2";
+                    const label = document.createElement("label");
+                    label.textContent = `Check ${index + 1} percentage`;
+                    const input = document.createElement("input");
+                    input.className = "tb-form-control split-percentage";
+                    input.type = "number";
+                    input.min = "0.01";
+                    input.max = "100";
+                    input.step = "0.01";
+                    input.value = ((base + (remainder-- > 0 ? 1 : 0)) / 100).toFixed(2);
+                    input.required = true;
+                    wrapper.append(label, input);
+                    percentageControls.appendChild(wrapper);
+                }
+            }
+            percentageControls.hidden = method.value !== "percentage";
+            itemControls.hidden = method.value !== "items";
+            equalHelp.hidden = method.value !== "equal";
+        }
+
+        method.addEventListener("change", rebuildSplitInputs);
+        count.addEventListener("input", rebuildSplitInputs);
+        splitForm.addEventListener("submit", event => {
+            if (method.value === "percentage") {
+                const percentages = [...splitForm.querySelectorAll(".split-percentage")]
+                    .map(input => input.value);
+                if (percentages.some(value => !(Number(value) > 0))) {
+                    event.preventDefault();
+                    return;
+                }
+                percentagesData.value = JSON.stringify(percentages);
+            } else {
+                percentagesData.value = "";
+            }
+            if (method.value === "items") {
+                const assignments = Object.fromEntries(itemSelects.map(select => [
+                    select.dataset.itemId,
+                    Number(select.value),
+                ]));
+                assignmentsData.value = JSON.stringify(assignments);
+            } else {
+                assignmentsData.value = "";
+            }
+        });
+        rebuildSplitInputs();
+    }
+
+    const form = document.getElementById("payment-form");
+    const method = document.getElementById("{{ form.payment_type.id_for_label }}");
+    const firstAmount = document.getElementById("{{ form.received_amount.id_for_label }}");
+    const additional = document.getElementById("additional-tenders");
+    const tenderData = document.getElementById("payment-tenders");
+    function addTenderRow() {
+        const row = document.createElement("div");
+        row.className = "restaurant-payment__tender-row";
+        const select = document.createElement("select");
+        select.className = "tb-select tender-method";
+        select.innerHTML = method.innerHTML;
+        const amount = document.createElement("input");
+        amount.className = "tb-form-control tender-amount restaurant-payment__amount";
+        amount.type = "number";
+        amount.min = "0.01";
+        amount.step = "0.01";
+        amount.placeholder = "Amount";
+        amount.required = true;
+        const remove = document.createElement("button");
+        remove.className = "tb-button tb-button--danger";
+        remove.type = "button";
+        remove.textContent = "Remove";
+        remove.addEventListener("click", () => {
+            row.remove();
+            updatePaymentSummary();
+        });
+        row.append(select, amount, remove);
+        additional.appendChild(row);
+        updatePaymentSummary();
+    }
+
+    document.getElementById("add-tender").addEventListener("click", addTenderRow);
+    const paymentSummary = document.getElementById("payment-status-summary");
+    const amountDue = document.getElementById("payment-amount-due");
+    const paidTotal = document.getElementById("payment-paid-total");
+    const balanceRemaining = document.getElementById("payment-balance-remaining");
+    const changePreview = document.getElementById("payment-change-preview");
+    const checkSelect = document.querySelector(".payment-check-select");
+    const formatMoney = value => Number(value).toLocaleString("en-US", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
+    });
+    const updatePaymentSummary = () => {
+        const selectedCheck = checkSelect?.selectedOptions[0];
+        const due = Number(selectedCheck?.dataset.due ?? paymentSummary.dataset.due);
+        const paid = Number(selectedCheck?.dataset.paid ?? paymentSummary.dataset.paid);
+        const remaining = Number(
+            selectedCheck?.dataset.remaining ?? paymentSummary.dataset.remaining,
+        );
+        const received = Number(firstAmount.value || remaining);
+        const hasMultipleTenders = additional.querySelector(".restaurant-payment__tender-row");
+        amountDue.textContent = formatMoney(due);
+        paidTotal.textContent = formatMoney(paid);
+        balanceRemaining.textContent = formatMoney(remaining);
+        changePreview.textContent = formatMoney(
+            method.value === "cash" && !hasMultipleTenders
+                ? Math.max(received - remaining, 0)
+                : 0,
+        );
+    };
+    method.addEventListener("change", updatePaymentSummary);
+    firstAmount.addEventListener("input", updatePaymentSummary);
+    checkSelect?.addEventListener("change", updatePaymentSummary);
+    form.addEventListener("submit", event => {
+        const extraRows = [...additional.querySelectorAll(".restaurant-payment__tender-row")];
+        if (!extraRows.length) {
+            tenderData.value = "";
+            return;
+        }
+        const amount = Number(firstAmount.value);
+        const tenders = [{
+            payment_type: method.value,
+            amount: amount,
+        }];
+        for (const row of extraRows) {
+            const rowAmount = Number(row.querySelector(".tender-amount").value);
+            if (!(rowAmount > 0)) {
+                event.preventDefault();
+                return;
+            }
+            tenders.push({
+                payment_type: row.querySelector(".tender-method").value,
+                amount: rowAmount,
+            });
+        }
+        tenderData.value = JSON.stringify(tenders);
+        firstAmount.value = tenders.reduce((sum, tender) => sum + tender.amount, 0).toFixed(2);
+        updatePaymentSummary();
+    });
+    updatePaymentSummary();
+})();
+</script>
+{% endblock %}

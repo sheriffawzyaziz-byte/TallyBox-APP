@@ -1,0 +1,6 @@
+{% load i18n %}
+<div class="eod-amount-row{% if total %} eod-amount-total{% endif %}">
+    <span>{% trans label %}</span>
+    <span class="eod-amount-leader" aria-hidden="true"></span>
+    <strong>{{ amount }}</strong>
+</div>

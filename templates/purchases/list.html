@@ -1,0 +1,113 @@
+{% extends "layouts/base.html" %}
+{% load humanize i18n %}
+
+{% block content %}
+
+<div class="d-flex justify-content-between mb-4">
+
+    <h3>
+        {% trans "Purchase Invoices" %}
+    </h3>
+
+    <div class="d-flex flex-wrap gap-2">
+        <a href="{% url 'purchase_orders' %}" class="btn btn-outline-primary" style="min-height:44px">
+            {% trans "Purchase orders" %}
+        </a>
+        <a href="{% url 'receiving_documents' %}" class="btn btn-outline-primary" style="min-height:44px">
+            {% trans "Receiving documents" %}
+        </a>
+        <a href="{% url 'receiving_create' %}" class="btn btn-primary" style="min-height:44px">
+            {% trans "Record receipt" %}
+        </a>
+        <a href="{% url 'purchase_create' %}" class="btn btn-outline-secondary" style="min-height:44px">
+            {% trans "New Purchase Invoice" %}
+        </a>
+    </div>
+
+</div>
+
+<div class="card shadow-sm border-0">
+
+    <div class="card-body">
+
+        <table class="table table-hover">
+
+            <thead class="table-light">
+
+                <tr>
+
+                    <th>Invoice Number</th>
+
+                    <th>Supplier</th>
+
+                    <th>Total</th>
+
+                    <th>Status</th>
+
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+            {% for invoice in invoices %}
+
+                <tr>
+
+                    <td>
+
+                        <a href="/purchases/{{ invoice.id }}/">
+
+                            {{ invoice.invoice_no }}
+
+                        </a>
+
+                    </td>
+
+                    <td>
+
+                        {{ invoice.supplier }}
+
+                    </td>
+
+                    <td>
+
+                        {{ invoice.invoice_total|floatformat:2|intcomma }}
+
+                    </td>
+
+                    <td>
+
+                        {% if invoice.is_posted %}
+
+                            <span class="badge bg-success">
+
+                                Posted
+
+                            </span>
+
+                        {% else %}
+
+                            <span class="badge bg-warning text-dark">
+
+                                Not Posted
+
+                            </span>
+
+                        {% endif %}
+
+                    </td>
+
+                </tr>
+
+            {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+{% endblock %}

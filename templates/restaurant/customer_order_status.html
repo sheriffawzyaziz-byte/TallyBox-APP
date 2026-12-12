@@ -1,0 +1,264 @@
+{% load i18n %}
+{% get_current_language as LANGUAGE_CODE %}
+{% get_current_language_bidi as LANGUAGE_BIDI %}
+<!doctype html>
+<html lang="{{ LANGUAGE_CODE }}" dir="{% if LANGUAGE_BIDI %}rtl{% else %}ltr{% endif %}">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#172033">
+    <title>{% trans "Order tracking" %} · {{ tracking.order_number }}</title>
+    <style>
+        :root {
+            color-scheme: light;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            color: #172033;
+            background: #f5f6f8;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 24px 16px;
+        }
+
+        main {
+            width: min(100%, 640px);
+            margin-inline: auto;
+        }
+
+        .tracking-card {
+            padding: 24px;
+            border: 1px solid #dfe3e9;
+            border-radius: 16px;
+            background: #fff;
+            box-shadow: 0 8px 28px rgb(23 32 51 / 8%);
+        }
+
+        h1 {
+            margin: 0 0 20px;
+            font-size: clamp(1.5rem, 6vw, 2rem);
+        }
+
+        h2 {
+            margin: 24px 0 12px;
+            font-size: 1.1rem;
+        }
+
+        dl {
+            display: grid;
+            grid-template-columns: minmax(110px, auto) 1fr;
+            gap: 10px 16px;
+            margin: 0;
+        }
+
+        dt {
+            color: #586174;
+        }
+
+        dd {
+            margin: 0;
+            font-weight: 650;
+            overflow-wrap: anywhere;
+        }
+
+        #tracking-status {
+            color: #155eef;
+        }
+
+        #tracking-items {
+            display: grid;
+            gap: 10px;
+            padding: 0;
+            margin: 0;
+            list-style: none;
+        }
+
+        #tracking-items li {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 12px;
+            border: 1px solid #dfe3e9;
+            border-radius: 10px;
+        }
+
+        .item-voided,
+        #cancellation-reason {
+            color: #a4262c;
+        }
+
+        #cancellation-reason {
+            margin: 16px 0 0;
+        }
+
+        #tracking-poll-status {
+            min-height: 1.5em;
+            margin: 16px 0 0;
+            color: #586174;
+            font-size: .9rem;
+        }
+
+        .language-switcher {
+            display: flex;
+            justify-content: flex-end;
+            gap: 6px;
+            margin-bottom: 12px;
+        }
+
+        .language-switcher button {
+            min-width: 44px;
+            min-height: 44px;
+            border: 1px solid #dfe3e9;
+            border-radius: 999px;
+            background: #fff;
+            color: #172033;
+            font: inherit;
+            font-weight: 700;
+        }
+
+        .language-switcher button[aria-pressed="true"] {
+            border-color: #155eef;
+            background: #155eef;
+            color: #fff;
+        }
+
+        @media (max-width: 420px) {
+            .tracking-card {
+                padding: 18px;
+            }
+
+            dl {
+                grid-template-columns: 1fr;
+                gap: 4px;
+            }
+
+            dd + dt {
+                margin-top: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+<form method="post"
+      action="{% url 'set_language' %}"
+      class="language-switcher"
+      aria-label="{% trans 'Select language' %}">
+    {% csrf_token %}
+    <input type="hidden" name="next" value="{{ request.get_full_path }}">
+    <button type="submit"
+            name="language"
+            value="en"
+            aria-pressed="{% if LANGUAGE_CODE == 'en' %}true{% else %}false{% endif %}">EN</button>
+    <button type="submit"
+            name="language"
+            value="ar"
+            aria-pressed="{% if LANGUAGE_CODE == 'ar' %}true{% else %}false{% endif %}">AR</button>
+</form>
+<main id="order-tracking"
+      class="tracking-card"
+      data-api-url="{{ status_api_url }}"
+      data-error-network="{% trans 'Could not refresh the order status. Retrying shortly.' %}"
+      data-label-voided="{% trans 'Voided' %}"
+      data-label-cancellation-reason="{% trans 'Cancellation reason' %}">
+    <h1>{% trans "Order tracking" %}</h1>
+    <dl>
+        <dt>{% trans "Order number" %}</dt>
+        <dd id="tracking-order-number">{{ tracking.order_number }}</dd>
+        <dt>{% trans "Table" %}</dt>
+        <dd id="tracking-table-name">{{ tracking.table_name }}</dd>
+        <dt>{% trans "Current status" %}</dt>
+        <dd id="tracking-status" aria-live="polite">{{ tracking.status_label }}</dd>
+    </dl>
+
+    <h2>{% trans "Order items" %}</h2>
+    <ul id="tracking-items">
+        {% for item in tracking.items %}
+        <li>
+            <span>{{ item.name }}</span>
+            <span>
+                × {{ item.quantity }}
+                {% if item.is_voided %}<span class="item-voided">{{ voided_label }}</span>{% endif %}
+            </span>
+        </li>
+        {% empty %}
+        <li>{% trans "No items in this order." %}</li>
+        {% endfor %}
+    </ul>
+
+    <p id="cancellation-reason" {% if not tracking.cancellation_reason %}hidden{% endif %}>
+        {% if tracking.cancellation_reason %}
+            {% trans "Cancellation reason" %}: {{ tracking.cancellation_reason }}
+        {% endif %}
+    </p>
+    <p id="tracking-poll-status" role="status" aria-live="polite">
+        {% trans "Order status refreshes automatically every 7 seconds." %}
+    </p>
+</main>
+<script>
+    (() => {
+        const root = document.getElementById("order-tracking");
+        const status = document.getElementById("tracking-status");
+        const items = document.getElementById("tracking-items");
+        const cancellationReason = document.getElementById("cancellation-reason");
+        const pollStatus = document.getElementById("tracking-poll-status");
+        let updating = false;
+        let intervalId;
+
+        const renderItems = (orderItems) => {
+            const rows = orderItems.map((item) => {
+                const row = document.createElement("li");
+                const name = document.createElement("span");
+                const quantity = document.createElement("span");
+                name.textContent = item.name;
+                quantity.textContent = `× ${item.quantity}`;
+                if (item.is_voided) {
+                    const voided = document.createElement("span");
+                    voided.className = "item-voided";
+                    voided.textContent = ` ${root.dataset.labelVoided}`;
+                    quantity.append(voided);
+                }
+                row.append(name, quantity);
+                return row;
+            });
+            items.replaceChildren(...rows);
+        };
+
+        const refreshStatus = async () => {
+            if (updating) return;
+            updating = true;
+            try {
+                const response = await fetch(root.dataset.apiUrl, {
+                    headers: { "Accept": "application/json" },
+                    cache: "no-store",
+                });
+                if (!response.ok) {
+                    throw new Error(root.dataset.errorNetwork);
+                }
+                const data = await response.json();
+                status.textContent = data.status_label;
+                renderItems(data.items);
+                cancellationReason.textContent = data.cancellation_reason
+                    ? `${root.dataset.labelCancellationReason}: ${data.cancellation_reason}`
+                    : "";
+                cancellationReason.hidden = !data.cancellation_reason;
+                if (data.is_terminal) {
+                    window.clearInterval(intervalId);
+                    pollStatus.textContent = "";
+                }
+            } catch {
+                pollStatus.textContent = root.dataset.errorNetwork;
+            } finally {
+                updating = false;
+            }
+        };
+
+        refreshStatus();
+        intervalId = window.setInterval(refreshStatus, 7000);
+    })();
+</script>
+</body>
+</html>

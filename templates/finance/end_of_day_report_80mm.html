@@ -1,0 +1,11 @@
+{% extends "layouts/base.html" %}
+
+{% block print_page_rules %}
+<style>
+@page { margin: 3mm; }
+</style>
+{% endblock %}
+
+{% block page_body %}
+{% include "finance/end_of_day/_report_content.html" with layout="80mm" %}
+{% endblock %}

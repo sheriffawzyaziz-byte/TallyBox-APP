@@ -1,0 +1,21 @@
+{% extends "layouts/base.html" %}
+{% load i18n %}
+
+{% block content %}
+<h3 class="mb-4">{% trans "Record actual receipt" %}</h3>
+<div class="alert alert-info" role="status">
+    {% trans "Posting this document records the received stock and its supplier, branch, quantity, unit, cost, and receiving user." %}
+</div>
+<div class="card shadow-sm border-0">
+    <div class="card-body">
+        <form method="post">
+            {% csrf_token %}
+            {{ form.as_p }}
+            <h5 class="mt-4">{% trans "Received items" %}</h5>
+            {% include "purchases/_item_formset.html" %}
+            <button type="submit" class="btn btn-primary" style="min-height:44px">{% trans "Post receipt" %}</button>
+            <a href="{% url 'purchases' %}" class="btn btn-outline-secondary" style="min-height:44px">{% trans "Back" %}</a>
+        </form>
+    </div>
+</div>
+{% endblock %}

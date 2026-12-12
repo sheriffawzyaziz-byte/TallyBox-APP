@@ -1,0 +1,549 @@
+{% extends "restaurant/base.html" %}
+{% load humanize dashboard_formatting i18n %}
+{% load static %}
+
+{% block restaurant_content %}
+<link href="{% static 'css/restaurant-order-detail.css' %}" rel="stylesheet">
+<div class="order-detail ops-screen ops-order-detail">
+<header class="tb-page-header ops-page-header">
+    <div>
+        <h1>{{ order.order_number }}</h1>
+        <div class="d-flex flex-wrap align-items-center gap-2">
+            {% if order.source == "qr" %}
+                <span class="tb-badge tb-badge--warning">
+                    {% if order.status == "draft" %}
+                        {% trans "QR order · Pending review" %}
+                    {% else %}
+                        {% trans "QR order" %}
+                    {% endif %}
+                </span>
+            {% endif %}
+            {% if order.order_type == "dine_in" %}
+                <span class="order-context">
+                    Dine in ·
+                    {% if order.table_name_snapshot %}{{ order.table_name_snapshot }}{% elif order.table %}{{ order.table.name }}{% else %}Table{% endif %}
+                    · {% if order.guest_count %}{{ order.guest_count }} guest{% if order.guest_count != 1 %}s{% endif %}{% else %}Guests not recorded{% endif %}
+                    · Waiter: {% if order.created_by %}{{ order.created_by.get_full_name|default:order.created_by.get_username }}{% else %}—{% endif %}
+                    · Opened {{ order.created_at|date:"H:i" }}
+                </span>
+            {% elif order.order_type == "delivery" %}
+                <span class="order-context">Delivery · Opened {{ order.created_at|date:"H:i" }}</span>
+            {% else %}
+                <span class="order-context">Takeaway · Opened {{ order.created_at|date:"H:i" }}</span>
+            {% endif %}
+            {% if lifecycle_status == "voided" %}
+                <span class="tb-badge badge order-status order-status-voided">Voided</span>
+            {% elif lifecycle_status == "returned" %}
+                <span class="tb-badge badge order-status order-status-returned">Returned</span>
+            {% elif lifecycle_status == "partially_returned" %}
+                <span class="tb-badge badge order-status order-status-partial">Partially returned</span>
+            {% elif lifecycle_status == "paid" %}
+                <span class="tb-badge tb-badge--success badge order-status order-status-paid">Paid</span>
+            {% else %}
+                <span class="tb-badge badge order-status order-status-open">Open</span>
+            {% endif %}
+        </div>
+
+    </div>
+    <div class="ops-page-header__actions d-flex flex-wrap gap-2 order-primary-actions">
+        {% if lifecycle_status == "paid" or lifecycle_status == "partially_returned" or lifecycle_status == "returned" %}
+            {% if guest_check_printed %}
+                {% if can_reprint_guest_check %}
+                    <form method="post" action="{% url 'restaurant:order_guest_check_reprint' order.pk %}">
+                        {% csrf_token %}
+                        <button class="tb-button tb-button--secondary" type="submit">Reprint Guest Check</button>
+                    </form>
+                {% endif %}
+            {% elif can_print_receipts and can_issue_guest_check %}
+                <a class="tb-button tb-button--secondary" href="{% url 'restaurant:order_guest_check_print' order.pk %}">Print Guest Check</a>
+            {% endif %}
+            {% if order.sales_invoice %}
+                {% if invoice_printed %}
+                    {% if can_reprint_invoice %}
+                        <form method="post" action="{% url 'restaurant:order_invoice_reprint' order.pk %}">
+                            {% csrf_token %}
+                            <button class="tb-button tb-button--secondary" type="submit">Reprint receipt</button>
+                        </form>
+                    {% endif %}
+                {% elif can_print_receipts %}
+                    <a class="tb-button tb-button--secondary" href="{% url 'restaurant:order_invoice_print' order.pk %}">Print receipt</a>
+                {% endif %}
+            {% endif %}
+            {% if can_process_returns %}
+                <a class="tb-button tb-button--danger" href="{% url 'restaurant:order_return_create' order.pk %}">Return</a>
+            {% endif %}
+        {% elif lifecycle_status == "voided" %}
+            {% if invoice_printed and can_reprint_invoice %}
+                <form method="post" action="{% url 'restaurant:order_invoice_reprint' order.pk %}">
+                    {% csrf_token %}
+                    <button class="tb-button tb-button--secondary" type="submit">Reprint</button>
+                </form>
+            {% endif %}
+        {% elif order.financial_status == "open" and not order.sales_invoice_id and order.status != "completed" and order.status != "cancelled" %}
+            {% if can_manage_orders %}
+                {% if order.status == "ready" %}
+                    <a class="tb-button tb-button--primary" href="{% url 'restaurant:order_payment' order.pk %}">Take payment</a>
+                {% else %}
+                    <button class="tb-button tb-button--primary" type="button" disabled title="Send the order to the kitchen before taking payment">Take payment</button>
+                {% endif %}
+                {% if has_pending_items %}
+                    <form method="post" action="{% url 'restaurant:order_send_to_kitchen' order.pk %}">
+                        {% csrf_token %}
+                        <button class="tb-button tb-button--primary" type="submit">{% trans "Send to kitchen" %}</button>
+                    </form>
+                {% endif %}
+                {% if guest_check_printed %}
+                    {% if can_reprint_guest_check %}
+                        <form method="post" action="{% url 'restaurant:order_guest_check_reprint' order.pk %}">
+                            {% csrf_token %}
+                            <button class="tb-button tb-button--secondary" type="submit">Print guest check</button>
+                        </form>
+                    {% endif %}
+                {% elif can_print_receipts and can_issue_guest_check %}
+                    <a class="btn btn-outline-primary" href="{% url 'restaurant:order_guest_check_print' order.pk %}">Print guest check</a>
+                {% endif %}
+            {% endif %}
+            {% if can_manage_orders or can_void_order %}
+                <details class="order-more-actions">
+                    <summary class="tb-button tb-button--ghost">More ▾</summary>
+                    <div class="order-more-menu">
+                        {% if can_manage_orders %}
+                            <button class="btn btn-outline-primary" type="button" data-open-dialog="discount-dialog">Discount</button>
+                            <button class="btn btn-outline-secondary" type="button" disabled>Transfer table (coming later)</button>
+                            <dialog class="manager-approval-dialog" id="discount-dialog" aria-labelledby="discount-dialog-title">
+                                <h3 id="discount-dialog-title">Apply order discount</h3>
+                                <form method="post" action="{% url 'restaurant:order_discount' order.pk %}" class="d-grid gap-3">
+                                    {% csrf_token %}
+                                    <div>
+                                        {{ discount_form.discount.label_tag }}
+                                        {{ discount_form.discount }}
+                                        {{ discount_form.discount.errors }}
+                                    </div>
+                                    <details>
+                                        <summary>Manager approval (required for restricted discounts and Complimentary 100%)</summary>
+                                        <div class="d-grid gap-2 mt-2">
+                                            <label>Manager username{{ discount_form.manager_username }}</label>
+                                            <label>Manager PIN{{ discount_form.manager_pin }}</label>
+                                        </div>
+                                    </details>
+                                    <div class="d-flex justify-content-end gap-2">
+                                        <button class="btn btn-outline-secondary" type="button" data-close-dialog>Cancel</button>
+                                        <button class="btn btn-primary" type="submit">Save discount</button>
+                                    </div>
+                                </form>
+                            </dialog>
+                        {% endif %}
+                        {% if can_manage_orders and checks %}
+                            <a class="btn btn-outline-secondary" href="{% url 'restaurant:order_split_bill' order.pk %}">Split bill</a>
+                        {% endif %}
+                        {% if can_void_order %}
+                            <button class="btn btn-outline-danger" type="button" data-open-dialog="order-void-dialog">Void order</button>
+                            <dialog class="manager-approval-dialog" id="order-void-dialog" aria-labelledby="order-void-title">
+                                <h3 id="order-void-title">Void order {{ order.order_number }}</h3>
+                                <form method="post" action="{% url 'restaurant:order_cancel' order.pk %}" class="mt-3 d-grid gap-3">
+                                    {% csrf_token %}
+                                    <label>Order-level reason{{ order_void_form.reason }}</label>
+                                    <label>Details{{ order_void_form.reason_details }}</label>
+                                    {% if has_sent_items and not can_void_sent_items %}
+                                        <div class="alert alert-warning mb-0">Manager approval is required because at least one item was sent to the kitchen.</div>
+                                        <button class="btn btn-danger" type="button" data-reveal-manager="order-void-manager-dialog">Continue to manager approval</button>
+                                        <section id="order-void-manager-dialog" class="manager-approval-step" hidden aria-labelledby="order-void-manager-title">
+                                            <h4 id="order-void-manager-title">Manager approval</h4>
+                                            <p>Enter a manager's credentials to continue.</p>
+                                            <label>Manager username{{ order_void_form.manager_username }}</label>
+                                            <label>Manager PIN{{ order_void_form.manager_pin }}</label>
+                                            <button class="btn btn-danger mt-3" type="submit">Approve and void order</button>
+                                        </section>
+                                    {% else %}
+                                        <button class="btn btn-danger" type="submit">Confirm order void</button>
+                                    {% endif %}
+                                    <div class="d-flex justify-content-end">
+                                        <button class="btn btn-outline-secondary" type="button" data-close-dialog>Cancel</button>
+                                    </div>
+                                </form>
+                            </dialog>
+                        {% endif %}
+                    </div>
+                </details>
+            {% endif %}
+        {% endif %}
+        <a class="tb-button tb-button--ghost" href="{% url 'restaurant:orders' %}">Back to orders</a>
+    </div>
+</header>
+
+{% if order.sales_invoice %}
+    <div class="alert alert-success">
+        Paid invoice: <span>{{ order.sales_invoice.invoice_no }}</span>
+    </div>
+{% endif %}
+{% if order.status == "voided" and order.void_reason_display %}
+    <div class="alert alert-secondary">
+        Order void reason: {{ order.void_reason_display }}{% if order.void_reason_details %}: {{ order.void_reason_details }}{% endif %}
+        {% if order.voided_by %} · {{ order.voided_by.get_username }}{% endif %}
+        {% if order.void_approved_by %} · Approved by {{ order.void_approved_by.get_username }}{% endif %}
+        {% if order.voided_at %} · {{ order.voided_at|date:"d M Y H:i" }}{% endif %}
+    </div>
+{% endif %}
+
+{% if order.returns.all %}
+    <div class="card mb-4">
+        <div class="card-header fw-semibold">Returns and credit notes</div>
+        <div class="table-responsive">
+            <table class="table tb-table align-middle mb-0">
+                <thead><tr><th>Return number</th><th>Date</th><th>Method</th><th>Amount</th><th></th></tr></thead>
+                <tbody>
+                    {% for return_document in order.returns.all %}
+                        <tr>
+                            <td>{{ return_document.return_number }}</td>
+                            <td>{{ return_document.created_at|date:"d M Y H:i" }}</td>
+                            <td>{{ return_document.get_refund_method_display }}</td>
+                            <td>{{ return_document.total_amount|floatformat:2|intcomma }} {{ currency }}</td>
+                            <td><a class="btn btn-outline-secondary btn-sm" href="{% url 'restaurant:return_receipt' return_document.pk %}">Print credit note</a></td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+{% endif %}
+
+<div class="order-detail-layout">
+    <div class="order-items-column">
+        <div class="tb-card card">
+            <div class="card-header fw-semibold fs-5 d-flex justify-content-between align-items-center">
+                <span>Order items</span>
+                {% if can_manage_orders and order.financial_status == "open" and not order.sales_invoice_id and order.status != "completed" and order.status != "cancelled" and order.status != "voided" %}
+                    <a class="tb-button tb-button--primary" href="{% url 'restaurant:order_add_items' order.pk %}">+ Add items</a>
+                {% endif %}
+            </div>
+            <div class="order-items-table{% if can_manage_orders or can_void_items %} order-items-table--actions{% endif %}">
+                <table class="table tb-table align-middle mb-0">
+                    <thead><tr><th>Item</th><th>Qty</th><th>Unit price</th><th>Total</th><th>Status</th>{% if can_manage_orders or can_void_items %}<th>Actions</th>{% endif %}</tr></thead>
+                    <tbody>
+                        {% for item in order.items.all %}
+                            <tr class="order-item-row{% if item.is_voided %} order-item-voided{% endif %}">
+                                <td>
+                                    {% if item.is_voided %}<span dir="auto" class="text-decoration-line-through">{{ item.item_name }}</span>{% else %}<span dir="auto">{{ item.item_name }}</span>{% endif %}
+                                    {% for modifier in item.selected_modifiers.all %}
+                                        <div class="small text-muted">{{ modifier.option_name }} (+{{ modifier.price_delta }})</div>
+                                    {% endfor %}
+                                    {% if item.notes %}<div class="small text-muted">{{ item.notes }}</div>{% endif %}
+                                    {% if item.is_comped %}
+                                        <span class="badge order-status order-status-comp">Comp</span>
+                                        <div class="small text-muted">{{ item.comp_reason }}{% if item.comped_by %} · {{ item.comped_by.get_username }}{% endif %}{% if item.comp_approved_by %} · Approved by {{ item.comp_approved_by.get_username }}{% endif %}{% if item.comped_at %} · {{ item.comped_at|date:"d M Y H:i" }}{% endif %}</div>
+                                    {% elif item.discount_percent %}
+                                        <span class="badge order-status order-status-comp">{{ item.discount_name_snapshot }} · {{ item.discount_percent|floatformat:2|intcomma }}%</span>
+                                        <div class="small text-muted">
+                                            Discount {{ item.discount_amount|floatformat:2|intcomma }} {{ currency }}
+                                            {% if item.discount_applied_by %} · {{ item.discount_applied_by.get_username }}{% endif %}
+                                            {% if item.discount_approved_by %} · Approved by {{ item.discount_approved_by.get_username }}{% endif %}
+                                        </div>
+                                    {% endif %}
+                                    {% if item.is_voided %}
+                                        <div class="small text-muted">
+                                            {{ item.void_reason_display }}
+                                            {% if item.voided_by %} · {{ item.voided_by.get_username }}{% endif %}
+                                            {% if item.voided_at %} · {{ item.voided_at|date:"d M Y H:i" }}{% endif %}
+                                        </div>
+                                    {% endif %}
+                                    {% if item.voids.all %}
+                                        <div class="small mt-2">
+                                            <strong>Void history ({{ item.voided_quantity }}):</strong>
+                                            {% for void in item.voids.all %}
+                                                <div class="text-muted">
+                                                    {{ void.quantity|quantity_display|intcomma }} · {{ void.reason_label }}{% if void.reason_details %}: {{ void.reason_details }}{% endif %}
+                                                    · {% if void.sent_to_kitchen %}After sent to kitchen{% else %}Before sent to kitchen{% endif %}
+                                                    {% if void.is_waste %} · Waste{% else %} · Non-waste{% endif %}
+                                                    {% if void.approved_by %} · Approved by {{ void.approved_by.get_username }}{% endif %}
+                                                    {% if void.kitchen_ticket %} · Void Ticket {{ void.kitchen_ticket.ticket_number }}{% endif %}
+                                                    · {% if void.created_by %}{{ void.created_by.get_username }}{% else %}Unknown user{% endif %}
+                                                    · {{ void.created_at|date:"d M Y H:i" }}
+                                                </div>
+                                            {% endfor %}
+                                        </div>
+                                    {% endif %}
+                                </td>
+                                <td class="fw-semibold">{{ item.quantity|quantity_display|intcomma }}</td>
+                                <td>{% if item.is_comped %}<span class="text-decoration-line-through text-muted">{{ item.comp_original_unit_price|floatformat:2|intcomma }}</span><div class="text-success fw-semibold">0.00</div>{% else %}{{ item.unit_price|floatformat:2|intcomma }}{% endif %}</td>
+                                <td class="fw-semibold">{% if item.is_voided %}<span class="text-decoration-line-through text-muted">{{ item.original_line_total|floatformat:2|intcomma }}</span> <span>0.00</span>{% elif item.discount_percent %}<span class="text-decoration-line-through text-muted">{{ item.original_line_total|floatformat:2|intcomma }}</span> <span>{{ item.line_total|floatformat:2|intcomma }}</span>{% else %}{{ item.line_total|floatformat:2|intcomma }}{% endif %} {{ currency }}</td>
+                                <td>
+                                    {% if item.is_voided %}
+                                        <span class="badge order-status order-status-voided">Voided</span>
+                                    {% else %}
+                                        <span class="badge order-status {% if item.kitchen_status == 'ready' %}order-status-ready{% elif item.kitchen_status == 'preparing' %}order-status-preparing{% elif item.kitchen_status == 'served' %}order-status-served{% elif item.kitchen_status == 'sent' %}order-status-sent{% else %}order-status-new{% endif %}">{% if item.kitchen_status == "sent" %}Sent<span class="visually-hidden"> to kitchen</span>{% else %}{{ item.get_kitchen_status_display }}{% endif %}</span>
+                                        {% if item.is_comped %}<span class="badge order-status order-status-comp">Comp</span>{% endif %}
+                                    {% endif %}
+                                </td>
+                                {% if can_manage_orders or can_void_items %}
+                                    <td class="order-actions">
+                                        <div class="order-item-actions">
+                                        {% if item.next_kitchen_status %}
+                                            <form method="post" action="{% url 'restaurant:order_item_status_update' order.pk item.pk %}" class="order-item-primary-action-form">
+                                                {% csrf_token %}
+                                                <input type="hidden" name="status" value="{{ item.next_kitchen_status }}">
+                                                <button class="tb-button tb-button--primary order-item-primary-action" type="submit">Mark {{ item.next_kitchen_status }}</button>
+                                            </form>
+                                        {% endif %}
+                                        <details class="item-action-menu">
+                                            <summary class="tb-button tb-button--secondary" aria-label="More actions for {{ item.item_name }}"><i class="bi bi-three-dots" aria-hidden="true"></i></summary>
+                                            <div class="item-action-list">
+                                        {% if item.update_form %}
+                                            <details class="mb-2">
+                                                <summary class="btn btn-outline-primary">Change quantity / Add note</summary>
+                                                <form method="post" action="{% url 'restaurant:order_item_update' order.pk item.pk %}" class="mt-2 d-grid gap-2">
+                                                    {% csrf_token %}
+                                                    <label>Quantity{{ item.update_form.quantity }}</label>
+                                                    <label>Item note{{ item.update_form.notes }}</label>
+                                                    <button class="btn btn-primary" type="submit">Save changes</button>
+                                                </form>
+                                            </details>
+                                        {% endif %}
+                                        {% if item.void_form %}
+                                            <button class="btn btn-outline-danger mb-2" type="button" data-open-dialog="line-void-dialog-{{ item.pk }}">Void</button>
+                                            <dialog class="manager-approval-dialog line-void-dialog" id="line-void-dialog-{{ item.pk }}" aria-labelledby="line-void-title-{{ item.pk }}">
+                                                <h3 id="line-void-title-{{ item.pk }}">Void {{ item.item_name }}</h3>
+                                                <form method="post" action="{% url 'restaurant:order_item_void' order.pk item.pk %}" class="mt-2 d-grid gap-2">
+                                                    {% csrf_token %}
+                                                    <label>Quantity{{ item.void_form.quantity }}</label>
+                                                    {% if item.kitchen_status != "new" %}
+                                                        <label>Reason{{ item.void_form.reason }}</label>
+                                                        <label>Details{{ item.void_form.reason_details }}</label>
+                                                        {% if item.requires_void_manager_approval %}
+                                                            <div class="alert alert-warning mb-0">Manager approval PIN required.</div>
+                                                            <button class="btn btn-danger" type="button" data-reveal-manager="void-manager-dialog-{{ item.pk }}">Continue to manager approval</button>
+                                                            <section class="manager-approval-step" id="void-manager-dialog-{{ item.pk }}" aria-labelledby="void-manager-title-{{ item.pk }}" hidden>
+                                                                <h4 id="void-manager-title-{{ item.pk }}">Manager approval</h4>
+                                                                <p>Enter a manager's credentials to continue.</p>
+                                                                <label>Manager username{{ item.void_form.manager_username }}</label>
+                                                                <label>Manager PIN{{ item.void_form.manager_pin }}</label>
+                                                                <button class="btn btn-danger mt-3" type="submit">Approve and void</button>
+                                                            </section>
+                                                        {% else %}
+                                                            <button class="btn btn-danger" type="submit">Confirm void</button>
+                                                        {% endif %}
+                                                    {% else %}
+                                                        <button class="btn btn-danger" type="submit">Confirm void</button>
+                                                    {% endif %}
+                                                    <button class="btn btn-outline-secondary" type="button" data-close-dialog>Cancel</button>
+                                                </form>
+                                            </dialog>
+                                        {% endif %}
+                                        {% if item.discount_form %}
+                                            <details class="mb-2">
+                                                <summary class="btn btn-outline-warning">Discount</summary>
+                                                <form method="post" action="{% url 'restaurant:order_item_discount' order.pk item.pk %}" class="mt-2 d-grid gap-2">
+                                                    {% csrf_token %}
+                                                    <label>{{ item.discount_form.discount.label }}{{ item.discount_form.discount }}</label>
+                                                    <p class="small text-muted mb-0">Applies to this item and its full quantity only.</p>
+                                                    <label>Manager username{{ item.discount_form.manager_username }}</label>
+                                                    <label>Manager PIN{{ item.discount_form.manager_pin }}</label>
+                                                    <button class="btn btn-warning" type="submit">Save item discount</button>
+                                                </form>
+                                            </details>
+                                        {% endif %}
+                                            </div>
+                                        </details>
+                                        </div>
+                                    </td>
+                                {% endif %}
+                            </tr>
+                        {% empty %}
+                            <tr><td colspan="{% if can_manage_orders or can_void_items %}6{% else %}5{% endif %}" class="text-center text-muted py-4">No items in this order.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="card mt-4 kitchen-ticket-card">
+            <div class="card-header fw-semibold">Kitchen printer tickets</div>
+            <div class="list-group list-group-flush">
+                {% for ticket in order.kitchen_tickets.all %}
+                    <div class="list-group-item">
+                        <div class="d-flex justify-content-between align-items-center gap-2">
+                            <div class="fw-semibold">{{ ticket.ticket_number }} · {{ ticket.created_at|date:"d M Y H:i" }}</div>
+                            {% if ticket.is_void_ticket %}<span class="badge order-status order-status-voided">VOID</span>{% endif %}
+                        </div>
+                        {% if ticket.is_void_ticket and ticket.void_reason %}<div class="small text-muted">{{ ticket.void_reason }}</div>{% endif %}
+                        <div class="ticket-timeline" aria-label="Kitchen ticket timeline">
+                            <div class="ticket-timeline-step is-complete">Queued · {{ ticket.created_at|date:"H:i" }}</div>
+                            {% for printer, job in ticket.printer_jobs %}
+                                {% if job.printed_at %}
+                                    <div class="ticket-timeline-step is-complete">Printed · {{ job.printed_at|date:"H:i" }}</div>
+                                {% endif %}
+                            {% endfor %}
+                            {% if ticket.started_at %}<div class="ticket-timeline-step is-complete">Preparing · {{ ticket.started_at|date:"H:i" }}</div>{% else %}<div class="ticket-timeline-step">Preparing</div>{% endif %}
+                            {% if ticket.ready_at %}<div class="ticket-timeline-step is-complete">Ready · {{ ticket.ready_at|date:"H:i" }}</div>{% else %}<div class="ticket-timeline-step">Ready</div>{% endif %}
+                        </div>
+                        {% if can_manage_orders %}
+                            {% for printer, job in ticket.printer_jobs %}
+                                <div class="ticket-job">
+                                    <div>{{ printer.name }} · {{ job.get_status_display }}</div>
+                                    {% if job.last_error %}<div class="small text-danger">{{ job.last_error }}</div>{% endif %}
+                                    <div class="ticket-actions">
+                                        {% if job.status == "failed" %}
+                                            <form method="post" action="{% url 'restaurant:retry_kitchen_print_job' order.pk job.pk %}">
+                                                {% csrf_token %}
+                                                <button class="btn btn-outline-warning" type="submit">Retry print</button>
+                                            </form>
+                                        {% endif %}
+                                        <a class="btn btn-outline-primary" href="{% url 'restaurant:kitchen_ticket_printer_print' order.pk ticket.pk printer.pk %}" target="_blank" rel="noopener">
+                                            Reprint
+                                        </a>
+                                    </div>
+                                </div>
+                            {% empty %}
+                                <div class="small text-muted mt-2">No kitchen printer is assigned to these items.</div>
+                            {% endfor %}
+                        {% endif %}
+                    </div>
+                {% empty %}
+                    <div class="list-group-item text-muted">No kitchen tickets yet.</div>
+                {% endfor %}
+            </div>
+        </div>
+
+        {% if payments %}
+        <div class="card mt-4">
+            <div class="card-header fw-semibold">Payment history</div>
+            <div class="table-responsive">
+                <table class="table tb-table align-middle mb-0">
+                    <thead><tr><th>Receipt</th><th>Date</th><th>Methods</th><th>Amount</th><th>Documents</th></tr></thead>
+                    <tbody>
+                        {% for payment in payments %}
+                        <tr>
+                            <td>{{ payment.payment_number }}{% if payment.split_check %}<div class="small text-muted">{{ payment.split_check.label }}</div>{% endif %}</td>
+                            <td>{{ payment.created_at|date:"d M Y H:i" }}</td>
+                            <td>{% for tender in payment.tenders.all %}{{ tender.get_payment_type_display }} {{ tender.amount|floatformat:2|intcomma }}{% if not forloop.last %}<br>{% endif %}{% endfor %}</td>
+                            <td>{{ payment.amount|floatformat:2|intcomma }} {{ currency }}</td>
+                            <td>
+                                {% if not payment.is_final_payment %}
+                                    {% if payment.receipt_prints.all %}
+                                        {% if can_reprint_payment_receipt %}
+                                            <form method="post" action="{% url 'restaurant:payment_receipt_reprint' payment.pk %}">
+                                                {% csrf_token %}
+                                                <button class="btn btn-sm btn-outline-primary" type="submit">Reprint receipt</button>
+                                            </form>
+                                        {% endif %}
+                                    {% elif can_print_receipts %}
+                                        <a class="btn btn-sm btn-outline-primary" href="{% url 'restaurant:payment_receipt_print' payment.pk %}">Print receipt</a>
+                                    {% endif %}
+                                {% else %}
+                                    <span class="text-muted">Included in Invoice</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    <div class="order-summary-column">
+        <div class="card order-total-card order-summary-card mb-4">
+            <div class="card-header fw-semibold">Order summary</div>
+            <div class="card-body">
+                <dl class="order-summary-lines mb-0">
+                    <div><dt>Subtotal</dt><dd>{{ subtotal|floatformat:2|intcomma }} {{ currency }}</dd></div>
+                    <div><dt>Discount{% if order.discount_percent %} ({{ order.discount_percent|floatformat:2|intcomma }}%){% endif %}</dt><dd>{{ discount_amount|floatformat:2|intcomma }} {{ currency }}</dd></div>
+                    <div><dt>Service charge{% if is_charge_enabled %} ({{ charge_rate|floatformat:2|intcomma }}%){% endif %}</dt><dd>{{ charge_amount|floatformat:2|intcomma }} {{ currency }}</dd></div>
+                    <div><dt>Taxable amount</dt><dd>{{ net_before_vat|floatformat:2|intcomma }} {{ currency }}</dd></div>
+                    <div><dt>Tax{% if is_vat_enabled %} ({{ vat_rate|floatformat:2|intcomma }}%){% endif %}</dt><dd>{{ vat_amount|floatformat:2|intcomma }} {{ currency }}</dd></div>
+                    <div class="summary-total"><dt>Total due</dt><dd>{{ total|floatformat:2|intcomma }} {{ currency }}</dd></div>
+                    {% if paid_total %}<div><dt>Paid</dt><dd>{{ paid_total|floatformat:2|intcomma }} {{ currency }}</dd></div>{% endif %}
+                    {% if remaining > 0 %}<div><dt>Balance remaining</dt><dd>{{ remaining|floatformat:2|intcomma }} {{ currency }}</dd></div>{% endif %}
+                </dl>
+                {% if can_manage_orders and order.financial_status == "open" and not order.sales_invoice_id and order.status != "completed" and order.status != "cancelled" %}
+                    {% if order.status == "ready" %}
+                        <a class="tb-button tb-button--primary order-summary-payment" href="{% url 'restaurant:order_payment' order.pk %}">Take payment</a>
+                    {% else %}
+                        <button class="tb-button tb-button--primary order-summary-payment" type="button" disabled title="Send the order to the kitchen before taking payment">Take payment</button>
+                    {% endif %}
+                {% endif %}
+            </div>
+        </div>
+        <div class="card">
+            <div class="card-header fw-semibold">Service details</div>
+            <div class="card-body">
+                <dl class="row mb-0">
+                    {% if order.customer or order.customer_name %}
+                        <dt class="col-5">Customer</dt><dd class="col-7">{{ order.customer.name|default:order.customer_name }}</dd>
+                    {% endif %}
+                    {% if order.order_type != "dine_in" and order.customer_phone %}
+                        <dt class="col-5">Phone</dt><dd class="col-7">{{ order.customer_phone }}</dd>
+                    {% endif %}
+                    {% if order.order_type == "delivery" %}
+                        <dt class="col-5">Delivery address</dt><dd class="col-7">{{ order.delivery_address|default:"-" }}</dd>
+                    {% endif %}
+                    <dt class="col-5">Order notes</dt><dd class="col-7">{{ order.notes|default:"-" }}</dd>
+                    <dt class="col-5">Created</dt><dd class="col-7">{{ order.created_at|date:"d M Y H:i" }}</dd>
+                </dl>
+            </div>
+        </div>
+
+    </div>
+</div>
+<script>
+    const itemActionMenus = [...document.querySelectorAll(".item-action-menu")];
+    const closeItemActionMenus = (except = null) => {
+        itemActionMenus.forEach(menu => {
+            if (menu !== except) menu.open = false;
+        });
+    };
+    const positionItemActionMenu = menu => {
+        const trigger = menu.querySelector("summary");
+        const list = menu.querySelector(".item-action-list");
+        if (!trigger || !list) return;
+        const triggerRect = trigger.getBoundingClientRect();
+        const listRect = list.getBoundingClientRect();
+        const gap = 8;
+        const left = Math.max(
+            gap,
+            Math.min(triggerRect.right - listRect.width, window.innerWidth - listRect.width - gap),
+        );
+        const top = triggerRect.bottom + listRect.height + gap <= window.innerHeight
+            ? triggerRect.bottom + gap
+            : Math.max(gap, triggerRect.top - listRect.height - gap);
+        list.style.left = `${left}px`;
+        list.style.top = `${top}px`;
+    };
+    itemActionMenus.forEach(menu => {
+        menu.addEventListener("toggle", () => {
+            if (menu.open) {
+                closeItemActionMenus(menu);
+                requestAnimationFrame(() => positionItemActionMenu(menu));
+            }
+        });
+    });
+    document.addEventListener("click", event => {
+        if (event.target instanceof Element && !event.target.closest(".item-action-menu")) {
+            closeItemActionMenus();
+        }
+    });
+    document.addEventListener("keydown", event => {
+        if (event.key === "Escape") closeItemActionMenus();
+    });
+    window.addEventListener("resize", () => closeItemActionMenus());
+    window.addEventListener("scroll", () => closeItemActionMenus(), true);
+
+    document.querySelectorAll("[data-open-dialog]").forEach(button => {
+        button.addEventListener("click", () => {
+            document.getElementById(button.dataset.openDialog).showModal();
+        });
+    });
+    document.querySelectorAll("[data-close-dialog]").forEach(button => {
+        button.addEventListener("click", () => button.closest("dialog").close());
+    });
+    document.querySelectorAll("[data-reveal-manager]").forEach(button => {
+        button.addEventListener("click", () => {
+            const step = document.getElementById(button.dataset.revealManager);
+            if (!step) return;
+            step.hidden = false;
+            step.querySelector('input[name="manager_username"]')?.focus();
+            button.hidden = true;
+        });
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,38 @@
+{% extends "layouts/base.html" %}
+{% load i18n %}
+
+{% block content %}
+
+<h3 class="mb-4">
+    {% if party.party_type == "CUSTOMER" %}
+        {% trans "Edit Customer" %}
+    {% else %}
+        {% trans "Edit Supplier" %}
+    {% endif %}
+</h3>
+
+<div class="card shadow-sm border-0">
+
+    <div class="card-body">
+
+        <form method="post">
+
+            {% csrf_token %}
+
+            {{ form.as_p }}
+
+            <button
+                type="submit"
+                class="btn btn-success">
+
+                Save Changes
+
+            </button>
+
+        </form>
+
+    </div>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,85 @@
+{% extends "layouts/base.html" %}
+{% load humanize i18n static money_formatting %}
+
+{% block content %}
+<div class="report-print-root" data-print-root="true">
+{% include "shared/report_print_header.html" %}
+<div class="mb-4 no-print">
+    <h3 class="mb-1">
+        {% trans "Payments Report" %}
+    </h3>
+    <p class="text-muted mb-1">{{ report_period }}</p>
+    <p class="text-muted mb-0">
+
+            {% trans "Posted, uncancelled sales and their related refunds, grouped by payment method." %}
+
+    </p>
+    <p class="text-muted small mb-0">{% trans status_rule %}</p>
+    <p class="text-muted small mb-0">{% trans "Amounts in EGP" %}</p>
+</div>
+{% include "shared/business_date_report_filters.html" %}
+{% include "shared/report_export_toolbar.html" %}
+{% if errors %}
+    <div class="alert alert-danger" role="alert">
+        {% for error in errors %}<div>{% trans error %}</div>{% endfor %}
+    </div>
+{% endif %}
+{% include "shared/report_summary_cards.html" %}
+{% include "shared/report_daily_trend.html" %}
+{% include "shared/report_empty_state.html" %}
+
+<div class="card shadow-sm border-0">
+    <div class="card-body p-0">
+        <div class="table-responsive report-overflow-wrap"
+             data-horizontal-overflow-cue
+             role="region"
+             aria-label="{% trans 'Payments table' %}">
+            <p class="report-overflow-cue" id="payments-report-table-overflow-cue">{% trans "Scroll horizontally to view all columns" %}</p>
+            <table class="table table-hover align-middle mb-0 report-table">
+                <thead class="table-light">
+                    <tr>
+                        <th scope="col">{% trans "Payment Method" %}</th>
+                        <th scope="col">{% trans "Amount" %}</th>
+                        <th scope="col">{% trans "Payments (order x method)" %}</th>
+                        <th scope="col">{% trans "Return Amount" %}</th>
+                        <th scope="col">{% trans "Return documents" %}</th>
+                        <th scope="col">{% trans "Net Amount" %}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in rows %}
+                        <tr>
+                            <td class="fw-semibold">
+
+                                    {% if row.method == "cash" %}{% trans "Cash" %}{% elif row.method == "card" %}{% trans "Card" %}{% elif row.method == "transfer" %}{% trans "Bank transfer" %}{% elif row.method == "installment" %}{% trans "Installment" %}{% elif row.method == "unallocated" %}{% trans "Unallocated (missing original tender details)" %}{% else %}{{ row.name }}{% endif %}
+
+                            </td>
+                            <td>{{ row.amount|money_format }}</td>
+                            <td>{{ row.count }}</td>
+                            <td>{{ row.return_amount|money_format }}</td>
+                            <td>{{ row.return_count }}</td>
+                            <td class="fw-semibold">{{ row.net_amount|money_format }}</td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="6" class="text-center text-muted py-4">{% trans "No payment data found." %}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+                <tfoot class="table-light fw-semibold">
+                    <tr>
+                        <th scope="row">{% trans "Total" %}</th>
+                        <td>{{ totals.amount|money_format }}</td>
+                        <td>{{ totals.count }}</td>
+                        <td>{{ totals.return_amount|money_format }}</td>
+                        <td>{{ totals.return_count }}</td>
+                        <td>{{ totals.net_amount|money_format }}</td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    </div>
+</div>
+<script src="{% static 'js/report-table-overflow.js' %}" defer></script>
+</div>
+{% endblock %}

@@ -1,0 +1,19 @@
+{% extends "layouts/base.html" %}
+{% load static i18n %}
+
+{% block print_page_rules %}
+<link href="{% static 'css/pages/finance-operations.css' %}" rel="stylesheet">
+{% endblock %}
+
+{% block content %}
+<div class="finance-report-screen">
+    <header class="tb-page-header">
+        <div>
+            <h1>{% trans "Till closing report" %}</h1>
+            <p class="tb-page-header__subtitle">{{ session.branch_name }} · {{ session.business_date|date:"d M Y" }}</p>
+        </div>
+        <span class="tb-chip">Till #{{ session.pk }}</span>
+    </header>
+    {% include "finance/_till_closing_report_content.html" with layout=layout can_view_till_variance=can_view_till_variance %}
+</div>
+{% endblock %}

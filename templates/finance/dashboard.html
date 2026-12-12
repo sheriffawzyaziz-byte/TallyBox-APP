@@ -1,0 +1,202 @@
+{% extends "layouts/base.html" %}
+{% load money_formatting %}
+
+{% block content %}
+
+<div class="row">
+
+    <div class="col-md-3 mb-4">
+
+        <div class="card border-success">
+
+            <div class="card-body">
+
+                <div class="kpi-title">
+                    Total sales
+                </div>
+
+                <div class="kpi-value text-success">
+                    {{ sales_total|money_format }}
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="col-md-3 mb-4">
+
+        <div class="card border-danger">
+
+            <div class="card-body">
+
+                <div class="kpi-title">
+                    Total purchases
+                </div>
+
+                <div class="kpi-value text-danger">
+                    {{ purchases_total|money_format }}
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="col-md-3 mb-4">
+
+        <div class="card border-primary">
+
+            <div class="card-body">
+
+                <div class="kpi-title">
+                    Net activity
+                </div>
+
+                <div class="kpi-value text-primary">
+                    {{ net_profit|money_format }}
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="col-md-3 mb-4">
+
+        <div class="card border-info">
+
+            <div class="card-body">
+
+                <div class="kpi-title">
+                    Posted sales invoices
+                </div>
+
+                <div class="kpi-value text-info">
+                    {{ posted_sales_count }}
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<div class="row">
+
+    <div class="col-md-3 mb-4">
+
+        <div class="card border-warning">
+
+            <div class="card-body">
+
+                <div class="kpi-title">
+                    Posted purchase invoices
+                </div>
+
+                <div class="kpi-value text-warning">
+                    {{ posted_purchases_count }}
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<hr>
+
+<h3 class="mb-4">
+    Cash boxes
+</h3>
+
+<div class="row">
+
+{% for cashbox in cashboxes %}
+
+    <div class="col-md-4 mb-3">
+
+        <div class="card shadow-sm border-0">
+
+            <div class="card-body">
+
+                <h5>
+                    {{ cashbox.name }}
+                </h5>
+
+                <hr>
+
+                <h3>
+                    {{ cashbox.balance|money_format }}
+                </h3>
+
+            </div>
+
+        </div>
+
+    </div>
+
+{% endfor %}
+
+</div>
+
+<div class="card shadow-sm border-0">
+
+    <div class="card-header">
+        Recent cash movements
+    </div>
+
+    <div class="card-body">
+
+        <table class="table table-hover">
+
+            <thead>
+
+                <tr>
+
+                    <th>Cash box</th>
+
+                    <th>Type</th>
+
+                    <th>Reference</th>
+
+                    <th>Amount</th>
+
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+            {% for m in movements %}
+
+                <tr>
+
+                    <td>{{ m.cashbox }}</td>
+
+                    <td>{{ m.get_movement_type_display }}</td>
+
+                    <td>{{ m.reference_no }}</td>
+
+                    <td>{{ m.amount|money_format }}</td>
+
+                </tr>
+
+            {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+{% endblock %}

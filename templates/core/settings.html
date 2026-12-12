@@ -1,0 +1,708 @@
+{% extends "layouts/base.html" %}
+{% load humanize %}
+
+{% block content %}
+<style>
+    .settings-page {
+        --settings-accent: var(--primary);
+        max-width: 1440px;
+        margin-inline: auto;
+    }
+
+    .settings-hero {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 24px;
+        padding: 28px 32px;
+        margin-bottom: 24px;
+        overflow: hidden;
+        border: 1px solid var(--border);
+        border-radius: 20px;
+        background:
+            radial-gradient(circle at 12% 15%, rgba(79, 70, 229, .12), transparent 35%),
+            var(--surface);
+    }
+
+    .settings-hero h1 {
+        margin: 0 0 8px;
+        font-size: clamp(1.5rem, 2.5vw, 2rem);
+        font-weight: 800;
+    }
+
+    .settings-hero p {
+        max-width: 680px;
+        margin: 0;
+        color: var(--text-muted);
+    }
+
+    .settings-hero-icon {
+        display: grid;
+        width: 64px;
+        height: 64px;
+        flex: 0 0 64px;
+        place-items: center;
+        border-radius: 18px;
+        background: var(--primary-soft);
+        color: var(--settings-accent);
+        font-size: 28px;
+    }
+
+    .settings-layout {
+        display: grid;
+        grid-template-columns: 230px minmax(0, 1fr);
+        align-items: start;
+        gap: 24px;
+    }
+
+    .settings-nav {
+        position: sticky;
+        top: 20px;
+        padding: 12px;
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        background: var(--surface);
+    }
+
+    .settings-nav-label {
+        padding: 8px 10px 10px;
+        color: var(--text-muted);
+        font-size: 12px;
+        font-weight: 700;
+    }
+
+    .settings-nav a {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 12px;
+        margin-bottom: 4px;
+        border-radius: 10px;
+        color: var(--text);
+        font-size: 14px;
+        font-weight: 600;
+        text-decoration: none;
+        transition: background-color .15s ease, color .15s ease;
+    }
+
+    .settings-nav a:hover,
+    .settings-nav a:focus-visible {
+        background: var(--primary-soft);
+        color: var(--settings-accent);
+    }
+
+    .settings-nav i {
+        width: 20px;
+        color: var(--settings-accent);
+        text-align: center;
+    }
+
+    .settings-content {
+        min-width: 0;
+    }
+
+    .settings-section {
+        scroll-margin-top: 24px;
+        margin-bottom: 20px;
+        overflow: hidden;
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        background: var(--surface);
+        box-shadow: 0 5px 18px rgba(15, 23, 42, .035);
+    }
+
+    .settings-section-header {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding: 20px 24px;
+        border-bottom: 1px solid var(--border);
+    }
+
+    .settings-section-icon {
+        display: grid;
+        width: 42px;
+        height: 42px;
+        flex: 0 0 42px;
+        place-items: center;
+        border-radius: 12px;
+        background: var(--primary-soft);
+        color: var(--settings-accent);
+        font-size: 19px;
+    }
+
+    .settings-section-header h2 {
+        margin: 0 0 3px;
+        font-size: 17px;
+        font-weight: 750;
+    }
+
+    .settings-section-header p {
+        margin: 0;
+        color: var(--text-muted);
+        font-size: 13px;
+    }
+
+    .settings-fields {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 20px;
+        padding: 24px;
+    }
+
+    .settings-field {
+        min-width: 0;
+    }
+
+    .settings-field-wide {
+        grid-column: 1 / -1;
+    }
+
+    .settings-field label:not(.form-check-label) {
+        display: block;
+        margin-bottom: 7px;
+        font-size: 13px;
+        font-weight: 700;
+    }
+
+    .settings-field .form-text {
+        margin-top: 6px;
+        color: var(--text-muted);
+        font-size: 12px;
+        line-height: 1.55;
+    }
+
+    .settings-field .errorlist,
+    .settings-field .invalid-feedback {
+        margin: 6px 0 0;
+        color: var(--danger);
+        font-size: 12px;
+        list-style: none;
+    }
+
+    .settings-field .form-control,
+    .settings-field .form-select {
+        min-height: 44px;
+        border-color: var(--border);
+        border-radius: 10px;
+        background-color: var(--bg);
+        color: var(--text);
+    }
+
+    .settings-field textarea.form-control {
+        min-height: 96px;
+        resize: vertical;
+    }
+
+    .settings-field .form-control:focus,
+    .settings-field .form-select:focus {
+        border-color: var(--settings-accent);
+        background-color: var(--surface);
+        box-shadow: 0 0 0 .2rem rgba(79, 70, 229, .12);
+    }
+
+    .settings-field .form-check {
+        min-height: 44px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 14px;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        background: var(--bg);
+    }
+
+    .settings-field .form-check-input {
+        width: 18px;
+        height: 18px;
+        margin: 0;
+        flex: 0 0 18px;
+    }
+
+    .settings-field .form-check-label {
+        margin: 0;
+        font-size: 13px;
+        font-weight: 650;
+    }
+
+    .settings-field .form-check-input[type="checkbox"]:not(.form-check-input:first-child) {
+        width: 16px;
+        height: 16px;
+    }
+
+    .settings-field .form-check:has(.form-check-input + .form-check-label) {
+        width: fit-content;
+        min-width: min(100%, 260px);
+    }
+
+    .settings-field ul {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 8px;
+        padding: 0;
+        margin: 0;
+        list-style: none;
+    }
+
+    .settings-field ul .form-check {
+        width: 100%;
+    }
+
+    .settings-payment-methods > .settings-payment-method-options {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        padding: 0;
+        margin: 0;
+    }
+
+    .settings-payment-methods > .settings-payment-method-options > div {
+        flex: 1 1 170px;
+        min-width: 0;
+    }
+
+    .settings-payment-methods > .settings-payment-method-options label {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-height: 44px;
+        padding: 10px 14px;
+        margin: 0;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        background: var(--bg);
+        cursor: pointer;
+    }
+
+    .settings-payment-methods > .settings-payment-method-options input[type="checkbox"] {
+        width: 18px;
+        height: 18px;
+        margin: 0;
+        flex: 0 0 18px;
+    }
+
+    .settings-logo-preview {
+        display: flex;
+        align-items: center;
+        gap: 18px;
+        padding: 14px;
+        border: 1px dashed var(--border);
+        border-radius: 12px;
+        background: var(--bg);
+    }
+
+    .settings-logo-preview img {
+        max-width: 150px;
+        max-height: 80px;
+        object-fit: contain;
+    }
+
+    .settings-logo-preview span {
+        color: var(--text-muted);
+        font-size: 13px;
+    }
+
+    .settings-callout {
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        padding: 14px 16px;
+        margin: 0 24px 24px;
+        border: 1px solid rgba(79, 70, 229, .18);
+        border-radius: 12px;
+        background: var(--primary-soft);
+        color: var(--text);
+        font-size: 13px;
+        line-height: 1.6;
+    }
+
+    .settings-callout i {
+        margin-top: 2px;
+        color: var(--settings-accent);
+    }
+
+    .settings-savebar {
+        position: sticky;
+        bottom: 12px;
+        z-index: 2;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        padding: 14px 18px;
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        background: var(--surface);
+        box-shadow: 0 8px 28px rgba(15, 23, 42, .12);
+    }
+
+    .settings-savebar span {
+        color: var(--text-muted);
+        font-size: 13px;
+    }
+
+    .settings-save-actions {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    @media (max-width: 900px) {
+        .settings-layout {
+            grid-template-columns: 1fr;
+            gap: 14px;
+        }
+
+        .settings-nav {
+            position: static;
+            display: flex;
+            gap: 6px;
+            overflow-x: auto;
+            white-space: nowrap;
+        }
+
+        .settings-nav-label {
+            display: none;
+        }
+
+        .settings-nav a {
+            flex: 0 0 auto;
+            margin: 0;
+        }
+    }
+
+    @media (max-width: 600px) {
+        .settings-hero {
+            padding: 20px;
+        }
+
+        .settings-hero-icon {
+            width: 48px;
+            height: 48px;
+            flex-basis: 48px;
+            font-size: 21px;
+        }
+
+        .settings-fields {
+            grid-template-columns: 1fr;
+            gap: 16px;
+            padding: 18px;
+        }
+
+        .settings-field-wide {
+            grid-column: auto;
+        }
+
+        .settings-section-header {
+            padding: 16px 18px;
+        }
+
+        .settings-callout {
+            margin-inline: 18px;
+        }
+
+        .settings-savebar {
+            bottom: 6px;
+        }
+
+        .settings-savebar span {
+            display: none;
+        }
+
+        .settings-save-actions {
+            width: 100%;
+        }
+
+        .settings-save-actions .btn {
+            flex: 1 1 auto;
+        }
+    }
+</style>
+
+<div class="settings-page">
+    <header class="settings-hero">
+        <div>
+            <h1>{% if can_view_system_settings %}System Settings{% else %}Branch Setup{% endif %}</h1>
+            <p>{% if can_view_system_settings %}Manage your business details, sales rules, receipts, and end-of-day behavior from one place.{% else %}Configure the cash box used by this branch.{% endif %}</p>
+        </div>
+        <div class="settings-hero-icon" aria-hidden="true"><i class="bi bi-sliders"></i></div>
+    </header>
+
+    {% if can_view_system_settings %}
+    {{ form.non_field_errors }}
+
+    {% if can_edit_settings %}
+    <form id="manual-backup-form" method="post" action="{% url 'manual_backup' %}">
+        {% csrf_token %}
+    </form>
+    {% endif %}
+
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        <div class="settings-layout">
+            <nav class="settings-nav" aria-label="Settings sections">
+                <div class="settings-nav-label">QUICK NAVIGATION</div>
+                <a href="#business"><i class="bi bi-building"></i>Business</a>
+                <a href="#sales-rules"><i class="bi bi-receipt-cutoff"></i>Sales rules</a>
+                <a href="#customer-ordering"><i class="bi bi-qr-code"></i>Customer ordering</a>
+                <a href="#payments-print"><i class="bi bi-printer"></i>Payments &amp; print</a>
+                <a href="#sessions-returns"><i class="bi bi-clock-history"></i>Sessions &amp; returns</a>
+                <a href="#end-of-day"><i class="bi bi-calendar2-check"></i>End of Day</a>
+                <a href="#inventory-settings"><i class="bi bi-boxes"></i>Inventory</a>
+                {% if can_manage_cashboxes %}<a href="#cashbox-setup"><i class="bi bi-safe"></i>Branch cash box</a>{% endif %}
+            </nav>
+
+            <div class="settings-content">
+                <section class="settings-section" id="business">
+                    <header class="settings-section-header">
+                        <div class="settings-section-icon"><i class="bi bi-building"></i></div>
+                        <div>
+                            <h2>Business &amp; branch</h2>
+                            <p>Identity and contact information used throughout the system.</p>
+                        </div>
+                    </header>
+                    <div class="settings-fields">
+                        {% for field in form %}
+                            {% if field.name == "brand_name" or field.name == "company_name" or field.name == "address" or field.name == "phone" or field.name == "branch_name" or field.name == "branch_reference" or field.name == "currency" %}
+                            <div class="settings-field {% if field.name == 'address' %}settings-field-wide{% endif %}">
+                                {{ field.label_tag }}{{ field }}
+                                {% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}
+                                {{ field.errors }}
+                            </div>
+                            {% endif %}
+                        {% endfor %}
+                    </div>
+                </section>
+
+                <section class="settings-section" id="sales-rules">
+                    <header class="settings-section-header">
+                        <div class="settings-section-icon"><i class="bi bi-receipt-cutoff"></i></div>
+                        <div>
+                            <h2>Sales rules</h2>
+                            <p>Set tax defaults, discounts, and minimum margin rules.</p>
+                        </div>
+                    </header>
+                    <div class="settings-fields">
+                        {% for field in form %}
+                            {% if field.name == "vat_rate" or field.name == "charge_rate" or field.name == "cashier_max_discount" or field.name == "manager_max_discount" or field.name == "minimum_profit_margin" or field.name == "default_vat_enabled" or field.name == "default_charge_enabled" or field.name == "default_language" %}
+                            <div class="settings-field">
+                                {% if field.name == "default_vat_enabled" or field.name == "default_charge_enabled" %}
+                                <div class="form-check">{{ field }}{{ field.label_tag }}</div>
+                                {% else %}
+                                {{ field.label_tag }}{{ field }}
+                                {% endif %}
+                                {% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}
+                                {{ field.errors }}
+                            </div>
+                            {% endif %}
+                        {% endfor %}
+                    </div>
+                </section>
+
+                <section class="settings-section" id="customer-ordering">
+                    <header class="settings-section-header">
+                        <div class="settings-section-icon"><i class="bi bi-qr-code"></i></div>
+                        <div>
+                            <h2>Customer ordering</h2>
+                            <p>Control whether customers can submit orders from their QR menu.</p>
+                        </div>
+                    </header>
+                    <div class="settings-fields">
+                        {% for field in form %}
+                            {% if field.name == "enable_self_ordering" %}
+                            <div class="settings-field settings-field-wide">
+                                <div class="form-check">{{ field }}{{ field.label_tag }}</div>
+                                {% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}
+                                {{ field.errors }}
+                            </div>
+                            {% endif %}
+                        {% endfor %}
+                    </div>
+                </section>
+
+                <section class="settings-section" id="payments-print">
+                    <header class="settings-section-header">
+                        <div class="settings-section-icon"><i class="bi bi-printer"></i></div>
+                        <div>
+                            <h2>Payments &amp; printing</h2>
+                            <p>Choose accepted payment methods and customize printed documents.</p>
+                        </div>
+                    </header>
+                    <div class="settings-fields">
+                        {% for field in form %}
+                            {% if field.name == "payment_methods" or field.name == "print_language" or field.name == "invoice_title" or field.name == "receipt_header" or field.name == "receipt_footer" or field.name == "logo" %}
+                            <div class="settings-field {% if field.name == 'payment_methods' or field.name == 'logo' %}settings-field-wide{% endif %} {% if field.name == 'payment_methods' %}settings-payment-methods{% endif %}">
+                                {{ field.label_tag }}{{ field }}
+                                {% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}
+                                {{ field.errors }}
+                            </div>
+                            {% endif %}
+                        {% endfor %}
+                        {% if system_logo_url %}
+                        <div class="settings-field settings-field-wide">
+                            <span class="form-label d-block fw-bold">Current business logo</span>
+                            <div class="settings-logo-preview">
+                                <img src="{{ system_logo_url }}" alt="Current business logo">
+                                <span>This logo is used on receipts, invoices, and reports.</span>
+                            </div>
+                        </div>
+                        {% endif %}
+                    </div>
+                </section>
+
+                <section class="settings-section" id="sessions-returns">
+                    <header class="settings-section-header">
+                        <div class="settings-section-icon"><i class="bi bi-clock-history"></i></div>
+                        <div>
+                            <h2>Sessions &amp; returns</h2>
+                            <p>Configure inactivity logout and the return time limit.</p>
+                        </div>
+                    </header>
+                    <div class="settings-fields">
+                        {% for field in form %}
+                            {% if field.name == "inactive_users_logout_minutes" or field.name == "limited_return_period" or field.name == "limited_return_period_unit" or field.name == "return_window_minutes" %}
+                            <div class="settings-field">
+                                {{ field.label_tag }}
+                                {% if field.name == "return_window_minutes" %}
+                                <div class="input-group">
+                                    {{ field }}
+                                    <span class="input-group-text">MIN</span>
+                                </div>
+                                {% else %}
+                                {{ field }}
+                                {% endif %}
+                                {% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}
+                                {{ field.errors }}
+                            </div>
+                            {% endif %}
+                        {% endfor %}
+                    </div>
+                </section>
+
+                <section class="settings-section" id="end-of-day">
+                    <header class="settings-section-header">
+                        <div class="settings-section-icon"><i class="bi bi-calendar2-check"></i></div>
+                        <div>
+                            <h2>End of Day</h2>
+                            <p>Set an optional automatic closing time.</p>
+                        </div>
+                    </header>
+                    <div class="settings-fields">
+                        {% for field in form %}
+                            {% if field.name == "auto_end_of_day" or field.name == "auto_end_of_day_time" %}
+                            <div class="settings-field">
+                                {% if field.name == "auto_end_of_day" %}
+                                <div class="form-check">{{ field }}{{ field.label_tag }}</div>
+                                {% else %}
+                                {{ field.label_tag }}{{ field }}
+                                {% endif %}
+                                {% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}
+                                {{ field.errors }}
+                            </div>
+                            {% endif %}
+                        {% endfor %}
+                    </div>
+                    <div class="settings-callout">
+                        <i class="bi bi-info-circle"></i>
+                        <span>Automatic closing is checked when the system receives a request after the selected time. If a till is still open or an invoice is pending, closing is deferred until tills are closed and invoices are settled.</span>
+                    </div>
+                </section>
+
+                <section class="settings-section" id="inventory-settings">
+                    <header class="settings-section-header">
+                        <div class="settings-section-icon"><i class="bi bi-boxes"></i></div>
+                        <div>
+                            <h2>Inventory</h2>
+                            <p>Enable stock, purchase, supplier, and inventory report features.</p>
+                        </div>
+                    </header>
+                    <div class="settings-fields">
+                        {% for field in form %}
+                            {% if field.name == "inventory_enabled" or field.name == "inventory_block_negative_stock" %}
+                            <div class="settings-field">
+                                <div class="form-check">{{ field }}{{ field.label_tag }}</div>
+                                {% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}
+                                {{ field.errors }}
+                            </div>
+                            {% endif %}
+                        {% endfor %}
+                    </div>
+                </section>
+
+                <div class="settings-savebar">
+                    <span>Review your changes before saving.</span>
+                    {% if can_edit_settings %}
+                    <div class="settings-save-actions">
+                        <button type="submit" form="manual-backup-form" class="btn btn-outline-primary px-4">
+                            <i class="bi bi-download me-1"></i>
+                            Manual Backup
+                        </button>
+                        <button type="submit" class="btn btn-primary px-4">
+                            <i class="bi bi-check2-circle me-1"></i>
+                            Save settings
+                        </button>
+                    </div>
+                    {% else %}
+                    <span class="badge text-bg-secondary">Read only</span>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </form>
+    {% endif %}
+
+    {% if can_manage_cashboxes %}
+    <section class="settings-section mt-4" id="cashbox-setup">
+        <header class="settings-section-header">
+            <div class="settings-section-icon"><i class="bi bi-safe"></i></div>
+            <div>
+                <h2>Branch cash box</h2>
+                <p>The active cash box is selected automatically when a till opens. Use this section for branch setup, not daily till operations.</p>
+            </div>
+        </header>
+        <div class="settings-fields">
+            <form method="post" action="{% url 'cashbox_management' %}" class="settings-field settings-field-wide">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="create">
+                <label class="form-label" for="branch-cashbox-name">Cash box name</label>
+                <input id="branch-cashbox-name" class="form-control" name="name" maxlength="100" required>
+                <button class="btn btn-primary mt-2" type="submit">Add cash box</button>
+            </form>
+        </div>
+        <div class="table-responsive mt-3">
+            <table class="table align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Recorded balance</th>
+                        <th>Status</th>
+                        <th class="text-end">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for cashbox in cashboxes %}
+                    <tr>
+                        <td>{{ cashbox.name }}</td>
+                        <td>{{ cashbox.balance|floatformat:2|intcomma }}</td>
+                        <td>{% if cashbox.is_active %}Active{% else %}Inactive{% endif %}</td>
+                        <td class="text-end">
+                            <form method="post" action="{% url 'cashbox_management' %}" class="d-inline">
+                                {% csrf_token %}
+                                <input type="hidden" name="action" value="toggle">
+                                <input type="hidden" name="cashbox_id" value="{{ cashbox.pk }}">
+                                <button class="btn btn-sm {% if cashbox.is_active %}btn-outline-danger{% else %}btn-outline-success{% endif %}" type="submit">
+                                    {% if cashbox.is_active %}Deactivate{% else %}Activate{% endif %}
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="4" class="text-center text-muted py-4">No cash box is configured for this branch.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+    {% endif %}
+</div>
+{% endblock %}

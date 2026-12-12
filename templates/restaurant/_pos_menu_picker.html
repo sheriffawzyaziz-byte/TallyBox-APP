@@ -1,0 +1,167 @@
+{% load humanize i18n static %}
+<div class="pos-toolbar">
+    <div class="pos-search">
+        <i class="bi bi-search" aria-hidden="true"></i>
+        <label class="visually-hidden" for="pos-search">{% trans "Search menu" %}</label>
+        <input class="tb-form-control" id="pos-search" type="search" autocomplete="off" placeholder="{% trans 'Search dishes...' %}">
+        {% if picker_mode == "pos" %}
+            <label class="visually-hidden" for="pos-search-field">{% trans "Search by" %}</label>
+            <select class="tb-select" id="pos-search-field" aria-label="{% trans 'Search by' %}">
+                <option value="all">{% trans "All fields" %}</option>
+                <option value="name">{% trans "Name" %}</option>
+                <option value="barcode">{% trans "Barcode" %}</option>
+                <option value="code">{% trans "Code" %}</option>
+            </select>
+        {% endif %}
+    </div>
+    <div class="pos-navigation">
+        <div class="pos-navigation-header">
+            <span id="pos-level-label">Select a major category</span>
+        </div>
+        <div id="pos-categories" class="pos-categories"
+             data-all-color="{{ pos_color_data.all_items_color }}"
+             data-all-foreground="{{ pos_color_data.all_items_foreground }}"
+             aria-label="Major categories"></div>
+    </div>
+</div>
+<div class="pos-products-layout">
+    <aside id="pos-family-sidebar" class="pos-family-sidebar" hidden>
+        <h3 class="pos-family-heading">Family categories</h3>
+        <div id="pos-family-categories" class="pos-family-categories" aria-label="Family categories"></div>
+    </aside>
+    <div id="pos-menu-grid" class="pos-menu-grid">
+        {% for menu_item in menu_items %}
+            {% if picker_mode == "order_create" %}
+                <article class="tb-card pos-menu-item menu-item-card order-create-menu-item"
+                         data-order-menu-item
+                         data-id="{{ menu_item.pk }}"
+                         data-menu-item-id="{{ menu_item.pk }}"
+                         data-name="{{ menu_item.product.name }}"
+                         data-code="{{ menu_item.product.product_code }}"
+                         data-barcode="{{ menu_item.product.barcode|default:'' }}"
+                         data-category-id="{{ menu_item.category_id }}"
+                         data-major-category-id="{{ menu_item.category.major_category_id|default:'other' }}"
+                         data-major-category="{% if menu_item.category.major_category %}{{ menu_item.category.major_category.name }}{% else %}Other{% endif %}"
+                         data-family-category="{{ menu_item.category.name_ar }}"
+                         data-major-color="{{ menu_item.pos_major_color|default:'' }}"
+                         data-major-foreground="{{ menu_item.pos_major_foreground|default:'' }}"
+                         data-family-color="{{ menu_item.pos_family_color }}"
+                         data-family-color-index="{{ menu_item.pos_family_color_index }}"
+                         data-family-foreground="{{ menu_item.pos_family_foreground }}"
+                         data-price="{{ menu_item.product.selling_price }}"
+                         data-unit-price="{{ menu_item.product.selling_price }}"
+                         hidden>
+                    <div class="menu-item-card__body">
+                        {% if menu_item.product.image %}
+                            <img class="pos-item-image"
+                                 src="{{ menu_item.product.image.url }}"
+                                 alt="" width="52" height="52"
+                                 loading="lazy" decoding="async">
+                        {% endif %}
+                        <span class="pos-item-category menu-item-family" dir="auto">{{ menu_item.category.name_ar }}</span>
+                        <span class="pos-item-name menu-item-name" dir="auto">{{ menu_item.product.name }}</span>
+                        <span class="pos-item-price menu-item-price">{{ menu_item.product.selling_price|floatformat:2 }} {{ currency }}</span>
+                        <div class="order-create-menu-item__actions">
+                            <button class="tb-button tb-button--secondary menu-item-toggle" type="button" aria-pressed="false">Add</button>
+                            <button class="tb-button tb-button--ghost menu-item-edit-options" type="button" hidden>Add note / options</button>
+                        </div>
+                        <div class="menu-quick-quantity" hidden>
+                            <button class="tb-button tb-button--secondary menu-quick-decrement" type="button" aria-label="Decrease quantity">−</button>
+                            <span class="menu-quantity-label" data-quantity-label>1</span>
+                            <button class="tb-button tb-button--secondary menu-quick-increment" type="button" aria-label="Increase quantity">+</button>
+                        </div>
+                        <dialog class="tb-dialog menu-item-options" aria-label="Customize {{ menu_item.product.name }}">
+                            <div class="menu-quantity-field">
+                                <label class="menu-quantity-label" for="menu-item-quantity-{{ menu_item.pk }}">Quantity</label>
+                                <span class="menu-quantity-stepper">
+                                    <button class="tb-button tb-button--secondary menu-quantity-decrement" type="button" aria-label="Decrease quantity">−</button>
+                                    <input class="tb-form-control menu-item-quantity"
+                                           id="menu-item-quantity-{{ menu_item.pk }}"
+                                           type="number" min="0.01" step="0.01" value="1" autofocus>
+                                    <button class="tb-button tb-button--secondary menu-quantity-increment" type="button" aria-label="Increase quantity">+</button>
+                                </span>
+                            </div>
+                            {% for group in menu_item.modifier_groups.all %}
+                                {% if group.is_active %}
+                                    <fieldset>
+                                        <legend>{{ group.name }} <span class="menu-item-category">(choose {{ group.minimum_selections }} to {{ group.maximum_selections }})</span></legend>
+                                        {% for option in group.options.all %}
+                                            {% if option.is_active %}
+                                                <label class="tb-checkbox-label">
+                                                    <input class="tb-checkbox menu-modifier" type="checkbox"
+                                                           data-price-delta="{{ option.price_delta }}"
+                                                           data-option-id="{{ option.pk }}">
+                                                    <span>{{ option.name }}{% if option.price_delta %} (+{{ option.price_delta }} {{ currency }}){% endif %}</span>
+                                                </label>
+                                            {% endif %}
+                                        {% endfor %}
+                                    </fieldset>
+                                {% endif %}
+                            {% endfor %}
+                            <details>
+                                <summary>Add item note</summary>
+                                <textarea class="tb-textarea menu-item-notes" rows="2"
+                                          aria-label="Item note for {{ menu_item.product.name }}"></textarea>
+                            </details>
+                            <div class="menu-item-card__actions mt-3">
+                                <button class="tb-button tb-button--danger menu-item-remove" type="button">Remove item</button>
+                                <button class="tb-button tb-button--primary" type="button" data-close-menu-item>Done</button>
+                            </div>
+                        </dialog>
+                    </div>
+                </article>
+            {% else %}
+                <button class="tb-card pos-menu-item" type="button"
+                        data-menu-item data-id="{{ menu_item.pk }}"
+                        data-name="{{ menu_item.product.name }}"
+                        data-code="{{ menu_item.product.product_code }}"
+                        data-barcode="{{ menu_item.product.barcode|default:'' }}"
+                        data-category-id="{{ menu_item.category_id }}"
+                        data-category="{{ menu_item.category.name_ar }}"
+                        data-major-category-id="{{ menu_item.category.major_category_id|default:'other' }}"
+                        data-major-category="{% if menu_item.category.major_category %}{{ menu_item.category.major_category.name }}{% else %}Other{% endif %}"
+                        data-family-category="{{ menu_item.category.name_ar }}"
+                        data-major-color="{{ menu_item.pos_major_color|default:'' }}"
+                        data-major-foreground="{{ menu_item.pos_major_foreground|default:'' }}"
+                        data-family-color="{{ menu_item.pos_family_color }}"
+                        data-family-color-index="{{ menu_item.pos_family_color_index }}"
+                        data-family-foreground="{{ menu_item.pos_family_foreground }}"
+                        data-price="{{ menu_item.product.selling_price }}" hidden>
+                    {% if menu_item.product.image %}
+                        <img class="pos-item-image"
+                             src="{{ menu_item.product.image.url }}"
+                             alt="" width="52" height="52"
+                             loading="lazy" decoding="async">
+                    {% endif %}
+                    <span class="pos-item-category" dir="auto">{{ menu_item.category.name_ar }}</span>
+                    <span class="pos-item-name" dir="auto">{{ menu_item.product.name }}</span>
+                    <span class="pos-item-price">{{ menu_item.product.selling_price|floatformat:2|intcomma }} <small>{{ currency }}</small></span>
+                </button>
+            {% endif %}
+        {% endfor %}
+        {% if picker_mode == "pos" %}
+            {% for combo in combos %}
+                <button class="tb-card pos-menu-item" type="button"
+                        data-combo-item data-id="{{ combo.pk }}" data-combo-id="{{ combo.pk }}"
+                        data-name="{{ combo.name }}" data-code="" data-barcode=""
+                        data-category-id="combos" data-category="Combos"
+                        data-major-category-id="combos" data-major-category="Combos"
+                        data-family-category="Combos" data-major-color="" data-major-foreground=""
+                        data-family-color="{{ combo.pos_family_color }}"
+                        data-family-color-index="{{ combo.pos_family_color_index }}"
+                        data-family-foreground="{{ combo.pos_family_foreground }}"
+                        data-price="{{ combo.price }}" hidden>
+                    <span class="pos-item-category">Combo</span>
+                    <span class="pos-item-name">{{ combo.name }}</span>
+                    <span class="pos-item-price">{{ combo.price|floatformat:2|intcomma }} <small>{{ currency }}</small></span>
+                </button>
+            {% endfor %}
+        {% endif %}
+        {% if not menu_items and not combos %}
+            <div class="pos-empty">No available menu items or combos. Add items to the restaurant menu first.</div>
+        {% endif %}
+        <div id="pos-no-results" class="pos-empty" hidden>No items in this category</div>
+    </div>
+</div>
+{{ pos_color_data|json_script:"pos-color-data" }}
+<script src="{% static 'js/restaurant-menu-picker.js' %}"></script>

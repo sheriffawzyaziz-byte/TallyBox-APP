@@ -1,0 +1,131 @@
+{% extends "layouts/base.html" %}
+{% load i18n %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+        <h3 class="mb-1">
+            {% trans "Inventory Spot Check" %}
+        </h3>
+        <p class="text-muted mb-0">
+
+                {% trans "Enter counted quantities. Only differences will be recorded as inventory adjustments." %}
+
+        </p>
+    </div>
+    <a href="{% url 'inventory' %}" class="btn btn-outline-secondary">
+        {% trans "Movement History" %}
+    </a>
+</div>
+{% include "shared/category_report_filters.html" %}
+
+{% if messages %}
+    {% for message in messages %}
+        <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show" role="alert">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="{% trans 'Close' %}"></button>
+        </div>
+    {% endfor %}
+{% endif %}
+
+{% if form.errors %}
+    <div class="alert alert-danger" role="alert">
+
+            {% trans "Correct the invalid quantities before saving the stocktake." %}
+
+    </div>
+{% endif %}
+
+<form method="post">
+    {% csrf_token %}
+    <div class="card shadow-sm border-0">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>{% trans "Item" %}</th>
+                            <th>{% trans "Code" %}</th>
+                            <th>{% trans "Major category" %}</th>
+                            <th>{% trans "Family category" %}</th>
+                            <th>{% trans "System Balance" %}</th>
+                            <th>{% trans "Actual Count" %}</th>
+                            <th>{% trans "Difference" %}</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in rows %}
+                            <tr>
+                                <td>{{ row.product.name }}</td>
+                                <td>{{ row.product.product_code }}</td>
+                                <td>
+                                    {% if row.product.category %}
+                                        {% if row.product.category.major_category %}
+                                            {{ row.product.category.major_category.name }}
+                                        {% else %}
+                                            {% trans "Unassigned" %}
+                                        {% endif %}
+                                    {% else %}
+                                        {% trans "Unassigned" %}
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if row.product.category %}{{ row.product.category.name_ar }}{% else %}{% trans "Unassigned" %}{% endif %}
+                                </td>
+                                <td class="system-balance" data-balance="{{ row.system_balance|stringformat:"f" }}">{{ row.system_balance }}</td>
+                                <td style="min-width: 170px">
+                                    {{ row.actual_field }}
+                                    {% for error in row.actual_field.errors %}
+                                        <div class="text-danger small">{{ error }}</div>
+                                    {% endfor %}
+                                </td>
+                                <td class="count-difference text-muted">—</td>
+                            </tr>
+                        {% empty %}
+                            <tr>
+                                <td colspan="7" class="text-center text-muted py-4">
+                                    {% trans "No active items to count." %}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        {% if rows %}
+            <div class="card-footer bg-transparent d-flex justify-content-end">
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-check2-circle"></i>
+                    {% trans "Save Stocktake" %}
+                </button>
+            </div>
+        {% endif %}
+    </div>
+</form>
+
+<script>
+document.querySelectorAll("tbody tr").forEach((row) => {
+    const input = row.querySelector('input[type="number"]');
+    const balance = row.querySelector(".system-balance");
+    const difference = row.querySelector(".count-difference");
+    if (!input || !balance || !difference) return;
+
+    const updateDifference = () => {
+        if (input.value === "") {
+            difference.textContent = "—";
+            difference.classList.remove("text-success", "text-danger");
+            difference.classList.add("text-muted");
+            return;
+        }
+        const delta = Number(input.value) - Number(balance.dataset.balance);
+        difference.textContent = delta > 0 ? `+${delta}` : `${delta}`;
+        difference.classList.toggle("text-success", delta > 0);
+        difference.classList.toggle("text-danger", delta < 0);
+        difference.classList.remove("text-muted");
+    };
+
+    input.addEventListener("input", updateDifference);
+    updateDifference();
+});
+</script>
+{% endblock %}

@@ -1,0 +1,213 @@
+{% load humanize i18n %}
+{% get_current_language as LANGUAGE_CODE %}
+<!doctype html>
+<html lang="{{ LANGUAGE_CODE }}" dir="{% if LANGUAGE_CODE == 'ar' %}rtl{% else %}ltr{% endif %}">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% if document_type == "invoice" %}{% trans "Invoice" %} {{ invoice.invoice_no }}{% else %}{% trans "Guest Check" %} {{ order.order_number }}{% endif %}</title>
+    <style>
+        @page {
+            size: 80mm auto;
+            margin: 3mm;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            width: 74mm;
+            margin: 0 auto;
+            color: #111;
+            font: 12px Arial, sans-serif;
+        }
+
+        .receipt {
+            width: 100%;
+        }
+
+        .center {
+            text-align: center;
+        }
+
+        .company {
+            margin-bottom: 5px;
+            font-size: 16px;
+            font-weight: 700;
+        }
+
+        .document-title {
+            margin: 8px 0 2px;
+            font-size: 17px;
+            font-weight: 700;
+        }
+
+        .notice {
+            margin-bottom: 8px;
+            font-weight: 700;
+        }
+
+        .custom-text {
+            margin: 6px 0;
+            white-space: pre-line;
+        }
+
+        .meta {
+            margin: 8px 0;
+            line-height: 1.7;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th,
+        td {
+            padding: 5px 1px;
+            border-bottom: 1px dashed #999;
+            vertical-align: top;
+        }
+
+        th:first-child,
+        td:first-child {
+            text-align: start;
+        }
+
+        th:nth-child(2),
+        td:nth-child(2) {
+            text-align: center;
+        }
+
+        th:last-child,
+        td:last-child {
+            text-align: end;
+            white-space: nowrap;
+        }
+
+        .modifier,
+        .item-note {
+            display: block;
+            color: #444;
+            font-size: 10px;
+        }
+
+        .totals {
+            margin-top: 8px;
+        }
+
+        .total-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 3px 0;
+        }
+
+        .grand-total {
+            margin-top: 3px;
+            border-top: 1px solid #111;
+            font-size: 15px;
+            font-weight: 700;
+        }
+
+        .no-print {
+            margin: 16px auto;
+            text-align: center;
+        }
+
+        @media screen {
+            body {
+                margin: 20px auto;
+                padding: 10px;
+                box-shadow: 0 1px 8px #aaa;
+            }
+        }
+
+        @media print {
+            .no-print {
+                display: none !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <main class="receipt">
+        <header class="center">
+            <div class="company">{{ company_name }}</div>
+            {% if receipt_header %}<div class="custom-text">{{ receipt_header }}</div>{% endif %}
+            <div class="document-title">{% if document_type == "invoice" %}{% trans "Invoice" %}{% else %}{% trans "Guest Check" %}{% endif %}</div>
+            {% if document_type == "guest_check" %}
+                <div class="notice">{% trans "UNPAID · NOT AN INVOICE" %}</div>
+            {% endif %}
+        </header>
+        {% if print_record.is_reprint %}
+            <div class="notice center">{% trans "REPRINT" %}</div>
+        {% endif %}
+
+        <section class="meta">
+            <div>{% trans "Order" %}: {{ order.order_number }}</div>
+            {% if order.table_name_snapshot %}<div>{% trans "Table" %}: {{ order.table_name_snapshot }}</div>{% endif %}
+            {% if document_type == "invoice" %}
+                <div>{% trans "Invoice No" %}: {{ invoice.invoice_no }}</div>
+                <div>{% trans "Date" %} &amp; {% trans "time" %}: {{ invoice.created_at|date:"d M Y H:i" }}</div>
+            {% else %}
+                <div>{% trans "Date" %} &amp; {% trans "time" %}: {{ print_record.printed_at|date:"d M Y H:i" }}</div>
+            {% endif %}
+            <div>{% trans "Customer" %}: {% if order.customer.name %}{{ order.customer.name }}{% elif order.customer_name %}{{ order.customer_name }}{% else %}{% trans "Guest" %}{% endif %}</div>
+            {% if document_type == "invoice" %}
+                <div>{% trans "Payment" %}: {% trans invoice.get_payment_type_display %} · {% trans "Paid" %}</div>
+            {% endif %}
+        </section>
+
+        <table>
+            <thead>
+                <tr><th>{% trans "Item" %}</th><th>{% trans "Qty" %}</th><th>{% trans "Total" %}</th></tr>
+            </thead>
+            <tbody>
+                {% for item in items %}
+                    <tr>
+                        <td dir="auto">
+                            {{ item.item_name }}
+                            {% for modifier in item.selected_modifiers.all %}
+                                <span class="modifier">{{ modifier.option_name }}</span>
+                            {% endfor %}
+                            {% if item.notes %}<span class="item-note" dir="auto">{{ item.notes }}</span>{% endif %}
+                        </td>
+                        <td>{{ item.quantity|floatformat:-2 }}</td>
+                        <td>{{ item.print_line_total|floatformat:2|intcomma }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <section class="totals">
+            <div class="total-row"><span>{% trans "Subtotal" %}</span><span>{{ subtotal|floatformat:2|intcomma }} {{ currency }}</span></div>
+            {% if discount_amount %}<div class="total-row"><span>{% trans "Discount" %}</span><span>-{{ discount_amount|floatformat:2|intcomma }} {{ currency }}</span></div>{% endif %}
+            {% if is_charge_enabled %}
+                <div class="total-row"><span>{% trans "After discount" %}</span><span>{{ net_after_discount|floatformat:2|intcomma }} {{ currency }}</span></div>
+                <div class="total-row"><span>{% trans "Service charge" %} ({{ charge_rate }}%)</span><span>{{ charge_amount|floatformat:2|intcomma }} {{ currency }}</span></div>
+            {% endif %}
+            <div class="total-row"><span>{% trans "Taxable amount" %}</span><span>{{ net_before_vat|floatformat:2|intcomma }} {{ currency }}</span></div>
+            {% if vat_amount %}<div class="total-row"><span>{% trans "VAT" %} ({{ vat_rate }}%)</span><span>{{ vat_amount|floatformat:2|intcomma }} {{ currency }}</span></div>{% endif %}
+            <div class="total-row grand-total"><span>{% trans "Total" %}</span><span>{{ total|floatformat:2|intcomma }} {{ currency }}</span></div>
+            {% if document_type == "invoice" %}
+                <div class="total-row"><span>{% trans "Amount paid" %}</span><span>{{ invoice.payment_amount|floatformat:2|intcomma }} {{ currency }}</span></div>
+                {% if invoice.change_amount %}<div class="total-row"><span>{% trans "Change" %}</span><span>{{ invoice.change_amount|floatformat:2|intcomma }} {{ currency }}</span></div>{% endif %}
+            {% elif paid_total %}
+                <div class="total-row"><span>{% trans "Paid so far" %}</span><span>{{ paid_total|floatformat:2|intcomma }} {{ currency }}</span></div>
+                <div class="total-row"><span>{% trans "Balance remaining" %}</span><span>{{ remaining|floatformat:2|intcomma }} {{ currency }}</span></div>
+            {% endif %}
+        </section>
+
+        {% if receipt_footer %}<footer class="center custom-text">{{ receipt_footer }}</footer>{% endif %}
+    </main>
+
+    <div class="no-print">
+        <a href="{% url 'restaurant:order_detail' order.pk %}">{% trans "Back to order" %}</a>
+    </div>
+    <script>
+        window.addEventListener("load", () => window.print());
+    </script>
+</body>
+</html>

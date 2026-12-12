@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Restaurant orders</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 24px; }
+        h1 { font-size: 20px; }
+        table { border-collapse: collapse; width: 100%; }
+        th, td { border: 1px solid #777; padding: 6px; text-align: left; }
+        th { background: #e8edf4; }
+        @media print {
+            body { margin: 0; }
+            tr { break-inside: avoid; }
+        }
+    </style>
+</head>
+<body>
+    <h1>Restaurant orders</h1>
+    {% if start_date or end_date %}
+        <p>Date range: {{ start_date|default:"Any" }} – {{ end_date|default:"Any" }}</p>
+    {% endif %}
+    {% if search_query %}<p>Search: {{ search_query }}</p>{% endif %}
+    {% if filter_error %}<p>{{ filter_error }}</p>{% endif %}
+    <table>
+        <thead>
+            <tr>
+                <th>Order</th><th>Customer</th><th>Type</th>
+                <th>Table</th><th>Status</th><th>Created</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for order in orders %}
+                <tr>
+                    <td>{{ order.order_number }}</td>
+                    <td>
+                        {% if order.customer_name %}
+                            {{ order.customer_name }}
+                        {% elif order.customer %}
+                            {{ order.customer.name }}
+                        {% else %}
+                            -
+                        {% endif %}
+                    </td>
+                    <td>{{ order.get_order_type_display }}</td>
+                    <td>
+                        {% if order.table_name_snapshot %}
+                            {{ order.table_name_snapshot }}
+                        {% elif order.table %}
+                            {{ order.table.name }}
+                        {% else %}
+                            -
+                        {% endif %}
+                    </td>
+                    <td>{{ order.get_status_display }}</td>
+                    <td>{{ order.created_at|date:"d M Y H:i" }}</td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="6">No matching orders.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    <script>window.addEventListener("load", () => window.print());</script>
+</body>
+</html>

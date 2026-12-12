@@ -1,0 +1,79 @@
+{% extends "layouts/base.html" %}
+{% load i18n %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+        <h3 class="mb-1">{% trans "Transfer details" %}</h3>
+        <p class="text-muted mb-0">
+            TR-{{ transfer.pk }} — {{ transfer.source_branch.name }} {% trans "to" %} {{ transfer.destination_branch.name }}
+        </p>
+    </div>
+    <a href="{% url 'inventory_transfer_list' %}" class="btn btn-outline-secondary" style="min-height:44px">
+        {% trans "Back" %}
+    </a>
+</div>
+
+<div class="card shadow-sm border-0 mb-4">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>{% trans "Product" %}</th>
+                    <th>{% trans "Quantity" %}</th>
+                    <th>{% trans "Status" %}</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for line in transfer.items.all %}
+                    <tr>
+                        <td>{{ line.product.name }}</td>
+                        <td>{{ line.quantity }}</td>
+                        <td>
+                            {% if line.status == "draft" %}
+                                <span class="badge text-bg-secondary">{% trans "Draft" %}</span>
+                            {% elif line.status == "dispatched" %}
+                                <span class="badge text-bg-warning">{% trans "Dispatched" %}</span>
+                            {% elif line.status == "received" %}
+                                <span class="badge text-bg-success">{% trans "Received" %}</span>
+                            {% else %}
+                                <span class="badge text-bg-dark">{% trans "Cancelled" %}</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% if can_dispatch and branch.pk == transfer.source_branch_id %}
+    <form method="post" class="mb-3">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="dispatch">
+        {% for line in transfer.items.all %}
+            {% if line.status == "draft" %}
+                <input type="hidden" name="line_id" value="{{ line.pk }}">
+            {% endif %}
+        {% endfor %}
+        <button type="submit" class="btn btn-primary" style="min-height:44px">
+            {% trans "Dispatch transfer" %}
+        </button>
+    </form>
+{% endif %}
+
+{% if can_receive and branch.pk == transfer.destination_branch_id %}
+    <form method="post" class="mb-3">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="receive">
+        {% for line in transfer.items.all %}
+            {% if line.status == "dispatched" %}
+                <input type="hidden" name="line_id" value="{{ line.pk }}">
+            {% endif %}
+        {% endfor %}
+        <button type="submit" class="btn btn-primary" style="min-height:44px">
+            {% trans "Receive transfer" %}
+        </button>
+    </form>
+{% endif %}
+{% endblock %}

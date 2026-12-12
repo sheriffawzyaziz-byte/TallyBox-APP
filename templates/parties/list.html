@@ -1,0 +1,104 @@
+{% extends "layouts/base.html" %}
+{% load i18n %}
+
+{% block content %}
+
+<div class="d-flex justify-content-between mb-4">
+
+    <h3>
+        {% if party_type == "customer" %}
+            {% trans "Customers" %}
+        {% else %}
+            {% trans "Suppliers" %}
+        {% endif %}
+    </h3>
+
+    {% if party_type == "customer" and "customers.create" in user_authorities or party_type == "supplier" and inventory_enabled and "inventory.manage_suppliers" in user_authorities %}
+    <a
+        href="{% url 'party_create' %}?type={{ party_type }}"
+        class="btn btn-primary">
+
+        {% trans "Add New" %}
+
+    </a>
+    {% endif %}
+
+</div>
+
+<div class="card shadow-sm border-0">
+
+    <div class="card-body">
+
+        <table class="table table-hover">
+
+            <thead>
+
+                <tr>
+
+                    <th>Name</th>
+
+                    <th>Type</th>
+
+                    <th>Mobile</th>
+
+                    <th>Status</th>
+
+                    <th>Actions</th>
+
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+            {% for p in parties %}
+
+                <tr>
+
+                    <td>{{ p.name }}</td>
+
+                    <td>{{ p.get_party_type_display }}</td>
+
+                    <td>{{ p.mobile }}</td>
+
+                    <td>
+
+                        {% if p.is_active %}
+
+                            <span class="badge bg-success">Active</span>
+
+                        {% else %}
+
+                            <span class="badge bg-danger">Inactive</span>
+
+                        {% endif %}
+
+                    </td>
+
+                    <td>
+
+                        {% if party_type == "customer" and "customers.edit" in user_authorities or party_type == "supplier" and inventory_enabled and "inventory.manage_suppliers" in user_authorities %}
+                        <a
+                            href="{% url 'party_edit' p.id %}"
+                            class="btn btn-sm btn-warning">
+
+                            {% trans "Edit" %}
+
+                        </a>
+                        {% endif %}
+
+                    </td>
+
+                </tr>
+
+            {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+{% endblock %}

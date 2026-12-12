@@ -1,0 +1,84 @@
+{% extends "layouts/base.html" %}
+{% load i18n %}
+
+{% block content %}
+
+<h3 class="mb-4">
+    {% if party_type == "CUSTOMER" %}
+        {% trans "Add Customer" %}
+    {% else %}
+        {% trans "Add Supplier" %}
+    {% endif %}
+</h3>
+
+<div class="card shadow-sm border-0">
+
+    <div class="card-body">
+
+        <form method="post">
+
+            {% csrf_token %}
+
+            <div class="mb-3">
+
+                {{ form.party_type.label_tag }}
+
+                {{ form.party_type }}
+
+            </div>
+
+            <div class="mb-3">
+
+                {{ form.name.label_tag }}
+
+                {{ form.name }}
+
+            </div>
+
+            <div class="mb-3">
+
+                {{ form.mobile.label_tag }}
+
+                {{ form.mobile }}
+
+            </div>
+
+            <div class="mb-3">
+
+                {{ form.address.label_tag }}
+
+                {{ form.address }}
+
+            </div>
+
+            <div class="mb-3">
+
+                {{ form.notes.label_tag }}
+
+                {{ form.notes }}
+
+            </div>
+
+            <div class="form-check mb-3">
+
+                {{ form.is_active }}
+
+                {{ form.is_active.label_tag }}
+
+            </div>
+
+            <button
+                type="submit"
+                class="btn btn-primary">
+
+                Save
+
+            </button>
+
+        </form>
+
+    </div>
+
+</div>
+
+{% endblock %}

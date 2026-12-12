@@ -1,0 +1,166 @@
+{% extends "layouts/base.html" %}
+{% load i18n static money_formatting %}
+
+{% block print_page_rules %}
+<link href="{% static 'css/pages/finance-operations.css' %}" rel="stylesheet">
+{% endblock %}
+
+{% block content %}
+<div class="finance-ops finance-till-management">
+<header class="tb-page-header">
+    <div>
+        <h1>{% trans "Till Management" %}</h1>
+        <p class="tb-page-header__subtitle">{% trans "Open a till before processing POS sales." %}</p>
+    </div>
+    {% if "reports.view_tills" in user_authorities and "pos.view_till_variance" in user_authorities %}
+    <a href="{% url 'tills_report' %}" class="tb-button tb-button--secondary">
+        <i class="bi bi-receipt"></i> {% trans "Tills Report" %}
+    </a>
+    {% endif %}
+</header>
+
+{% if messages %}
+    {% for message in messages %}
+        <div class="tb-alert{% if message.tags == 'success' %} tb-alert--success{% elif message.tags == 'error' %} tb-alert--danger{% endif %}" role="alert">
+            {{ message }}
+        </div>
+    {% endfor %}
+{% endif %}
+
+{% if stale_open_day %}
+<div class="tb-alert tb-alert--warning" role="status">
+    {% trans "This business day is still open after its business date. This warning does not prevent normal operations." %}
+</div>
+{% endif %}
+
+{% if active_till %}
+    <section class="tb-card finance-till-card">
+        <header class="tb-card__header">
+            <div class="finance-till-card__title">
+                <h2>{% trans "Open till" %}</h2>
+                <span class="tb-badge tb-badge--success">{% trans "OPEN" %}</span>
+            </div>
+            <span class="finance-ops-muted">{{ active_till.business_date|date:"d M Y" }}</span>
+        </header>
+        <div class="tb-card__body">
+            <div class="finance-till-facts">
+                <div><span class="finance-till-facts__label">{% trans "Branch" %}</span><strong>{{ active_till.branch_name }} ({{ active_till.branch_reference }})</strong></div>
+                <div><span class="finance-till-facts__label">{% trans "Cash box" %}</span><strong>{{ active_till.cashbox.name }}</strong></div>
+                <div><span class="finance-till-facts__label">{% trans "Opened at" %}</span><strong>{{ active_till.opened_at|date:"d M Y H:i" }}</strong></div>
+                <div><span class="finance-till-facts__label">{% trans "First / last transaction" %}</span><strong>{{ transaction_timestamps.first|default:"—" }} / {{ transaction_timestamps.last|default:"—" }}</strong></div>
+                {% if can_view_till_variance %}
+                <div><span class="finance-till-facts__label">{% trans "Opening amount" %}</span><strong class="finance-money">{{ active_till.opening_amount|money_format }}</strong></div>
+                <div><span class="finance-till-facts__label">{% trans "Net cash payments" %}</span><strong class="finance-money">{{ totals.net_cash_payment|money_format }}</strong></div>
+                <div><span class="finance-till-facts__label">{% trans "Pay-ins / Pay-outs" %}</span><strong class="finance-money">{{ totals.pay_ins|money_format }} / {{ totals.pay_outs|money_format }}</strong></div>
+                <div><span class="finance-till-facts__label">{% trans "Cash drops" %}</span><strong class="finance-money">{{ totals.cash_drops|money_format }}</strong></div>
+                <div><span class="finance-till-facts__label">{% trans "Expected cash" %}</span><strong class="finance-money finance-till-facts__expected">{{ totals.expected_amount|money_format }}</strong></div>
+                {% else %}
+                <p class="finance-ops-muted mb-0">{% trans "Cash activity totals are available to authorized management." %}</p>
+                {% endif %}
+            </div>
+
+            <div class="finance-till-actions">
+                    <section class="tb-card finance-ops-panel">
+                        <div class="tb-card__header"><h3>{% trans "Till operation" %}</h3></div>
+                        <div class="tb-card__body">
+                        {% if can_manage_till %}
+                        <form method="post">
+                            {% csrf_token %}
+                            <input type="hidden" name="action" value="operation">
+                            {{ operation_form.as_p }}
+                            <button type="submit" class="tb-button tb-button--primary">{% trans "Record operation" %}</button>
+                        </form>
+                        {% endif %}
+                        {% if can_manage_till %}
+                        <form method="post" class="mt-3">
+                            {% csrf_token %}
+                            <input type="hidden" name="action" value="drawer_open">
+                            <label for="drawer-notes" class="form-label">{% trans "Manual drawer open notes" %}</label>
+                            <input id="drawer-notes" name="notes" class="form-control mb-2">
+                            <button type="submit" class="tb-button tb-button--secondary">
+                                <i class="bi bi-unlock"></i> {% trans "Record manual drawer open" %}
+                                <span class="tb-badge">{{ manual_drawer_opens }}</span>
+                            </button>
+                        </form>
+                        {% endif %}
+                        </div>
+                    </section>
+                    <section class="tb-card finance-ops-panel">
+                        <div class="tb-card__header"><h3>{% trans "Close till" %}</h3></div>
+                        <div class="tb-card__body">
+                        {% if can_view_till_variance %}<p class="finance-ops-muted">{% trans "Expected cash is calculated as opening amount + cash sales − refunds + pay-ins − pay-outs − cash drops." %}</p>{% endif %}
+                        {% if blocking_orders %}
+                        <div class="tb-alert tb-alert--warning" role="alert">
+                            {% trans "Transfer or settle these open orders before closing this till." %}
+                        </div>
+                        <ul class="finance-blocking-orders">
+                            {% for order in blocking_orders %}
+                            <li>
+                                #{{ order.order_number }} — {{ order.get_status_display }}
+                                {% if can_transfer_orders %}
+                                    {% for entry in transfer_forms %}
+                                        {% if entry.order.pk == order.pk %}
+                                            <form method="post" class="finance-transfer-form">
+                                            {% csrf_token %}
+                                            <input type="hidden" name="action" value="transfer">
+                                            {{ entry.form.order_id }}
+                                            <div>{{ entry.form.target_till.label_tag }}{{ entry.form.target_till }}</div>
+                                                <button type="submit" class="tb-button tb-button--secondary">{% trans "Transfer order" %}</button>
+                                        </form>
+                                        {% endif %}
+                                    {% endfor %}
+                                {% endif %}
+                            </li>
+                            {% endfor %}
+                        </ul>
+                        {% if not transfer_target_tills %}
+                        <p class="finance-ops-muted">{% trans "No other cashier currently has an open till." %}</p>
+                        {% endif %}
+                        {% endif %}
+                        {% if can_close_till %}
+                        {% if not blocking_orders %}
+                        <form method="post" onsubmit="return confirm('{% trans 'Close this till?' %}')">
+                            {% csrf_token %}
+                            <input type="hidden" name="action" value="close">
+                            {{ close_form.as_p }}
+                            <button type="submit" class="tb-button tb-button--danger">
+                                <i class="bi bi-lock"></i> {% trans "Close till" %}
+                            </button>
+                        </form>
+                        {% endif %}
+                        {% else %}
+                        <div class="tb-alert tb-alert--warning">{% trans "You do not have permission to close this till." %}</div>
+                        {% endif %}
+                        </div>
+                    </section>
+            </div>
+        </div>
+    </section>
+{% else %}
+    <section class="tb-card finance-open-till-card">
+        <div class="tb-card__body">
+                    {% if not business_day_open %}
+                    <div class="tb-alert tb-alert--warning">
+                        {% trans "Opening the first till will automatically open the next business day. The manual Open of Day page remains available as a fallback." %}
+                    </div>
+                    {% endif %}
+                    <div class="finance-open-till-card__icon" aria-hidden="true"><i class="bi bi-safe"></i></div>
+                    <h2>{% trans "Open a new till" %}</h2>
+                    <p class="finance-ops-muted">{% trans "Branch details are taken from System Settings." %}</p>
+                    {% if can_open_till %}
+                    <form method="post">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="open">
+                        {{ open_form.as_p }}
+                        <button type="submit" class="tb-button tb-button--primary finance-open-till-card__submit">
+                            <i class="bi bi-unlock"></i> {% trans "Open till" %}
+                        </button>
+                    </form>
+                    {% else %}
+                    <div class="tb-alert tb-alert--warning">{% trans "You do not have permission to open a till." %}</div>
+                    {% endif %}
+        </div>
+    </section>
+{% endif %}
+</div>
+{% endblock %}

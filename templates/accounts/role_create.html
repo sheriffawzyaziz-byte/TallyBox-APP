@@ -1,0 +1,96 @@
+{% extends "layouts/base.html" %}
+{% load i18n %}
+
+{% block content %}
+<div class="mb-4">
+    <h3 class="mb-1">
+        {% if editing %}{% trans "Edit Role & Authorities" %}{% else %}{% trans "Create Role" %}{% endif %}
+    </h3>
+    <p class="text-muted mb-0">{% trans "Choose a name and review the authorities assigned to this role." %}</p>
+</div>
+
+<form method="post" class="card shadow-sm border-0">
+    {% csrf_token %}
+    <div class="card-body">
+        <div class="mb-4">
+            <label class="form-label" for="{{ form.name.id_for_label }}">
+                {% trans "Name" %} ({% trans "required" %})
+            </label>
+            {{ form.name }}
+            {% for error in form.name.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+        </div>
+
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <h5 class="mb-0">{% trans "Authorities" %}</h5>
+            <button class="btn btn-sm btn-outline-primary" type="button" id="toggle-all-authorities">
+                {% trans "Toggle All" %}
+            </button>
+        </div>
+        {% for error in form.permissions.errors %}<div class="alert alert-danger">{{ error }}</div>{% endfor %}
+
+        <div class="row g-3">
+            {% for group in groups %}
+            <section class="col-12 col-lg-6">
+                <div class="border rounded-3 h-100 p-3 authority-group" data-group="{{ group.key }}">
+                    <div class="d-flex align-items-center justify-content-between gap-2 mb-3">
+                        <h6 class="mb-0">
+                            {% trans group.name_en %}
+                        </h6>
+                        <button class="btn btn-sm btn-outline-secondary toggle-authority-group" type="button">
+                            {% trans "Toggle" %}
+                        </button>
+                    </div>
+                    <div class="d-grid gap-2">
+                        {% for authority in group.permissions %}
+                        <label class="form-check d-flex align-items-center gap-2 mb-0">
+                            <input
+                                class="form-check-input authority-checkbox mt-0"
+                                type="checkbox"
+                                name="permissions"
+                                value="{{ authority.code }}"
+                                {% if authority.code in selected_codes %}checked{% endif %}>
+                            <span class="form-check-label">
+                                {% trans authority.name_en %}
+                            </span>
+                            <i
+                                class="bi bi-exclamation-circle text-muted"
+                                title="{{ authority.description_en }}"
+                                aria-label="{{ authority.description_en }}"></i>
+                        </label>
+                        {% endfor %}
+                    </div>
+                </div>
+            </section>
+            {% endfor %}
+        </div>
+    </div>
+    <div class="card-footer bg-transparent d-flex justify-content-end gap-2">
+        <a class="btn btn-outline-secondary" href="{% url 'role_list' %}">{% trans "Cancel" %}</a>
+        <button class="btn btn-primary" type="submit">
+            {% if editing %}
+                {% trans "Save Changes" %}
+            {% else %}
+                {% trans "Create Role" %}
+            {% endif %}
+        </button>
+    </div>
+</form>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+    const allBoxes = Array.from(document.querySelectorAll(".authority-checkbox"));
+    document.getElementById("toggle-all-authorities").addEventListener("click", () => {
+        const shouldCheck = allBoxes.some((checkbox) => !checkbox.checked);
+        allBoxes.forEach((checkbox) => { checkbox.checked = shouldCheck; });
+    });
+    document.querySelectorAll(".authority-group").forEach((group) => {
+        group.querySelector(".toggle-authority-group").addEventListener("click", (event) => {
+            const boxes = Array.from(group.querySelectorAll(".authority-checkbox"));
+            const shouldCheck = boxes.some((checkbox) => !checkbox.checked);
+            boxes.forEach((checkbox) => { checkbox.checked = shouldCheck; });
+            event.currentTarget.setAttribute("aria-pressed", String(shouldCheck));
+        });
+    });
+});
+</script>
+{% endblock %}

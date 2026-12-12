@@ -1,0 +1,128 @@
+{% extends "layouts/base.html" %}
+{% load humanize i18n static money_formatting %}
+
+{% block print_page_rules %}
+<link href="{% static 'css/pages/finance-operations.css' %}" rel="stylesheet">
+{% endblock %}
+
+{% block content %}
+<div class="finance-ops finance-tills-report">
+<header class="finance-report-page-header">
+    <div>
+        <h3 class="mb-1">{% trans "Tills Report" %}</h3>
+        <p class="text-muted mb-0">{% trans "Opening, cash activity, closing, and drawer variance by till session." %}</p>
+    </div>
+</header>
+
+{% if errors %}
+    <div class="alert alert-danger" role="alert">
+        {% for error in errors %}<div>{% trans error %}</div>{% endfor %}
+    </div>
+{% endif %}
+
+<form method="get" class="card shadow-sm border-0 mb-4 finance-filter-card no-print">
+    <div class="card-body">
+        <div class="row g-3 align-items-end">
+            {% if branches|length > 1 %}
+            <div class="col-12 col-md-4">
+                <label class="form-label" for="report-branch">{% trans "Branch" %}</label>
+                <select class="form-select" id="report-branch" name="branch">
+                    {% if request.user.is_superuser %}<option value="">{% trans "All branches" %}</option>{% endif %}
+                    {% for branch in branches %}
+                        <option value="{{ branch.pk }}" {% if filters.branch == branch.pk|stringformat:"s" %}selected{% endif %}>
+                            {{ branch.company.name }} / {{ branch.name }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+            {% endif %}
+            <div class="col-6 col-md-4">
+                <label class="form-label" for="date-from">{% trans "Business date from" %}</label>
+                <input class="form-control" type="date" id="date-from" name="date_from" value="{{ filters.date_from }}">
+            </div>
+            <div class="col-6 col-md-4">
+                <label class="form-label" for="date-to">{% trans "Business date to" %}</label>
+                <input class="form-control" type="date" id="date-to" name="date_to" value="{{ filters.date_to }}">
+            </div>
+            <div class="col-12 col-md-4 d-flex gap-2">
+                <button class="btn btn-primary flex-grow-1" type="submit"><i class="bi bi-funnel"></i> {% trans "Filter" %}</button>
+                <a class="btn btn-outline-secondary" href="{% url 'tills_report' %}" aria-label="{% trans 'Clear filters' %}"><i class="bi bi-x-lg"></i></a>
+            </div>
+            <div class="col-12 d-flex flex-wrap gap-2">
+                <span class="finance-ops-muted align-self-center">{% trans "Quick date filters:" %}</span>
+                <button class="btn btn-sm btn-outline-secondary" type="submit" name="period" value="today">{% trans "Today" %}</button>
+                <button class="btn btn-sm btn-outline-secondary" type="submit" name="period" value="yesterday">{% trans "Yesterday" %}</button>
+                <button class="btn btn-sm btn-outline-secondary" type="submit" name="period" value="this_week">{% trans "This Week" %}</button>
+                <button class="btn btn-sm btn-outline-secondary" type="submit" name="period" value="last_week">{% trans "Last Week" %}</button>
+                <button class="btn btn-sm btn-outline-secondary" type="submit" name="period" value="this_month">{% trans "This Month" %}</button>
+                <button class="btn btn-sm btn-outline-secondary" type="submit" name="period" value="last_month">{% trans "Last Month" %}</button>
+            </div>
+        </div>
+    </div>
+</form>
+{% include "shared/report_export_toolbar.html" %}
+
+<div class="card shadow-sm border-0 finance-report-table">
+    <div class="card-body p-0">
+        <div class="table-responsive finance-ops-table-wrap">
+            <table class="table table-hover align-middle mb-0 finance-tills-table">
+                <thead class="table-light">
+                    <tr>
+                        <th>{% trans "Business Date" %}</th>
+                        <th>{% trans "Branch" %}</th>
+                        <th>{% trans "Branch Reference" %}</th>
+                        <th>{% trans "User" %}</th>
+                        <th>{% trans "Opened At" %}</th>
+                        <th>{% trans "Opening Float" %}</th>
+                        <th>{% trans "Cash Sales" %}</th>
+                        <th>{% trans "Cash Refunds" %}</th>
+                        <th>{% trans "Total Pay-ins" %}</th>
+                        <th>{% trans "Total Pay-outs" %}</th>
+                        <th>{% trans "Total Cash Drops" %}</th>
+                        <th>{% trans "Closing Amount" %}</th>
+                        <th>{% trans "Expected Amount" %}</th>
+                        <th>{% trans "Variance" %}</th>
+                        <th>{% trans "Manual Drawer Opens" %}</th>
+                        <th>{% trans "Closed At" %}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in rows %}
+                        <tr>
+                            <td class="text-nowrap"><a href="{% url 'till_full_report' row.session.pk %}">{{ row.session.business_date|date:"d M Y" }}</a></td>
+                            <td>{{ row.session.branch_name }}</td>
+                            <td>{{ row.session.branch_reference|default:"—" }}</td>
+                            <td>{% if row.session.opened_by %}{{ row.session.opened_by.get_username }}{% else %}—{% endif %}</td>
+                            <td class="text-nowrap">{{ row.session.opened_at|date:"d M Y H:i" }}</td>
+                            <td>{{ row.session.opening_amount|money_format }}</td>
+                            <td>{{ row.cash_sales|money_format }}</td>
+                            <td>{{ row.cash_refunds|money_format }}</td>
+                            <td>{{ row.total_pay_ins|money_format }}</td>
+                            <td>{{ row.total_pay_outs|money_format }}</td>
+                            <td>{{ row.total_cash_drops|money_format }}</td>
+                            <td>{% if row.session.closing_amount is None %}—{% else %}{{ row.session.closing_amount|money_format }}{% endif %}</td>
+                            <td>{{ row.expected_amount|money_format }}</td>
+                            <td>
+                                {% if row.variance is None %}
+                                    <span class="badge bg-success-subtle text-success">{% trans "Open" %}</span>
+                                {% elif row.variance == 0 %}
+                                    <span class="text-success fw-semibold">{% trans "BALANCED" %} — {{ row.variance|money_format }}</span>
+                                {% elif row.variance < 0 %}
+                                    <span class="text-danger fw-semibold">{% trans "SHORTAGE" %} — {{ row.variance|money_format }}</span>
+                                {% else %}
+                                    <span class="text-danger fw-semibold">{% trans "OVERAGE" %} — {{ row.variance|money_format }}</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ row.manual_drawer_opens }}</td>
+                            <td class="text-nowrap">{% if row.session.closed_at %}{{ row.session.closed_at|date:"d M Y H:i" }}{% else %}—{% endif %}</td>
+                        </tr>
+                    {% empty %}
+                        <tr><td colspan="16" class="text-center text-muted py-4 finance-empty-state">{% trans "No till sessions found." %}</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+</div>
+{% endblock %}

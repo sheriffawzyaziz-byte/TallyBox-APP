@@ -1,0 +1,51 @@
+{% extends "layouts/base.html" %}
+{% load i18n %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+        <h3 class="mb-1">{% trans "Inter-branch transfers" %}</h3>
+        <p class="text-muted mb-0">{% trans "Dispatch and receive inventory between branches." %}</p>
+    </div>
+    {% if can_create %}
+    <a href="{% url 'inventory_transfer_create' %}" class="btn btn-primary" style="min-height:44px">
+        {% trans "New transfer" %}
+    </a>
+    {% endif %}
+</div>
+
+<div class="card shadow-sm border-0">
+    <div class="card-body table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>{% trans "Reference" %}</th>
+                    <th>{% trans "Source" %}</th>
+                    <th>{% trans "Destination" %}</th>
+                    <th>{% trans "Status" %}</th>
+                    <th>{% trans "Created" %}</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for transfer in transfers %}
+                    <tr>
+                        <td>TR-{{ transfer.pk }}</td>
+                        <td>{{ transfer.source_branch.name }}</td>
+                        <td>{{ transfer.destination_branch.name }}</td>
+                        <td>{{ transfer.get_status_display }}</td>
+                        <td>{{ transfer.created_at|date:"DATETIME_FORMAT" }}</td>
+                        <td class="text-end">
+                            <a href="{% url 'inventory_transfer_detail' transfer.pk %}" class="btn btn-outline-secondary btn-sm" style="min-height:44px">
+                                {% trans "View" %}
+                            </a>
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="6" class="text-center text-muted py-4">{% trans "No transfers recorded." %}</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

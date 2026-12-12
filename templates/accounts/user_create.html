@@ -1,0 +1,61 @@
+{% extends "layouts/base.html" %}
+{% load i18n %}
+
+{% block content %}
+<div class="mb-4">
+    <h3 class="mb-1">{% trans "Create User" %}</h3>
+    <p class="text-muted mb-0">{% trans "Enter a name, a strong password, and assign one or more roles." %}</p>
+</div>
+
+<form method="post" class="card shadow-sm border-0">
+    {% csrf_token %}
+    <div class="card-body">
+        {% for field in form %}
+            {% if field.name != "roles" %}
+                <div class="mb-3">
+                    <label class="form-label" for="{{ field.id_for_label }}">
+                        {{ field.label }}
+                        {% if field.field.required %}<span class="text-danger">*</span>{% endif %}
+                    </label>
+                    {{ field }}
+                    {% if field.help_text %}<div class="form-text">{{ field.help_text|safe }}</div>{% endif %}
+                    {% for error in field.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+                </div>
+            {% endif %}
+        {% endfor %}
+
+        <fieldset class="mb-2">
+            <legend class="form-label">{% trans "Roles" %} ({% trans "required" %})</legend>
+            <div class="d-grid gap-2">
+                {% for checkbox in form.roles %}
+                    <label class="form-check">
+                        {{ checkbox.tag }}
+                        <span class="form-check-label">
+                            {% if checkbox.choice_label == "Cashier" %}
+                                {% trans "Cashier" %}
+                            {% elif checkbox.choice_label == "Owner" %}
+                                {% trans "Owner" %}
+                            {% elif checkbox.choice_label == "Accountant" %}
+                                {% trans "Accountant" %}
+                            {% elif checkbox.choice_label == "Manager" %}
+                                {% trans "Manager" %}
+                            {% elif checkbox.choice_label == "Admin" %}
+                                {% trans "Admin" %}
+                            {% else %}
+                                {{ checkbox.choice_label }}
+                            {% endif %}
+                        </span>
+                    </label>
+                {% empty %}
+                    <p class="text-muted mb-0">{% trans "Create an active role before adding a user." %}</p>
+                {% endfor %}
+            </div>
+            {% for error in form.roles.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+        </fieldset>
+    </div>
+    <div class="card-footer bg-transparent d-flex justify-content-end gap-2">
+        <a class="btn btn-outline-secondary" href="{% url 'user_list' %}">{% trans "Cancel" %}</a>
+        <button class="btn btn-primary" type="submit">{% trans "Create User" %}</button>
+    </div>
+</form>
+{% endblock %}

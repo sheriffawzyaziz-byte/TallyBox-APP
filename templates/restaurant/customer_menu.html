@@ -1,0 +1,1151 @@
+{% load humanize i18n static %}
+{% get_current_language as LANGUAGE_CODE %}
+{% get_current_language_bidi as LANGUAGE_BIDI %}
+<!doctype html>
+<html lang="{{ LANGUAGE_CODE }}" dir="{% if LANGUAGE_BIDI %}rtl{% else %}ltr{% endif %}" data-theme="light">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#F3F5FB">
+    <title>{{ restaurant_name }} · {% trans "Menu" %}</title>
+    <script>
+        (() => {
+            const root = document.documentElement;
+            let savedTheme = null;
+            try {
+                savedTheme = localStorage.getItem("store-theme");
+            } catch (error) {
+                savedTheme = null;
+            }
+            if (savedTheme === "dark" || savedTheme === "light") {
+                root.dataset.theme = savedTheme;
+            } else {
+                let prefersDark = false;
+                try {
+                    prefersDark = window.matchMedia(
+                        "(prefers-color-scheme: dark)",
+                    ).matches;
+                } catch (error) {
+                    prefersDark = false;
+                }
+                root.dataset.theme = prefersDark ? "dark" : "light";
+            }
+        })();
+    </script>
+    <link rel="stylesheet" href="{% static 'css/tokens.css' %}">
+    <style>
+        :root {
+            font-family: Inter, "Segoe UI", system-ui, sans-serif;
+            color: var(--tb-tx);
+            background: var(--tb-bg);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 20px 16px 96px;
+            background: var(--menu-page-background);
+            color: var(--menu-text);
+        }
+
+        body.menu-theme-classic {
+            --menu-page-background: var(--tb-bg);
+            --menu-card-background: var(--tb-s1);
+            --menu-border: var(--tb-ln);
+            --menu-text: var(--tb-tx);
+            --menu-muted: var(--tb-mu);
+            --menu-accent: var(--tb-ac);
+            --menu-accent-contrast: var(--tb-ac-contrast);
+        }
+
+        body.menu-theme-modern {
+            --menu-page-background: color-mix(in srgb, var(--tb-tl) 7%, var(--tb-bg));
+            --menu-card-background: var(--tb-s1);
+            --menu-border: var(--tb-ln);
+            --menu-text: var(--tb-tx);
+            --menu-muted: var(--tb-mu);
+            --menu-accent: var(--tb-tl);
+            --menu-accent-contrast: #0B1020;
+        }
+
+        body.menu-theme-elegant {
+            --menu-page-background: color-mix(in srgb, var(--tb-ac) 5%, var(--tb-bg));
+            --menu-card-background: var(--tb-s1);
+            --menu-border: var(--tb-ln);
+            --menu-text: var(--tb-tx);
+            --menu-muted: var(--tb-mu);
+            --menu-accent: var(--tb-ac);
+            --menu-accent-contrast: var(--tb-ac-contrast);
+        }
+
+        main {
+            width: min(100%, 720px);
+            margin-inline: auto;
+        }
+
+        .menu-header {
+            margin-bottom: 24px;
+            text-align: center;
+        }
+
+        .menu-header-actions {
+            display: flex;
+            justify-content: flex-end;
+            margin-bottom: 12px;
+        }
+
+        .menu-theme-toggle {
+            display: inline-flex;
+            min-height: 44px;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 12px;
+            border: 1px solid var(--menu-border);
+            border-radius: 999px;
+            background: var(--menu-card-background);
+            color: var(--menu-text);
+            font: inherit;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .menu-language-form {
+            display: flex;
+            gap: 6px;
+        }
+
+        .menu-language-button {
+            min-width: 44px;
+            min-height: 44px;
+            border: 1px solid var(--menu-border);
+            border-radius: 999px;
+            background: var(--menu-card-background);
+            color: var(--menu-text);
+            font: inherit;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .menu-language-button[aria-pressed="true"] {
+            border-color: var(--menu-accent);
+            background: var(--menu-accent);
+            color: var(--menu-accent-contrast);
+        }
+
+        .menu-theme-toggle:focus-visible {
+            outline: 3px solid var(--tb-ac);
+            outline-offset: 2px;
+        }
+
+        .menu-theme-toggle svg {
+            width: 18px;
+            height: 18px;
+            flex: 0 0 18px;
+        }
+
+        .menu-theme-icon-sun {
+            display: none;
+        }
+
+        html[data-theme="dark"] .menu-theme-icon-moon {
+            display: none;
+        }
+
+        html[data-theme="dark"] .menu-theme-icon-sun {
+            display: block;
+        }
+
+        .menu-header h1 {
+            margin: 0;
+            font-size: clamp(1.5rem, 6vw, 2rem);
+        }
+
+        .menu-header p {
+            margin: 8px 0 0;
+            color: var(--menu-muted);
+        }
+
+        .menu-category {
+            margin-block: 24px;
+        }
+
+        .menu-category h2 {
+            margin: 0 0 12px;
+            font-size: 1.25rem;
+        }
+
+        .menu-category-filters {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+
+        .menu-filter-button {
+            min-height: 44px;
+            padding: 9px 16px;
+            border: 1px solid var(--menu-border);
+            border-radius: 999px;
+            background: var(--menu-card-background);
+            color: var(--menu-text);
+            font: inherit;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .menu-filter-button[data-menu-filter="food"] {
+            border-color: #86efac;
+            background: #f0fdf4;
+            color: #166534;
+        }
+
+        .menu-filter-button[data-menu-filter="beverages"] {
+            border-color: #93c5fd;
+            background: #eff6ff;
+            color: #1e40af;
+        }
+
+        .menu-filter-button[aria-pressed="true"] {
+            border-color: transparent;
+            background: var(--menu-accent);
+            color: var(--menu-accent-contrast);
+        }
+
+        .menu-filter-button[data-menu-filter="food"][aria-pressed="true"] {
+            background: #166534;
+            color: #fff;
+        }
+
+        .menu-filter-button[data-menu-filter="beverages"][aria-pressed="true"] {
+            background: #1e40af;
+            color: #fff;
+        }
+
+        html[data-theme="dark"] .menu-filter-button[data-menu-filter="food"] {
+            border-color: #166534;
+            background: #142b1b;
+            color: #bbf7d0;
+        }
+
+        html[data-theme="dark"] .menu-filter-button[data-menu-filter="beverages"] {
+            border-color: #1e40af;
+            background: #17243b;
+            color: #bfdbfe;
+        }
+
+        html[data-theme="dark"] .menu-filter-button[data-menu-filter="food"][aria-pressed="true"] {
+            background: #166534;
+            color: #fff;
+        }
+
+        html[data-theme="dark"] .menu-filter-button[data-menu-filter="beverages"][aria-pressed="true"] {
+            background: #1e40af;
+            color: #fff;
+        }
+
+        .menu-filter-button:focus-visible,
+        .menu-item-selection summary:focus-visible {
+            outline: 3px solid var(--tb-ac);
+            outline-offset: 2px;
+        }
+
+        .menu-item-selection {
+            grid-column: 1 / -1;
+            min-width: 0;
+        }
+
+        .menu-item-selection summary {
+            display: flex;
+            min-height: 44px;
+            align-items: center;
+            width: fit-content;
+            padding: 8px 12px;
+            border: 1px solid var(--menu-border);
+            border-radius: 8px;
+            color: var(--menu-accent);
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .menu-item-selection[open] summary {
+            margin-bottom: 10px;
+        }
+
+        .menu-filter-empty[hidden],
+        .menu-category[hidden] {
+            display: none !important;
+        }
+
+        .menu-items {
+            display: grid;
+            gap: 12px;
+        }
+
+        .menu-item {
+            display: grid;
+            grid-template-columns: 80px minmax(0, 1fr);
+            gap: 8px 12px;
+            align-items: start;
+            padding: 16px;
+            border: 1px solid var(--menu-border);
+            border-radius: 12px;
+            background: var(--menu-card-background);
+        }
+
+        .menu-item-image {
+            display: block;
+            grid-column: 1;
+            grid-row: 1;
+            width: 80px;
+            height: 80px;
+            border-radius: 8px;
+            background: var(--menu-page-background);
+            object-fit: cover;
+        }
+
+        .menu-item-content {
+            grid-column: 2;
+            min-width: 0;
+        }
+
+        .menu-item-without-image .menu-item-content {
+            grid-column: 1 / -1;
+        }
+
+        .menu-item-heading {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: baseline;
+            justify-content: space-between;
+            gap: 4px 12px;
+        }
+
+        .menu-item h3 {
+            margin: 0;
+            font-size: 1rem;
+            overflow-wrap: anywhere;
+        }
+
+        .menu-item p {
+            margin: 4px 0 0;
+            color: var(--menu-muted);
+            line-height: 1.5;
+            white-space: pre-line;
+        }
+
+        .menu-item-price {
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .menu-item-controls {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+            grid-column: 1 / -1;
+        }
+
+        .menu-item-quantity {
+            width: 76px;
+            min-height: 44px;
+            padding: 8px;
+            border: 1px solid var(--menu-border);
+            border-radius: 8px;
+            background: var(--menu-card-background);
+            color: var(--menu-text);
+            font: inherit;
+        }
+
+        .modifier-groups {
+            display: grid;
+            gap: 10px;
+            grid-column: 1 / -1;
+            margin: 0;
+            padding: 0;
+            border: 0;
+        }
+
+        .modifier-group {
+            margin: 0;
+            padding: 12px;
+            border: 1px solid var(--menu-border);
+            border-radius: 8px;
+            color: var(--menu-text);
+        }
+
+        .modifier-group legend {
+            float: none;
+            width: auto;
+            margin: 0;
+            padding: 0 4px;
+            font-size: 0.95rem;
+            font-weight: 600;
+        }
+
+        .modifier-group-options {
+            display: grid;
+            gap: 4px;
+        }
+
+        .modifier-option {
+            display: flex;
+            min-height: 44px;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .modifier-option input {
+            width: 20px;
+            height: 20px;
+        }
+
+        .menu-button {
+            min-height: 44px;
+            padding: 10px 14px;
+            border: 0;
+            border-radius: 8px;
+            background: var(--menu-accent);
+            color: var(--menu-accent-contrast);
+            font: inherit;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .menu-footer {
+            position: fixed;
+            inset-inline: 0;
+            bottom: 0;
+            padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+            border-top: 1px solid var(--menu-border);
+            background: color-mix(in srgb, var(--menu-card-background) 96%, transparent);
+        }
+
+        .menu-footer .menu-button {
+            display: block;
+            width: min(100%, 720px);
+            margin-inline: auto;
+        }
+
+        .menu-cart-actions {
+            display: grid;
+            gap: 8px;
+            width: min(100%, 720px);
+            margin-inline: auto;
+        }
+
+        .menu-cart-toggle {
+            min-height: 44px;
+            border: 1px solid var(--menu-border);
+            border-radius: 8px;
+            background: var(--menu-card-background);
+            color: var(--menu-text);
+            font: inherit;
+            font-weight: 700;
+            padding-inline: 12px;
+        }
+
+        .menu-cart-submit {
+            display: block;
+            width: 100%;
+            margin-top: 12px;
+        }
+
+        .menu-price-disclaimer {
+            margin: 8px 0 0;
+            color: var(--menu-muted);
+            font-size: 0.875rem;
+            line-height: 1.4;
+        }
+
+        .menu-cart-drawer {
+            position: fixed;
+            z-index: 1040;
+            inset: auto 0 0;
+            max-height: min(72dvh, 680px);
+            overflow-y: auto;
+            padding: 16px 16px calc(16px + env(safe-area-inset-bottom));
+            border-top: 1px solid var(--menu-border);
+            background: var(--menu-card-background);
+            color: var(--menu-text);
+            box-shadow: 0 -12px 32px rgb(0 0 0 / 18%);
+        }
+
+        .menu-cart-drawer[hidden] {
+            display: none;
+        }
+
+        .menu-cart-header,
+        .menu-cart-item-heading,
+        .menu-cart-total {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .menu-cart-header h2 {
+            margin: 0;
+            font-size: 1.2rem;
+        }
+
+        .menu-cart-close {
+            min-width: 44px;
+            min-height: 44px;
+        }
+
+        .menu-cart-items {
+            display: grid;
+            gap: 10px;
+            margin: 12px 0;
+        }
+
+        .menu-cart-item {
+            padding: 12px;
+            border: 1px solid var(--menu-border);
+            border-radius: 10px;
+        }
+
+        .menu-cart-item-name {
+            min-width: 0;
+            font-weight: 700;
+        }
+
+        .menu-cart-modifiers,
+        .menu-cart-note {
+            margin: 4px 0 0;
+            color: var(--menu-muted);
+            font-size: 0.9rem;
+        }
+
+        .menu-cart-quantity {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .menu-cart-quantity button,
+        .menu-cart-remove {
+            min-width: 44px;
+            min-height: 44px;
+        }
+
+        .menu-item-note {
+            grid-column: 1 / -1;
+            width: 100%;
+            min-height: 44px;
+            resize: vertical;
+            border: 1px solid var(--menu-border);
+            border-radius: 8px;
+            background: var(--menu-card-background);
+            color: var(--menu-text);
+            padding: 9px 10px;
+        }
+
+        .menu-empty {
+            padding: 20px;
+            border-radius: 12px;
+            background: var(--menu-card-background);
+            color: var(--menu-muted);
+            text-align: center;
+        }
+
+        .menu-preview-banner {
+            margin-bottom: 20px;
+            padding: 12px 16px;
+            border: 1px solid var(--menu-border);
+            border-radius: 10px;
+            background: var(--menu-card-background);
+            color: var(--menu-text);
+            text-align: center;
+        }
+
+        .menu-status {
+            width: min(100%, 720px);
+            margin: 0 auto 8px;
+            color: var(--menu-text);
+            text-align: center;
+        }
+
+        @media (min-width: 560px) {
+            body {
+                padding-top: 32px;
+            }
+        }
+    </style>
+</head>
+<body class="menu-theme-{{ menu_theme }}">
+<main>
+    {% if preview %}
+        <aside class="menu-preview-banner" role="status">
+            {% trans "Draft preview only. Ordering is disabled and this view is not public." %}
+        </aside>
+    {% endif %}
+    <header class="menu-header">
+        <div class="menu-header-actions">
+            <form method="post"
+                  action="{% url 'set_language' %}"
+                  class="menu-language-form"
+                  aria-label="{% trans 'Select language' %}">
+                {% csrf_token %}
+                <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                <button class="menu-language-button"
+                        type="submit"
+                        name="language"
+                        value="en"
+                        aria-pressed="{% if LANGUAGE_CODE == 'en' %}true{% else %}false{% endif %}">EN</button>
+                <button class="menu-language-button"
+                        type="submit"
+                        name="language"
+                        value="ar"
+                        aria-pressed="{% if LANGUAGE_CODE == 'ar' %}true{% else %}false{% endif %}">AR</button>
+            </form>
+            <button id="menu-theme-toggle"
+                    class="menu-theme-toggle"
+                    type="button"
+                    aria-pressed="false"
+                    data-light-label="{% trans 'Light mode' %}"
+                    data-dark-label="{% trans 'Dark mode' %}">
+                <svg class="menu-theme-icon menu-theme-icon-moon"
+                     viewBox="0 0 24 24"
+                     fill="none"
+                     stroke="currentColor"
+                     stroke-width="2"
+                     stroke-linecap="round"
+                     stroke-linejoin="round"
+                     aria-hidden="true">
+                    <path d="M20.9 13A9 9 0 0 1 11 3.1 9 9 0 1 0 20.9 13Z"></path>
+                </svg>
+                <svg class="menu-theme-icon menu-theme-icon-sun"
+                     viewBox="0 0 24 24"
+                     fill="none"
+                     stroke="currentColor"
+                     stroke-width="2"
+                     stroke-linecap="round"
+                     stroke-linejoin="round"
+                     aria-hidden="true">
+                    <circle cx="12" cy="12" r="4"></circle>
+                    <path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"></path>
+                </svg>
+                <span>{% trans "Dark mode" %}</span>
+            </button>
+        </div>
+        <h1>{{ restaurant_name }}</h1>
+        <p>{% trans "Table" %} · {{ table.name }}</p>
+    </header>
+
+    <nav class="menu-category-filters" aria-label="{% trans 'Filter menu by category' %}">
+        <button class="menu-filter-button"
+                type="button"
+                data-menu-filter="all"
+                aria-pressed="true">
+            {% trans "All" %}
+        </button>
+        <button class="menu-filter-button"
+                type="button"
+                data-menu-filter="food"
+                aria-pressed="false">
+            {% trans "Food" %}
+        </button>
+        <button class="menu-filter-button"
+                type="button"
+                data-menu-filter="beverages"
+                aria-pressed="false">
+            {% trans "Beverages" %}
+        </button>
+    </nav>
+
+    {% if enable_self_ordering %}
+    <form id="customer-order-form"
+          data-submit-url="{% url 'restaurant:api_submit_order' %}"
+          data-table-uuid="{{ table.qr_code_uuid }}"
+          data-error-empty="{% trans 'Add at least one item before sending.' %}"
+          data-error-modifiers="{% trans 'Choose the required options for this item.' %}"
+          data-error-quantity="{% trans 'Enter a valid quantity.' %}"
+          data-error-network="{% trans 'Could not send the order. Please try again.' %}"
+          data-label-selected="{% trans 'items selected' %}">
+    {% csrf_token %}
+    {% endif %}
+
+    {% for group in menu_categories %}
+        <section class="menu-category"
+                 data-menu-major-category="{% if group.category.major_category and group.category.major_category.name|lower == 'food' %}food{% elif group.category.major_category and group.category.major_category.name|lower == 'beverages' %}beverages{% else %}other{% endif %}"
+                 aria-labelledby="menu-category-{{ group.category.pk }}">
+            <h2 id="menu-category-{{ group.category.pk }}" dir="auto">
+                {{ group.category.name_ar }}
+            </h2>
+            <div class="menu-items">
+                {% for menu_item in group.items %}
+                    <article class="menu-item{% if not menu_item.product.image %} menu-item-without-image{% endif %}"
+                             data-menu-item-id="{{ menu_item.pk }}">
+                        {% if menu_item.product.image %}
+                            <img class="menu-item-image"
+                                 src="{{ menu_item.product.image.url }}"
+                                 alt="{{ menu_item.product.name }}"
+                                 width="80"
+                                 height="80"
+                                 loading="lazy"
+                                 decoding="async">
+                        {% endif %}
+                        <div class="menu-item-content">
+                            <div class="menu-item-heading">
+                                <h3 dir="auto">{{ menu_item.product.name }}</h3>
+                                <span class="menu-item-price">
+                                    {{ menu_item.product.selling_price|floatformat:2|intcomma }} {{ currency }}
+                                </span>
+                            </div>
+                            {% if menu_item.product.description %}
+                                <p dir="auto">{{ menu_item.product.description }}</p>
+                            {% endif %}
+                        </div>
+                        {% if enable_self_ordering %}
+                            {% with modifier_groups=menu_item.modifier_groups.all %}
+                                {% if modifier_groups %}
+                                    <details class="menu-item-selection">
+                                        <summary>{% trans "Choose options" %}</summary>
+                                        <fieldset class="modifier-groups">
+                                            <legend>{% trans "Options" %}</legend>
+                                            {% for modifier_group in modifier_groups %}
+                                                <fieldset class="modifier-group"
+                                                          data-modifier-group
+                                                          data-minimum="{{ modifier_group.minimum_selections }}"
+                                                          data-maximum="{{ modifier_group.maximum_selections }}">
+                                                    <legend>
+                                                        {{ modifier_group.name }}
+                                                        <span>
+                                                            ({% blocktrans with minimum=modifier_group.minimum_selections maximum=modifier_group.maximum_selections %}choose {{ minimum }} to {{ maximum }}{% endblocktrans %})
+                                                        </span>
+                                                    </legend>
+                                                    <div class="modifier-group-options">
+                                                        {% for option in modifier_group.options.all %}
+                                                            <label class="modifier-option">
+                                                                <input type="checkbox"
+                                                                       value="{{ option.pk }}"
+                                                                       data-option-price="{{ option.price_delta }}"
+                                                                       data-modifier-option>
+                                                                <span>{{ option.name }}</span>
+                                                                {% if option.price_delta %}
+                                                                    <span>
+                                                                        {{ option.price_delta|floatformat:2 }} {{ currency }}
+                                                                    </span>
+                                                                {% endif %}
+                                                            </label>
+                                                        {% empty %}
+                                                            <span>{% trans "No options are currently available." %}</span>
+                                                        {% endfor %}
+                                                    </div>
+                                                </fieldset>
+                                            {% endfor %}
+                                        </fieldset>
+                                    </details>
+                                {% endif %}
+                            {% endwith %}
+                            <div class="menu-item-controls">
+                                <label for="quantity-{{ menu_item.pk }}">{% trans "Quantity" %}</label>
+                                <input class="menu-item-quantity"
+                                       id="quantity-{{ menu_item.pk }}"
+                                       type="number"
+                                       min="1"
+                                       max="50"
+                                       step="1"
+                                       value="1"
+                                       inputmode="numeric">
+                            </div>
+                            <label class="visually-hidden" for="note-{{ menu_item.pk }}">
+                                {% trans "Notes for this item" %}
+                            </label>
+                            <textarea class="menu-item-note"
+                                      id="note-{{ menu_item.pk }}"
+                                      maxlength="500"
+                                      rows="2"
+                                      placeholder="{% trans 'Add a note for the kitchen' %}"
+                                      data-item-note></textarea>
+                            <button class="menu-button add-to-order"
+                                    type="button"
+                                    data-base-price="{{ menu_item.product.selling_price }}">
+                                {% trans "Add to order" %}
+                            </button>
+                        {% endif %}
+                    </article>
+                {% endfor %}
+            </div>
+        </section>
+    {% empty %}
+        <p class="menu-empty">{% trans "No menu items are available right now." %}</p>
+    {% endfor %}
+    <p class="menu-empty menu-filter-empty" data-menu-filter-empty hidden>
+        {% trans "No menu items are available in this category." %}
+    </p>
+
+    {% if enable_self_ordering %}
+    </form>
+    {% endif %}
+</main>
+
+<script>
+    (() => {
+        const filterButtons = document.querySelectorAll("[data-menu-filter]");
+        const menuCategories = document.querySelectorAll("[data-menu-major-category]");
+        const emptyMessage = document.querySelector("[data-menu-filter-empty]");
+        if (!filterButtons.length || !menuCategories.length || !emptyMessage) return;
+
+        filterButtons.forEach((button) => {
+            button.addEventListener("click", () => {
+                const selectedCategory = button.dataset.menuFilter;
+                let visibleCategoryCount = 0;
+                menuCategories.forEach((category) => {
+                    const isVisible = selectedCategory === "all"
+                        || category.dataset.menuMajorCategory === selectedCategory;
+                    category.hidden = !isVisible;
+                    if (isVisible) visibleCategoryCount += 1;
+                });
+                emptyMessage.hidden = visibleCategoryCount > 0;
+                filterButtons.forEach((filterButton) => {
+                    filterButton.setAttribute(
+                        "aria-pressed",
+                        String(filterButton === button),
+                    );
+                });
+            });
+        });
+    })();
+</script>
+
+{% if enable_self_ordering %}
+    <script>
+        (() => {
+            document.addEventListener("DOMContentLoaded", () => {
+            const form = document.getElementById("customer-order-form");
+            if (!form) return;
+
+            const cart = new Map();
+            let cartSequence = 0;
+            const status = () => document.getElementById("customer-order-status");
+            const submitButton = () => document.getElementById("submit-customer-order");
+            const cartDrawer = document.getElementById("menu-cart-drawer");
+            const cartItems = document.getElementById("menu-cart-items");
+            const cartCount = document.getElementById("menu-cart-count");
+            const cartTotal = document.getElementById("menu-cart-total");
+            const cartEmpty = document.getElementById("menu-cart-empty");
+            const currency = "{{ currency|escapejs }}";
+            const cartToggle = document.getElementById("menu-cart-toggle");
+            const cartClose = document.getElementById("menu-cart-close");
+
+            const setCartDrawer = (open) => {
+                cartDrawer.hidden = !open;
+                cartToggle.setAttribute("aria-expanded", String(open));
+            };
+            cartToggle.addEventListener("click", () => {
+                setCartDrawer(cartDrawer.hidden);
+            });
+            cartClose.addEventListener("click", () => setCartDrawer(false));
+
+            const money = (value) => {
+                const amount = Number(value || 0);
+                return `${amount.toFixed(2)} ${currency}`;
+            };
+
+            const itemUnitPrice = (article, modifierOptionIds) => {
+                const basePrice = Number(
+                    article.querySelector(".add-to-order").dataset.basePrice || 0,
+                );
+                const modifierTotal = Array.from(
+                    article.querySelectorAll("[data-modifier-option]:checked"),
+                ).filter((option) =>
+                    modifierOptionIds.includes(Number(option.value))
+                ).reduce(
+                    (total, option) =>
+                        total + Number(option.dataset.optionPrice || 0),
+                    0,
+                );
+                return basePrice + modifierTotal;
+            };
+
+            const updateSummary = () => {
+                const entries = Array.from(cart.values());
+                const count = entries.reduce(
+                    (total, item) => total + item.quantity,
+                    0,
+                );
+                const total = entries.reduce(
+                    (sum, item) => sum + (item.unit_price * item.quantity),
+                    0,
+                );
+                cartCount.textContent = String(count);
+                cartTotal.textContent = money(total);
+                status().textContent = count
+                    ? `${count} ${form.dataset.labelSelected}`
+                    : "";
+                submitButton().disabled = count === 0;
+                cartEmpty.hidden = count !== 0;
+                renderCart();
+            };
+
+            const renderCart = () => {
+                cartItems.replaceChildren();
+                Array.from(cart.values()).forEach((item) => {
+                    const row = document.createElement("article");
+                    row.className = "menu-cart-item";
+                    row.dataset.cartId = String(item.cart_id);
+
+                    const heading = document.createElement("div");
+                    heading.className = "menu-cart-item-heading";
+                    const name = document.createElement("span");
+                    name.className = "menu-cart-item-name";
+                    name.textContent = item.name;
+                    const linePrice = document.createElement("strong");
+                    linePrice.textContent = money(item.unit_price * item.quantity);
+                    heading.append(name, linePrice);
+                    row.appendChild(heading);
+
+                    if (item.modifier_names.length) {
+                        const modifiers = document.createElement("p");
+                        modifiers.className = "menu-cart-modifiers";
+                        modifiers.textContent = item.modifier_names.join(" · ");
+                        row.appendChild(modifiers);
+                    }
+                    if (item.notes) {
+                        const note = document.createElement("p");
+                        note.className = "menu-cart-note";
+                        note.textContent = item.notes;
+                        row.appendChild(note);
+                    }
+
+                    const quantity = document.createElement("div");
+                    quantity.className = "menu-cart-quantity";
+                    const minus = document.createElement("button");
+                    minus.type = "button";
+                    minus.className = "btn btn-outline-secondary";
+                    minus.textContent = "−";
+                    minus.dataset.cartAction = "minus";
+                    const quantityText = document.createElement("strong");
+                    quantityText.textContent = String(item.quantity);
+                    const plus = document.createElement("button");
+                    plus.type = "button";
+                    plus.className = "btn btn-outline-secondary";
+                    plus.textContent = "+";
+                    plus.dataset.cartAction = "plus";
+                    const remove = document.createElement("button");
+                    remove.type = "button";
+                    remove.className = "btn btn-outline-danger ms-auto menu-cart-remove";
+                    remove.textContent = "×";
+                    remove.dataset.cartAction = "remove";
+                    remove.setAttribute("aria-label", "Remove item");
+                    quantity.append(minus, quantityText, plus, remove);
+                    row.appendChild(quantity);
+                    cartItems.appendChild(row);
+                });
+            };
+
+            cartItems.addEventListener("click", (event) => {
+                const button = event.target.closest("[data-cart-action]");
+                if (!button) return;
+                const row = button.closest("[data-cart-id]");
+                const cartId = Number(row?.dataset.cartId);
+                const item = cart.get(cartId);
+                if (!item) return;
+                if (button.dataset.cartAction === "remove") {
+                    cart.delete(cartId);
+                } else if (button.dataset.cartAction === "minus") {
+                    item.quantity -= 1;
+                    if (item.quantity <= 0) cart.delete(cartId);
+                } else if (button.dataset.cartAction === "plus") {
+                    if (item.quantity < 50) item.quantity += 1;
+                }
+                updateSummary();
+            });
+            updateSummary();
+
+            form.querySelectorAll(".add-to-order").forEach((button) => {
+                button.addEventListener("click", () => {
+                    const article = button.closest("[data-menu-item-id]");
+                    const quantityInput = article.querySelector(".menu-item-quantity");
+                    const quantity = Number(quantityInput.value);
+                    if (!Number.isInteger(quantity) || quantity < 1 || quantity > 50) {
+                        status().textContent = form.dataset.errorQuantity;
+                        quantityInput.focus();
+                        return;
+                    }
+
+                    const modifierOptionIds = [];
+                    const modifierNames = [];
+                    for (const modifierGroup of article.querySelectorAll("[data-modifier-group]")) {
+                        const selected = Array.from(
+                            modifierGroup.querySelectorAll("[data-modifier-option]:checked"),
+                        );
+                        const minimum = Number(modifierGroup.dataset.minimum);
+                        const maximum = Number(modifierGroup.dataset.maximum);
+                        if (selected.length < minimum || selected.length > maximum) {
+                            status().textContent = form.dataset.errorModifiers;
+                            const selection = modifierGroup.closest(".menu-item-selection");
+                            if (selection) selection.open = true;
+                            modifierGroup.focus();
+                            return;
+                        }
+                        modifierOptionIds.push(
+                            ...selected.map((option) => Number(option.value)),
+                        );
+                        modifierNames.push(
+                            ...selected.map((option) =>
+                                option.parentElement.querySelector("span")?.textContent.trim()
+                                || ""
+                            ).filter(Boolean),
+                        );
+                    }
+
+                    modifierOptionIds.sort((left, right) => left - right);
+                    const menuItemId = Number(article.dataset.menuItemId);
+                    const notes = (article.querySelector("[data-item-note]")?.value || "").trim();
+                    if (notes.length > 500) {
+                        status().textContent = "Item notes must be 500 characters or fewer.";
+                        return;
+                    }
+                    const unitPrice = itemUnitPrice(article, modifierOptionIds);
+                    const cartId = ++cartSequence;
+                    cart.set(cartId, {
+                        cart_id: cartId,
+                        menu_item_id: menuItemId,
+                        quantity,
+                        modifier_option_ids: modifierOptionIds,
+                        notes,
+                        name: article.querySelector("h3")?.textContent.trim() || "",
+                        modifier_names: modifierNames,
+                        unit_price: unitPrice,
+                    });
+                    status().textContent = "";
+                    updateSummary();
+                });
+            });
+
+            form.addEventListener("submit", async (event) => {
+                event.preventDefault();
+                if (!cart.size) {
+                    status().textContent = form.dataset.errorEmpty;
+                    return;
+                }
+
+                submitButton().disabled = true;
+                status().textContent = "";
+                const csrfToken = form.querySelector(
+                    "[name=csrfmiddlewaretoken]",
+                ).value;
+                try {
+                    const response = await fetch(form.dataset.submitUrl, {
+                        method: "POST",
+                        credentials: "same-origin",
+                        headers: {
+                            "Content-Type": "application/json",
+                            "X-CSRFToken": csrfToken,
+                        },
+                        body: JSON.stringify({
+                            table_uuid: form.dataset.tableUuid,
+                            items: Array.from(cart.values()).map((item) => ({
+                                menu_item_id: item.menu_item_id,
+                                quantity: item.quantity,
+                                modifier_option_ids: item.modifier_option_ids,
+                                notes: item.notes,
+                            })),
+                        }),
+                    });
+                    let result = {};
+                    try {
+                        result = await response.json();
+                    } catch {
+                        result = {};
+                    }
+                    if (!response.ok) {
+                        throw new Error(
+                            result.error || form.dataset.errorNetwork,
+                        );
+                    }
+                    if (typeof result.status_url !== "string") {
+                        throw new Error(form.dataset.errorNetwork);
+                    }
+                    window.location.assign(result.status_url);
+                } catch (error) {
+                    status().textContent = error.message || form.dataset.errorNetwork;
+                    submitButton().disabled = false;
+                }
+            });
+            });
+        })();
+    </script>
+    <footer class="menu-footer">
+        <p id="customer-order-status" class="menu-status" role="status" aria-live="polite"></p>
+        <div class="menu-cart-actions">
+            <button id="menu-cart-toggle"
+                    class="menu-cart-toggle"
+                    type="button"
+                    aria-controls="menu-cart-drawer"
+                    aria-expanded="false">
+                {% trans "Cart" %} (<span id="menu-cart-count">0</span>)
+            </button>
+        </div>
+    </footer>
+    <aside id="menu-cart-drawer"
+           class="menu-cart-drawer"
+           aria-label="{% trans 'Shopping cart' %}"
+           hidden>
+        <div class="menu-cart-header">
+            <h2>{% trans "Your cart" %}</h2>
+            <button id="menu-cart-close"
+                    class="btn btn-outline-secondary menu-cart-close"
+                    type="button"
+                    aria-label="{% trans 'Close cart' %}">×</button>
+        </div>
+        <p id="menu-cart-empty" class="menu-empty">{% trans "Your cart is empty." %}</p>
+        <div id="menu-cart-items" class="menu-cart-items"></div>
+        <div class="menu-cart-total">
+            <strong>{% trans "Total" %}</strong>
+            <strong id="menu-cart-total">0.00 {{ currency }}</strong>
+        </div>
+        <p class="menu-price-disclaimer">
+            {% trans "All prices are exclusive of VAT and service charge." %}
+        </p>
+        <button id="submit-customer-order"
+                class="menu-button menu-cart-submit"
+                type="submit"
+                form="customer-order-form"
+                disabled>
+            {% trans "Send order" %}
+        </button>
+    </aside>
+{% endif %}
+<script>
+    (() => {
+        const root = document.documentElement;
+        const toggle = document.getElementById("menu-theme-toggle");
+        if (!toggle) return;
+
+        const label = toggle.querySelector("span");
+        const updateToggle = () => {
+            const isDark = root.dataset.theme === "dark";
+            const nextModeLabel = isDark
+                ? toggle.dataset.lightLabel
+                : toggle.dataset.darkLabel;
+            toggle.setAttribute("aria-pressed", String(isDark));
+            toggle.setAttribute("aria-label", nextModeLabel);
+            toggle.title = nextModeLabel;
+            label.textContent = nextModeLabel;
+            document.querySelector('meta[name="theme-color"]').content =
+                getComputedStyle(root).getPropertyValue("--tb-bg").trim();
+        };
+
+        updateToggle();
+        toggle.addEventListener("click", () => {
+            root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark";
+            try {
+                localStorage.setItem("store-theme", root.dataset.theme);
+            } catch (error) {
+                // The selected mode still applies to the current page.
+            }
+            updateToggle();
+        });
+    })();
+</script>
+</body>
+</html>

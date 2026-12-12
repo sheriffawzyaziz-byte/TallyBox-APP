@@ -1,0 +1,66 @@
+{% extends "restaurant/base.html" %}
+{% load i18n %}
+
+{% block restaurant_content %}
+<div class="d-flex justify-content-between align-items-start mb-4">
+    <div>
+        <h2>Recipe: <span dir="auto">{{ menu_item.product.name }}</span></h2>
+        <p class="text-muted mb-0">Use the same stock unit selected for each ingredient.</p>
+    </div>
+    <a class="btn btn-outline-secondary" href="{% url 'restaurant:menu' %}">Back to menu</a>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="card"><div class="card-body">
+            <form method="post">
+                {% csrf_token %}
+                {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+                {% for field in form %}
+                    <div class="mb-3">
+                        <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                        {{ field }}
+                        {{ field.errors }}
+                    </div>
+                {% endfor %}
+                <button class="btn btn-primary" type="submit">Add ingredient</button>
+            </form>
+        </div></div>
+    </div>
+    <div class="col-lg-7">
+        <div class="card">
+            <div class="card-header fw-semibold">Recipe ingredients</div>
+            <div class="table-responsive">
+                <table class="table align-middle mb-0">
+                    <thead><tr><th>Ingredient</th><th>Quantity per menu item</th><th></th></tr></thead>
+                    <tbody>
+                        {% for recipe_line in recipe_lines %}
+                            <tr>
+                                <td>
+                                    {{ recipe_line.ingredient.name }}
+                                    <div class="small text-muted" dir="auto">
+                                        {% if recipe_line.ingredient.category %}
+                                            {% if recipe_line.ingredient.category.major_category %}{{ recipe_line.ingredient.category.major_category.name }}{% else %}{% trans "Unassigned" %}{% endif %} / {{ recipe_line.ingredient.category.name_ar }}
+                                        {% else %}
+                                            {% trans "Unassigned" %} / {% trans "Unassigned" %}
+                                        {% endif %}
+                                    </div>
+                                </td>
+                                <td>{{ recipe_line.quantity }} {{ recipe_line.ingredient.get_stock_unit_display }}</td>
+                                <td>
+                                    <form method="post" action="{% url 'restaurant:recipe_ingredient_delete' menu_item.pk recipe_line.pk %}">
+                                        {% csrf_token %}
+                                        <button class="btn btn-sm btn-outline-danger" type="submit">Remove</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        {% empty %}
+                            <tr><td colspan="3" class="text-center text-muted py-4">This menu item has no recipe ingredients.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

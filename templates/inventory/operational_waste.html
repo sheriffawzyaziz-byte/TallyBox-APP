@@ -1,0 +1,69 @@
+{% extends "layouts/base.html" %}
+{% load i18n %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+        <h3 class="mb-1">{% trans "Operational waste" %}</h3>
+        <p class="text-muted mb-0">{% trans "Record damaged or unusable raw materials outside order voids." %}</p>
+    </div>
+    <a href="{% url 'inventory' %}" class="btn btn-outline-secondary" style="min-height:44px">
+        {% trans "Movement history" %}
+    </a>
+</div>
+
+<div class="card shadow-sm border-0 mb-4">
+    <div class="card-body">
+        <form method="post">
+            {% csrf_token %}
+            {% if form.non_field_errors %}
+                <div class="alert alert-danger" role="alert">{{ form.non_field_errors }}</div>
+            {% endif %}
+            {{ form.as_p }}
+            <button type="submit" class="btn btn-danger" style="min-height:44px">
+                {% trans "Record waste" %}
+            </button>
+        </form>
+    </div>
+</div>
+
+<div class="card shadow-sm border-0">
+    <div class="card-body">
+        <h4 class="h5">{% trans "Waste history" %}</h4>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>{% trans "Product" %}</th>
+                        <th>{% trans "Quantity" %}</th>
+                        <th>{% trans "Reason" %}</th>
+                        <th>{% trans "Unit cost" %}</th>
+                        <th>{% trans "Waste value" %}</th>
+                        <th>{% trans "Recorded by" %}</th>
+                        <th>{% trans "Time" %}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for record in records %}
+                        <tr>
+                            <td>{{ record.product.name }}</td>
+                            <td>{{ record.quantity }}</td>
+                            <td>{{ record.get_reason_display }}</td>
+                            <td>{{ record.unit_cost|default:"—" }}</td>
+                            <td>{{ record.total_cost|default:"—" }}</td>
+                            <td>{{ record.user|default:"—" }}</td>
+                            <td>{{ record.created_at|date:"DATETIME_FORMAT" }}</td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="7" class="text-center text-muted py-4">
+                                {% trans "No waste records have been created." %}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

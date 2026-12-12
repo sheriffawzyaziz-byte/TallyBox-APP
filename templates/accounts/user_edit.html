@@ -1,0 +1,110 @@
+{% extends "layouts/base.html" %}
+{% load i18n %}
+
+{% block content %}
+<div class="mb-4">
+    <h3 class="mb-1">{% trans "Edit User & Authorities" %}</h3>
+    <p class="text-muted mb-0">{{ managed_user.get_username }}</p>
+</div>
+
+<form method="post" class="card shadow-sm border-0">
+    {% csrf_token %}
+    <div class="card-body">
+        {% for field in form %}
+            {% if field.name == "roles" %}
+                <fieldset class="mb-3">
+                    <legend class="form-label">{% trans "Assigned Roles" %}</legend>
+                    <p class="form-text">{% trans "Uncheck all roles to remove every role authority from this user." %}</p>
+                    <div class="d-grid gap-2">
+                        {% for checkbox in field %}
+                            <label class="form-check">
+                                {{ checkbox.tag }}
+                                <span class="form-check-label">
+                                    {% if checkbox.choice_label == "Cashier" %}
+                                        {% trans "Cashier" %}
+                                    {% elif checkbox.choice_label == "Owner" %}
+                                        {% trans "Owner" %}
+                                    {% elif checkbox.choice_label == "Accountant" %}
+                                        {% trans "Accountant" %}
+                                    {% elif checkbox.choice_label == "Manager" %}
+                                        {% trans "Manager" %}
+                                    {% elif checkbox.choice_label == "Admin" %}
+                                        {% trans "Admin" %}
+                                    {% else %}
+                                        {{ checkbox.choice_label }}
+                                    {% endif %}
+                                </span>
+                            </label>
+                        {% empty %}
+                            <p class="text-muted mb-0">{% trans "No active roles are available." %}</p>
+                        {% endfor %}
+                    </div>
+                    {% for assignment in managed_user.role_assignments.all %}
+                        <div class="mt-3">
+                            <div class="small fw-semibold">
+                                {% if assignment.role.code == "casher" or assignment.role.code == "cashier" %}
+                                    {% trans "Cashier" %}
+                                {% elif assignment.role.code == "owner" %}
+                                    {% trans "Owner" %}
+                                {% elif assignment.role.code == "accountant" %}
+                                    {% trans "Accountant" %}
+                                {% elif assignment.role.code == "manager" %}
+                                    {% trans "Manager" %}
+                                {% elif assignment.role.code == "admin" %}
+                                    {% trans "Admin" %}
+                                {% else %}
+                                    {{ assignment.role.display_name_en }}
+                                {% endif %}
+                            </div>
+                            <ul class="small text-muted mb-0">
+                                {% for role_permission in assignment.role.rolepermission_set.all %}
+                                    <li>{% trans role_permission.permission.module_name %} — {% trans role_permission.permission.display_name_en %}</li>
+                                {% empty %}
+                                    <li>{% trans "No authorities assigned." %}</li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+                    {% endfor %}
+                    {% for error in field.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+                </fieldset>
+            {% elif field.name == "is_active" %}
+                <div class="form-check form-switch mb-3">
+                    {{ field }}
+                    <label class="form-check-label" for="{{ field.id_for_label }}">{% trans "Account active (turn off to freeze access)" %}</label>
+                    {% for error in field.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+                </div>
+            {% elif field.name == "cashier_login_pin" %}
+                <div class="mb-3">
+                    <label class="form-label" for="{{ field.id_for_label }}">{% trans "Cashier login PIN" %}</label>
+                    {{ field }}
+                    <div class="form-text">{% trans "Leave blank to keep the current PIN. Enter 6 digits to set or change it." %}</div>
+                    {% for error in field.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+                </div>
+            {% elif field.name == "remove_cashier_login_pin" %}
+                <div class="form-check mb-3">
+                    {{ field }}
+                    <label class="form-check-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    {% for error in field.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+                </div>
+            {% elif field.name == "void_approval_pin" %}
+                <div class="mb-3">
+                    <label class="form-label" for="{{ field.id_for_label }}">{% trans "Manager approval PIN" %}</label>
+                    {{ field }}
+                    <div class="form-text">{% trans "Leave blank to keep the current PIN. Enter 4-8 digits to set or change it." %}</div>
+                    {% for error in field.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+                </div>
+            {% else %}
+                <div class="mb-3">
+                    <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    {{ field }}
+                    {% for error in field.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+                </div>
+            {% endif %}
+        {% endfor %}
+    </div>
+    <div class="card-footer bg-transparent d-flex justify-content-end gap-2">
+        <a class="btn btn-outline-secondary" href="{% url 'user_list' %}">{% trans "Cancel" %}</a>
+        <button class="btn btn-primary" type="submit">{% trans "Save Changes" %}</button>
+    </div>
+</form>
+{% endblock %}

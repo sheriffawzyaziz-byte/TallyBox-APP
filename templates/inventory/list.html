@@ -1,0 +1,133 @@
+{% extends "layouts/base.html" %}
+{% load i18n %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h3>{% trans "Inventory movements" %}</h3>
+    <div class="d-flex flex-wrap gap-2">
+        {% if can_create_opening_balance %}
+            <a href="{% url 'opening_balance_create' %}" class="btn btn-outline-primary" style="min-height:44px">
+                {% trans "Opening balance" %}
+            </a>
+        {% endif %}
+        <a href="{% url 'stocktake_list' %}" class="btn btn-outline-primary" style="min-height:44px">
+            {% trans "Stocktakes" %}
+        </a>
+        <a href="{% url 'inventory_transfer_list' %}" class="btn btn-outline-primary" style="min-height:44px">
+            {% trans "Transfers" %}
+        </a>
+        <a href="{% url 'operational_waste_create' %}" class="btn btn-outline-danger" style="min-height:44px">
+            {% trans "Record waste" %}
+        </a>
+        <a href="{% url 'inventory_reorder' %}" class="btn btn-warning" style="min-height:44px">
+            {% trans "Reorder items" %}
+        </a>
+    </div>
+</div>
+{% include "shared/category_report_filters.html" %}
+
+<form method="get" class="card card-body shadow-sm border-0 mb-3">
+    <div class="row g-3 align-items-end">
+        <div class="col-md-2">
+            <label class="form-label">{% trans "From" %}</label>
+            <input type="date" name="date_from" value="{{ filters.date_from }}" class="form-control" style="min-height:44px">
+        </div>
+        <div class="col-md-2">
+            <label class="form-label">{% trans "To" %}</label>
+            <input type="date" name="date_to" value="{{ filters.date_to }}" class="form-control" style="min-height:44px">
+        </div>
+        <div class="col-md-2">
+            <label class="form-label">{% trans "Movement type" %}</label>
+            <select name="movement_type" class="form-select" style="min-height:44px">
+                <option value="">{% trans "All" %}</option>
+                {% for type_value, type_label in movement_types %}
+                    <option value="{{ type_value }}" {% if filters.movement_type == type_value %}selected{% endif %}>{{ type_label }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-2">
+            <label class="form-label">{% trans "Source reference" %}</label>
+            <input type="text" name="source" value="{{ filters.source }}" class="form-control" style="min-height:44px">
+        </div>
+        <div class="col-md-2">
+            <label class="form-label">{% trans "Branch" %}</label>
+            <select name="branch" class="form-select" style="min-height:44px">
+                {% for branch in branches %}
+                    <option value="{{ branch.pk }}" {% if filters.branch == branch.pk|stringformat:"s" %}selected{% endif %}>{{ branch.name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-2">
+            <button type="submit" class="btn btn-primary w-100" style="min-height:44px">{% trans "Apply" %}</button>
+        </div>
+    </div>
+</form>
+
+<div class="card shadow-sm border-0">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead class="table-light">
+                    <tr>
+                        <th>{% trans "Product" %}</th>
+                        <th>{% trans "Major category" %}</th>
+                        <th>{% trans "Family category" %}</th>
+                        <th>{% trans "Reference" %}</th>
+                        <th>{% trans "Movement type" %}</th>
+                        <th>{% trans "In" %}</th>
+                        <th>{% trans "Out" %}</th>
+                        <th>{% trans "Balance" %}</th>
+                        <th>{% trans "Unit cost" %}</th>
+                        <th>{% trans "Total cost" %}</th>
+                        <th>{% trans "Source" %}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for movement in movements %}
+                        <tr>
+                            <td>{{ movement.product.name }}</td>
+                            <td>
+                                {% if movement.product.category %}
+                                    {% if movement.product.category.major_category %}
+                                        {{ movement.product.category.major_category.name }}
+                                    {% else %}
+                                        {% trans "Unassigned" %}
+                                    {% endif %}
+                                {% else %}
+                                    {% trans "Unassigned" %}
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if movement.product.category %}{{ movement.product.category.name_ar }}{% else %}{% trans "Unassigned" %}{% endif %}
+                            </td>
+                            <td>{{ movement.reference_no }}</td>
+                            <td>{{ movement.movement_type }}</td>
+                            <td>{{ movement.qty_in }}</td>
+                            <td>{{ movement.qty_out }}</td>
+                            <td>
+                                {{ movement.balance_after }}
+                                {% if movement.balance_after < 0 %}
+                                    <span class="text-danger fw-semibold">
+                                        {% trans "Negative stock" %}
+                                    </span>
+                                {% endif %}
+                            </td>
+                            <td>{% if movement.unit_cost is not None %}{{ movement.unit_cost }}{% else %}{% trans "Not available" %}{% endif %}</td>
+                            <td>{% if movement.total_cost is not None %}{{ movement.total_cost }}{% else %}{% trans "Not available" %}{% endif %}</td>
+                            <td>
+                                {% if movement.receiving_document_item_id %}{% trans "Receiving" %} {{ movement.receiving_document_item.receiving_document_id }}
+                                {% elif movement.opening_balance_item_id %}{% trans "Opening balance" %}
+                                {% elif movement.stocktake_item_id %}{% trans "Stocktake" %}
+                                {% elif movement.transfer_item_id %}{% trans "Transfer" %}
+                                {% else %}{{ movement.reference_no|default:"—" }}{% endif %}
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr><td colspan="11" class="text-center text-muted py-4">{% trans "No inventory movements found." %}</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,71 @@
+{% extends "layouts/base.html" %}
+{% load i18n %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+        <h3 class="mb-1">{% trans "Stocktake details" %}</h3>
+        <p class="text-muted mb-0">STK-{{ session.pk }} — {{ session.get_status_display }}</p>
+    </div>
+    <a href="{% url 'stocktake_list' %}" class="btn btn-outline-secondary" style="min-height:44px">
+        {% trans "Back" %}
+    </a>
+</div>
+
+    {% if can_count %}
+    {% if session.status == "open" or session.status == "counted" %}
+    <form method="post" class="mb-3">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="close">
+        <button type="submit" class="btn btn-outline-danger" style="min-height:44px">
+            {% trans "Close session" %}
+        </button>
+    </form>
+    {% endif %}
+    {% endif %}
+
+<div class="card shadow-sm border-0 mb-4">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>{% trans "Product" %}</th>
+                    <th>{% trans "Expected" %}</th>
+                    <th>{% trans "Counted" %}</th>
+                    <th>{% trans "Variance" %}</th>
+                    <th>{% trans "Status" %}</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in session.items.all %}
+                    <tr>
+                        <td>{{ item.product.name }}</td>
+                        <td>{{ item.expected_quantity }}</td>
+                        <td>{{ item.counted_quantity|default:"—" }}</td>
+                        <td>{{ item.variance|default:"—" }}</td>
+                        <td>{{ item.get_status_display }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% if can_approve %}
+<div class="card shadow-sm border-0 border-start border-danger border-3">
+    <div class="card-body">
+        <h4 class="h5">{% trans "Accountant approval" %}</h4>
+        <form method="post">
+            {% csrf_token %}
+            {{ approval_form.as_p }}
+            {% if approval_form.non_field_errors %}
+                <div class="alert alert-danger">{{ approval_form.non_field_errors }}</div>
+            {% endif %}
+            <button type="submit" class="btn btn-danger" style="min-height:44px">
+                {% trans "Approve and post variances" %}
+            </button>
+        </form>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

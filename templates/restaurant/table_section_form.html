@@ -1,0 +1,19 @@
+{% extends "restaurant/base.html" %}
+
+{% block restaurant_content %}
+<div class="ops-screen ops-form-layout">
+    <section class="card tb-card">
+    <div class="card-body tb-card__body ops-form-card">
+        <h1 class="h3">Add section</h1>
+        <form method="post">
+            {% csrf_token %}
+            {{ form.as_p }}
+            <div class="ops-form-actions">
+                <button class="tb-button tb-button--primary" type="submit">Save</button>
+                <a class="tb-button tb-button--secondary" href="{% url 'restaurant:tables' %}">Cancel</a>
+            </div>
+        </form>
+    </div>
+    </section>
+</div>
+{% endblock %}

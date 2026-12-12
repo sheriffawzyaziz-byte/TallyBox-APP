@@ -1,0 +1,97 @@
+{% extends "layouts/base.html" %}
+{% load i18n %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+        <h3 class="mb-1">{% trans "Users" %}</h3>
+        <p class="text-muted mb-0">{% trans "View user accounts and their assigned roles." %}</p>
+    </div>
+    {% if "manage.create_users" in user_authorities %}
+        <a href="{% url 'user_create' %}" class="btn btn-primary">
+            <i class="bi bi-person-plus"></i> {% trans "Create User" %}
+        </a>
+    {% endif %}
+</div>
+
+<div class="card shadow-sm border-0">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>{% trans "Name" %}</th>
+                        <th>{% trans "Roles" %}</th>
+                        <th>{% trans "Status" %}</th>
+                        <th>{% trans "Actions" %}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for user in users %}
+                    <tr>
+                        <td>{{ user.get_username }}</td>
+                        <td>
+                            {% for assignment in user.role_assignments.all %}
+                                <span class="badge text-bg-light">
+                                    {% if assignment.role.code == "casher" or assignment.role.code == "cashier" %}
+                                        {% trans "Cashier" %}
+                                    {% elif assignment.role.code == "owner" %}
+                                        {% trans "Owner" %}
+                                    {% elif assignment.role.code == "accountant" %}
+                                        {% trans "Accountant" %}
+                                    {% elif assignment.role.code == "manager" %}
+                                        {% trans "Manager" %}
+                                    {% elif assignment.role.code == "admin" %}
+                                        {% trans "Admin" %}
+                                    {% else %}
+                                        {{ assignment.role.display_name_en }}
+                                    {% endif %}
+                                </span>
+                            {% empty %}
+                                <span class="text-muted">—</span>
+                            {% endfor %}
+                        </td>
+                        <td>
+                            {% if user.is_active %}
+                                <span class="badge text-bg-success">{% trans "Active" %}</span>
+                            {% else %}
+                                <span class="badge text-bg-secondary">{% trans "Inactive" %}</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <div class="d-flex flex-wrap gap-1">
+                                {% if request.user.is_superuser %}
+                                    <a href="{% url 'user_edit' user.pk %}" class="btn btn-sm btn-outline-primary">
+                                        <i class="bi bi-pencil-square"></i> {% trans "Edit" %}
+                                    </a>
+                                    <a href="{% url 'user_change_password' user.pk %}" class="btn btn-sm btn-outline-secondary">
+                                        <i class="bi bi-key"></i> {% trans "Change password" %}
+                                    </a>
+                                {% endif %}
+                                {% if request.user.is_superuser and user.pk != request.user.pk %}
+                                    <form method="post" action="{% url 'user_toggle_active' user.pk %}" class="m-0">
+                                        {% csrf_token %}
+                                        <button class="btn btn-sm btn-outline-warning" type="submit">
+                                            <i class="bi bi-person-slash"></i>
+                                            {% if user.is_active %}{% trans "Freeze" %}{% else %}{% trans "Activate" %}{% endif %}
+                                        </button>
+                                    </form>
+                                    <form method="post" action="{% url 'user_delete' user.pk %}" class="m-0" onsubmit="return confirm('{% trans "Permanently delete this user? Historical records will be kept." %}')">
+                                        {% csrf_token %}
+                                        <button class="btn btn-sm btn-outline-danger" type="submit">
+                                            <i class="bi bi-trash"></i> {% trans "Delete" %}
+                                        </button>
+                                    </form>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="4" class="text-center text-muted py-4">{% trans "No users found." %}</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

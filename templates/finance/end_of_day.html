@@ -1,0 +1,131 @@
+{% extends "layouts/base.html" %}
+{% load static i18n %}
+
+{% block print_page_rules %}
+<link href="{% static 'css/pages/finance-operations.css' %}" rel="stylesheet">
+{% endblock %}
+
+{% block content %}
+<div class="finance-ops finance-end-of-day">
+<header class="tb-page-header">
+    <div>
+        <h1>{% trans "End of Day" %}</h1>
+        <p class="tb-page-header__subtitle">{{ branch_name }} — {{ business_date|date:"d M Y" }}</p>
+    </div>
+    <span class="tb-chip tb-chip--success">{% trans "OPEN" %}</span>
+</header>
+
+{% if stale_open_day %}
+<div class="tb-alert tb-alert--warning" role="status">
+    {% trans "This business day remains open after its business date. You may continue; this warning does not block End of Day." %}
+</div>
+{% endif %}
+
+<div class="tb-alert tb-alert--warning" role="note">
+    <h2>{% trans "Important: this action cannot be undone" %}</h2>
+    <p>{% trans "Continuing summarizes the day's activity and closes the business day. Every till must already be closed, and all unpaid orders must be settled or cancelled." %}</p>
+    <p>{% trans "A till and product sales report will be printed automatically after closing." %}</p>
+</div>
+
+{% if error %}
+<div class="tb-alert tb-alert--danger" role="alert">{% trans error %}</div>
+{% endif %}
+
+{% if pending_invoices %}
+<div class="tb-alert tb-alert--danger" role="alert">
+    <h2>{% trans "Day cannot be closed: pending sales" %}</h2>
+    <p>{% trans "Post or settle these invoices, or cancel them, then try again." %}</p>
+    <ul class="mb-0">
+        {% for invoice in pending_invoices %}
+        <li>
+            <span>{{ invoice.invoice_no }}</span>
+            — {{ invoice.customer }} —
+            {% if not invoice.is_posted %}{% trans "Not posted" %}{% endif %}
+            {% if invoice.payment_status != "paid" %}{% trans "Unpaid" %}{% endif %}
+        </li>
+        {% endfor %}
+    </ul>
+</div>
+{% endif %}
+
+{% if pending_orders %}
+<div class="tb-alert tb-alert--danger" role="alert">
+    <h2>{% trans "Day cannot be closed: open orders" %}</h2>
+    <ul class="mb-0">
+        {% for order in pending_orders %}
+        <li><a href="{% url 'restaurant:order_detail' order.pk %}">#{{ order.order_number }}</a> — {{ order.get_status_display }}</li>
+        {% endfor %}
+    </ul>
+</div>
+{% endif %}
+
+{% if sessions %}
+<section class="tb-card">
+    <header class="tb-card__header"><h2>{% trans "Open tills to be reconciled" %}</h2></header>
+    <div class="tb-card__body p-0">
+        <div class="table-responsive finance-ops-table-wrap">
+            <table class="table align-middle tb-table finance-open-tills-table">
+                <thead><tr>
+                    <th>{% trans "Till" %}</th>
+                    <th>{% trans "Cash box" %}</th>
+                    <th>{% trans "Cashier" %}</th>
+                    <th>{% trans "Opened" %}</th>
+                </tr></thead>
+                <tbody>
+                    {% for session in sessions %}
+                    <tr>
+                        <td>#{{ session.pk }}</td>
+                        <td>{{ session.cashbox.name }}</td>
+                        <td>{% if session.opened_by %}{{ session.opened_by.get_username }}{% else %}—{% endif %}</td>
+                        <td>{{ session.opened_at|date:"d M Y H:i" }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+{% else %}
+<div class="tb-alert" role="status">{% trans "There are no open tills. The day report will include tills already closed today." %}</div>
+{% endif %}
+
+{% if not has_till_activity %}
+<div class="tb-alert tb-alert--danger" role="note">
+    {% trans "No till has been opened for this business day. Closing it requires an End-of-Day manager override and a mandatory reason." %}
+</div>
+{% endif %}
+
+<form method="post" class="tb-card finance-confirm-card">
+    <div class="tb-card__body">
+        {% csrf_token %}
+        {{ form.non_field_errors }}
+        {% if form.confirm_end_of_day.errors %}<div class="tb-alert tb-alert--danger mb-2">{{ form.confirm_end_of_day.errors }}</div>{% endif %}
+        <div class="form-check mb-3">
+            {{ form.confirm_end_of_day }}
+            <label class="form-check-label" for="{{ form.confirm_end_of_day.id_for_label }}">{% trans form.confirm_end_of_day.label %}</label>
+        </div>
+        {% if not has_till_activity %}
+        <div class="form-check mb-3">
+            {{ form.zero_till_manager_override }}
+            <label class="form-check-label" for="{{ form.zero_till_manager_override.id_for_label }}">
+                {% trans "I approve closing this day without any tills (manager override)." %}
+            </label>
+            {% if form.zero_till_manager_override.errors %}<div class="tb-alert tb-alert--danger">{{ form.zero_till_manager_override.errors }}</div>{% endif %}
+        </div>
+        <div class="mb-3">
+            <label class="form-label" for="{{ form.zero_till_override_reason.id_for_label }}">
+                {% trans "Reason for closing without tills (required)" %}
+            </label>
+            {{ form.zero_till_override_reason }}
+            {% if form.zero_till_override_reason.errors %}<div class="tb-alert tb-alert--danger">{{ form.zero_till_override_reason.errors }}</div>{% endif %}
+        </div>
+        {% endif %}
+        <button type="submit" class="tb-button tb-button--danger" {% if pending_invoices or pending_orders or sessions %}disabled{% endif %}>
+            <i class="bi bi-calendar-x"></i>
+            {% trans "Confirm End of Day" %}
+        </button>
+        <a class="tb-button tb-button--secondary" href="{% url 'restaurant:pos' %}">{% trans "Cancel" %}</a>
+    </div>
+</form>
+</div>
+{% endblock %}

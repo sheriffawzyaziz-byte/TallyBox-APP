@@ -1,0 +1,25 @@
+{% extends "layouts/base.html" %}
+{% load i18n %}
+
+{% block content %}
+
+{% if product.is_stock_item %}
+    <h3 class="mb-2">{% trans "Edit ingredient" %}</h3>
+    <p class="text-muted mb-4">{% trans "Add stock ingredients here. Set selling prices and POS images under Restaurant Menu > Products." %}</p>
+{% else %}
+    <h3 class="mb-4">{% trans "Edit product" %}</h3>
+{% endif %}
+
+<div class="card shadow-sm border-0">
+
+    <div class="card-body">
+
+        <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            {{ form.as_p }}
+            <button type="submit" class="btn btn-success">{% trans "Save changes" %}</button>
+        </form>
+    </div>
+</div>
+{% include "products/_category_select_script.html" %}
+{% endblock %}

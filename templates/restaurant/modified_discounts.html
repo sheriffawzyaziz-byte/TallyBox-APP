@@ -1,0 +1,115 @@
+{% extends "restaurant/base.html" %}
+{% load humanize %}
+
+{% block restaurant_content %}
+<div class="ops-screen ops-discounts">
+    <header class="tb-page-header ops-page-header">
+        <div>
+            <h1>Modified discounts</h1>
+            <p class="ops-page-header__subtitle">Manage percentage discounts, permitted roles, and active status.</p>
+        </div>
+    </header>
+
+    <div class="ops-discounts-layout">
+        <section class="tb-card ops-card ops-panel" aria-labelledby="discount-form-title">
+            <div class="tb-card__header">
+                <h2 id="discount-form-title">{% if editing_discount %}Edit discount{% else %}Add discount{% endif %}</h2>
+            </div>
+            <div class="tb-card__body">
+                <form method="post" class="ops-discounts-form">
+                    {% csrf_token %}
+                    {% if editing_discount %}<input type="hidden" name="discount_id" value="{{ editing_discount.pk }}">{% endif %}
+                    {% for field in form %}
+                        <div class="ops-form-field">
+                            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                            {{ field }}
+                            {% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}
+                            {% for error in field.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                        </div>
+                    {% endfor %}
+                    {% for error in form.non_field_errors %}<div class="tb-alert tb-alert--danger">{{ error }}</div>{% endfor %}
+                    <div class="ops-form-actions">
+                        <button class="tb-button tb-button--primary" type="submit">{% if editing_discount %}Save changes{% else %}Create discount{% endif %}</button>
+                        {% if editing_discount %}<a class="tb-button tb-button--secondary" href="{% url 'restaurant:modified_discounts' %}">Cancel</a>{% endif %}
+                    </div>
+                </form>
+            </div>
+        </section>
+
+        <section class="tb-card ops-card ops-panel" aria-labelledby="discount-list-title">
+            <div class="tb-card__header">
+                <h2 id="discount-list-title">Discount definitions</h2>
+            </div>
+            <div class="ops-table-wrap ops-discounts-table">
+                <table class="tb-table">
+                    <thead>
+                        <tr>
+                            <th>Name and type</th>
+                            <th>Scope</th>
+                            <th class="tb-numeric">Amount</th>
+                            <th>Date range</th>
+                            <th>Allowed roles</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for discount in discounts %}
+                            <tr>
+                                <td>
+                                    <strong>{{ discount.name_en }}</strong>
+                                    <div class="ops-discount-scope">Percentage discount</div>
+                                </td>
+                                <td class="ops-discount-scope">Orders and items</td>
+                                <td class="tb-numeric ops-discount-value">{{ discount.percentage|floatformat:2|intcomma }}%</td>
+                                <td class="ops-discount-date">No date range</td>
+                                <td>
+                                    <div class="ops-discount-roles">
+                                        {% for role in discount.roles.all %}
+                                            <span class="tb-chip">{{ role.display_name_en }}</span>
+                                        {% empty %}
+                                            <span class="ops-discount-scope">No roles selected</span>
+                                        {% endfor %}
+                                    </div>
+                                </td>
+                                <td>
+                                    {% if discount.is_active %}
+                                        <span class="tb-badge tb-badge--success">Active</span>
+                                    {% else %}
+                                        <span class="tb-badge">Inactive</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <div class="ops-discount-actions">
+                                        <a class="tb-button tb-button--secondary"
+                                           href="{% url 'restaurant:modified_discounts' %}?edit={{ discount.pk }}">Edit</a>
+                                        <details>
+                                            <summary class="tb-button tb-button--ghost" aria-label="More actions for {{ discount.name_en }}">More</summary>
+                                            <div class="ops-discount-action-list">
+                                                <form method="post" onsubmit="return confirm('{% if discount.is_active %}Deactivate{% else %}Activate{% endif %} this discount?')">
+                                                    {% csrf_token %}
+                                                    <input type="hidden" name="action" value="{% if discount.is_active %}deactivate{% else %}activate{% endif %}">
+                                                    <input type="hidden" name="discount_id" value="{{ discount.pk }}">
+                                                    <button class="tb-button tb-button--secondary" type="submit">{% if discount.is_active %}Deactivate{% else %}Activate{% endif %}</button>
+                                                </form>
+                                                <form method="post" onsubmit="return confirm('Delete this discount definition?')">
+                                                    {% csrf_token %}
+                                                    <input type="hidden" name="action" value="delete">
+                                                    <input type="hidden" name="discount_id" value="{{ discount.pk }}">
+                                                    <button class="tb-button tb-button--danger" type="submit">Delete</button>
+                                                </form>
+                                            </div>
+                                        </details>
+                                    </div>
+                                </td>
+                            </tr>
+                        {% empty %}
+                            <tr><td class="ops-empty-state" colspan="7">No discount definitions yet.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+</div>
+{% endblock %}

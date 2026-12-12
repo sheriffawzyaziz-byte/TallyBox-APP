@@ -1,0 +1,120 @@
+{% if errors %}
+    <div class="alert alert-danger" role="alert">
+        {% for error in errors %}<div>{{ error }}</div>{% endfor %}
+    </div>
+{% endif %}
+<form method="get" class="card shadow-sm border-0 mb-4 no-print report-filters" id="report-filter-form">
+    <div class="card-body">
+        {% if show_date_filters %}
+        <div class="tb-report-preset-bar" aria-label="Business date presets">
+            {% for period, label_en in date_filters.period_choices %}
+                <button class="tb-report-preset{% if date_filters.period == period %} is-active{% endif %}"
+                        type="submit" name="period" value="{{ period }}">{{ label_en }}</button>
+            {% endfor %}
+        </div>
+        {% endif %}
+        <div class="tb-report-filter-row">
+            {% if show_date_filters %}
+                <div class="tb-report-filter-field">
+                    <label class="form-label" for="report-date-from">Date from</label>
+                    <input class="form-control" type="date" id="report-date-from"
+                           name="date_from" value="{{ filters.date_from }}">
+                </div>
+                <div class="tb-report-filter-field">
+                    <label class="form-label" for="report-date-to">Date to</label>
+                    <input class="form-control" type="date" id="report-date-to"
+                           name="date_to" value="{{ filters.date_to }}">
+                </div>
+            {% endif %}
+            <div class="tb-report-filter-field">
+                <label class="form-label" for="report-branch">Branch</label>
+                <select class="form-select" id="report-branch" name="branch">
+                    {% if request.user.is_superuser %}<option value="">All branches</option>{% endif %}
+                    {% for branch in branches %}
+                        <option value="{{ branch.pk }}" {% if filters.branch == branch.pk|stringformat:"s" %}selected{% endif %}>
+                            {{ branch.company.name }} / {{ branch.name }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <details class="tb-report-more-filters">
+                <summary class="tb-button tb-button--secondary">More filters</summary>
+                <div class="tb-report-filter-drawer">
+                    <div class="tb-report-filter-field">
+                        <label class="form-label" for="report-cashier">Cashier</label>
+                        <select class="form-select" id="report-cashier" name="cashier">
+                            <option value="">All cashiers</option>
+                            {% for cashier in category_filters.cashiers %}
+                                <option value="{{ cashier.pk }}" {% if filters.cashier == cashier.pk|stringformat:"s" %}selected{% endif %}>{{ cashier.get_username }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="tb-report-filter-field">
+                        <label class="form-label" for="report-method">Payment method</label>
+                        <select class="form-select" id="report-method" name="method">
+                            <option value="">All methods</option>
+                            {% for value,label in category_filters.methods %}
+                                <option value="{{ value }}" {% if filters.method == value %}selected{% endif %}>{{ label }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    {% if show_category_filters %}
+                        <div class="tb-report-filter-field">
+                            <label class="form-label" for="report-major-category">Major Category</label>
+                            <select class="form-select" id="report-major-category" name="major_category">
+                                <option value="">All major categories</option>
+                                {% for category in category_filters.major_categories %}
+                                    <option value="{{ category.pk }}" {% if filters.major_category == category.pk|stringformat:"s" %}selected{% endif %}>{{ category.name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="tb-report-filter-field">
+                            <label class="form-label" for="report-family-category">Family Category</label>
+                            <select class="form-select" id="report-family-category" name="family_category">
+                                <option value="">All family categories</option>
+                                {% for category in category_filters.family_categories %}
+                                    <option value="{{ category.pk }}" {% if filters.family_category == category.pk|stringformat:"s" %}selected{% endif %}>{{ category.major_category.name|default:"Unassigned" }} / {{ category.name_ar }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="tb-report-filter-field">
+                            <label class="form-label" for="report-product">Item</label>
+                            <select class="form-select" id="report-product" name="item">
+                                <option value="">All items</option>
+                                {% for product in category_filters.products %}
+                                    <option value="{{ product.pk }}" {% if filters.product == product.pk|stringformat:"s" %}selected{% endif %}>{{ product.name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    {% endif %}
+                    <div class="tb-report-filter-field">
+                        <label class="form-label" for="report-hour-from">Hour from</label>
+                        <input class="form-control" type="number" min="0" max="23" id="report-hour-from" name="hour_from" value="{{ filters.hour_from }}">
+                    </div>
+                    <div class="tb-report-filter-field">
+                        <label class="form-label" for="report-hour-to">Hour to</label>
+                        <input class="form-control" type="number" min="0" max="23" id="report-hour-to" name="hour_to" value="{{ filters.hour_to }}">
+                    </div>
+                    <div class="tb-report-filter-field">
+                        <label class="form-label" for="report-weekday">Weekday</label>
+                        <select class="form-select" id="report-weekday" name="weekday">
+                            <option value="">All weekdays</option>
+                            <option value="1" {% if filters.weekday == "1" %}selected{% endif %}>Monday</option>
+                            <option value="2" {% if filters.weekday == "2" %}selected{% endif %}>Tuesday</option>
+                            <option value="3" {% if filters.weekday == "3" %}selected{% endif %}>Wednesday</option>
+                            <option value="4" {% if filters.weekday == "4" %}selected{% endif %}>Thursday</option>
+                            <option value="5" {% if filters.weekday == "5" %}selected{% endif %}>Friday</option>
+                            <option value="6" {% if filters.weekday == "6" %}selected{% endif %}>Saturday</option>
+                            <option value="7" {% if filters.weekday == "7" %}selected{% endif %}>Sunday</option>
+                        </select>
+                    </div>
+                    <div class="tb-report-drawer-actions">
+                        <button class="tb-button tb-button--primary" type="submit">Apply</button>
+                        <a class="tb-button tb-button--ghost" href="{{ request.path }}">Reset</a>
+                    </div>
+                </div>
+            </details>
+            <button class="tb-button tb-button--primary" type="submit">Apply filters</button>
+        </div>
+    </div>
+</form>

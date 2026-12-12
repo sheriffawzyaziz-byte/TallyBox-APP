@@ -1,0 +1,60 @@
+{% extends "restaurant/base.html" %}
+
+{% block restaurant_content %}
+<div class="mb-4"><h2>{{ page_title }}</h2></div>
+<div class="card"><div class="card-body">
+    <form method="post">
+        {% csrf_token %}
+        {% if form.errors %}
+            <div class="alert alert-danger" role="alert">
+                <strong>Please correct the following errors:</strong>
+                <ul class="mb-0 mt-2">
+                    {% for field in form %}
+                        {% for error in field.errors %}
+                            <li>{{ field.label }}: {{ error }}</li>
+                        {% endfor %}
+                    {% endfor %}
+                    {% for error in form.non_field_errors %}
+                        <li>{{ error }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        {% endif %}
+        {% for field in form %}
+            <div class="mb-3">
+                {% if field.name == "kitchen_printers" %}
+                    <fieldset>
+                        <legend class="form-label">{{ field.label }}</legend>
+                        {% for error in field.errors %}
+                            <div class="text-danger small mb-1" role="alert">{{ error }}</div>
+                        {% endfor %}
+                        <div class="row row-cols-1 row-cols-md-2 g-2">
+                            {% for checkbox in field %}
+                                <div class="col">
+                                    <div class="form-check">
+                                        {{ checkbox.tag }}
+                                        <label class="form-check-label" for="{{ checkbox.id_for_label }}">{{ checkbox.choice_label }}</label>
+                                    </div>
+                                </div>
+                            {% empty %}
+                                <div class="col text-muted">No active kitchen printers are registered for this branch.</div>
+                            {% endfor %}
+                        </div>
+                    </fieldset>
+                {% else %}
+                    <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {% endif %}
+                {% if field.name != "kitchen_printers" %}
+                    {% for error in field.errors %}
+                        <div class="text-danger small mb-1" role="alert">{{ error }}</div>
+                    {% endfor %}
+                {% endif %}
+                {% if field.name != "kitchen_printers" %}{{ field }}{% endif %}
+                {% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}
+            </div>
+        {% endfor %}
+        <button class="btn btn-primary" type="submit">{{ submit_label }}</button>
+        <a class="btn btn-outline-secondary" href="{% url cancel_url %}">Cancel</a>
+    </form>
+</div></div>
+{% endblock %}

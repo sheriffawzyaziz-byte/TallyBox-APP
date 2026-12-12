@@ -1,0 +1,28 @@
+{% extends "restaurant/base.html" %}
+
+{% block restaurant_content %}
+<div class="ops-screen ops-form-layout">
+    <header class="tb-page-header ops-page-header">
+        <div>
+            <h1>Edit section</h1>
+            <p class="ops-page-header__subtitle">Rename or remove {{ section.name }}.</p>
+        </div>
+    </header>
+
+        <form method="post" class="card tb-card card-body tb-card__body ops-form-card">
+            {% csrf_token %}
+            {{ form.as_p }}
+            <div class="ops-form-actions">
+                <button class="tb-button tb-button--primary" type="submit">Save changes</button>
+                <a class="tb-button tb-button--secondary" href="{% url 'restaurant:tables' %}">Cancel</a>
+            </div>
+        </form>
+
+        <form method="post" class="ops-form-card"
+              onsubmit="return confirm('Delete this section? Historical orders will be preserved, but its tables will be archived.');">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="delete">
+            <button class="tb-button tb-button--danger" type="submit">Delete section</button>
+        </form>
+</div>
+{% endblock %}

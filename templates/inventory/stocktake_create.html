@@ -1,0 +1,27 @@
+{% extends "layouts/base.html" %}
+{% load i18n %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h3 class="mb-0">{% trans "New stocktake" %}</h3>
+    <a href="{% url 'stocktake_list' %}" class="btn btn-outline-secondary" style="min-height:44px">
+        {% trans "Cancel" %}
+    </a>
+</div>
+
+<div class="card shadow-sm border-0">
+    <div class="card-body">
+        <p class="text-muted">{% trans "The session captures current branch ledger quantities. Counting never changes stock." %}</p>
+        <form method="post">
+            {% csrf_token %}
+            {{ form.as_p }}
+            {% if form.non_field_errors %}
+                <div class="alert alert-danger">{{ form.non_field_errors }}</div>
+            {% endif %}
+            <button type="submit" class="btn btn-primary" style="min-height:44px">
+                {% trans "Create stocktake" %}
+            </button>
+        </form>
+    </div>
+</div>
+{% endblock %}

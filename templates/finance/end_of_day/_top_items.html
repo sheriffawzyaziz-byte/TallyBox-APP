@@ -1,0 +1,34 @@
+{% load i18n %}
+<section class="eod-section">
+    <h2>{% trans "TOP ITEMS · TOP 10 BY NET AMOUNT" %}</h2>
+    {% if layout == "a4" %}
+        <table class="eod-table">
+            <thead><tr><th>{% trans "Item" %}</th><th>{% trans "Net quantity" %}</th><th>{% trans "Net amount" %}</th></tr></thead>
+            <tbody>
+                {% for item in report.top_items %}
+                    <tr><td>{{ item.product }}</td><td>{{ item.quantity }}</td><td>{{ item.net_amount_display }}</td></tr>
+                {% empty %}
+                    <tr><td colspan="3">{% trans "No item sales recorded" %}</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        {% for item in report.top_items %}
+            <div class="eod-amount-row">
+                <span>{{ item.product }} · {{ item.quantity }}</span>
+                <span class="eod-amount-leader" aria-hidden="true"></span>
+                <strong>{{ item.net_amount_display }}</strong>
+            </div>
+        {% empty %}
+            <div>{% trans "No item sales recorded" %}</div>
+        {% endfor %}
+    {% endif %}
+    <div class="eod-screen-only">
+        {% trans "Full item detail:" %}
+        {% if "reports.view_sales" in user_authorities %}
+            <a href="{% url 'sales_by_item_report' %}">{% trans "Sales by Item report" %}</a>.
+        {% else %}
+            {% trans "Sales by Item report access is not available to your role." %}
+        {% endif %}
+    </div>
+</section>

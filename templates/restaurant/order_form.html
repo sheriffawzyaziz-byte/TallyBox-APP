@@ -1,0 +1,286 @@
+{% extends "restaurant/base.html" %}
+{% load static %}
+
+{% block restaurant_content %}
+<link href="{% static 'css/pages/restaurant-pos.css' %}" rel="stylesheet">
+
+<main class="restaurant-order-form">
+    <header class="tb-page-header pos-header">
+        <div>
+            <h1>{{ page_title }}</h1>
+            <p class="restaurant-order-form__subtitle">Choose the service type and add items to the order.</p>
+        </div>
+    </header>
+
+    <form method="post" id="restaurant-order-form" class="restaurant-order-form__form menu-order-form">
+        {% csrf_token %}
+        {{ form.lines_json }}
+        {% if form.non_field_errors %}
+            <div class="tb-alert tb-alert--danger" role="alert">{{ form.non_field_errors }}</div>
+        {% endif %}
+        <div class="pos-shell restaurant-order-form__workspace">
+            <section class="tb-card pos-panel pos-menu-panel">
+                {% include "restaurant/_pos_menu_picker.html" with picker_mode="order_create" %}
+            </section>
+            <aside class="tb-card pos-panel pos-cart order-create-basket">
+                <div class="pos-cart-header">
+                    <h2>Items to add</h2>
+                    <span class="pos-count" id="order-create-item-count">0 items</span>
+                </div>
+                <div class="pos-fields order-create-fields">
+                    <div class="order-create-order-type">
+                        <label for="{{ form.order_type.id_for_label }}">{{ form.order_type.label }}</label>
+                        {{ form.order_type }}{{ form.order_type.errors }}
+                    </div>
+                    <div id="pos-table-field" class="order-create-table">
+                        <label for="{{ form.table.id_for_label }}">{{ form.table.label }}</label>
+                        {{ form.table }}{{ form.table.errors }}
+                    </div>
+                    <div id="order-guest-count-field" class="order-create-guests">
+                        <label for="{{ form.guest_count.id_for_label }}">{{ form.guest_count.label }}</label>
+                        {{ form.guest_count }}{{ form.guest_count.errors }}
+                    </div>
+                    <div class="order-create-customer-name">
+                        <label for="{{ form.customer_name.id_for_label }}">{{ form.customer_name.label }}</label>
+                        {{ form.customer_name }}{{ form.customer_name.errors }}
+                    </div>
+                    <div class="order-create-customer-phone">
+                        <label for="{{ form.customer_phone.id_for_label }}">{{ form.customer_phone.label }}</label>
+                        {{ form.customer_phone }}{{ form.customer_phone.errors }}
+                    </div>
+                    <div id="pos-delivery-field" class="wide" hidden>
+                        <label for="{{ form.delivery_address.id_for_label }}">{{ form.delivery_address.label }}</label>
+                        {{ form.delivery_address }}{{ form.delivery_address.errors }}
+                    </div>
+                    <details class="wide pos-notes">
+                        <summary>Order notes (optional)</summary>
+                        <label for="{{ form.notes.id_for_label }}">{{ form.notes.label }}</label>
+                        {{ form.notes }}{{ form.notes.errors }}
+                    </details>
+                </div>
+                <div id="order-create-basket" class="pos-cart-lines" aria-live="polite"></div>
+                <div id="order-create-empty" class="pos-cart-empty">Choose menu items to add them to this order.</div>
+                <div class="pos-cart-footer order-create-footer">
+                    <div class="pos-summary order-create-summary">
+                        <div class="pos-summary-row">
+                            <span>Subtotal</span>
+                            <span><span id="order-create-total" data-menu-total data-currency="{{ currency }}">0.00</span> {{ currency }}</span>
+                        </div>
+                    </div>
+                    <button class="tb-button tb-button--primary pos-submit" id="order-create-submit" type="submit" disabled>
+                        {{ submit_label }}
+                    </button>
+                    <a class="tb-button tb-button--secondary order-create-cancel" href="{% url 'restaurant:orders' %}">Cancel</a>
+                </div>
+            </aside>
+        </div>
+        <div class="tb-alert tb-alert--danger menu-picker-error" role="alert"></div>
+    </form>
+</main>
+
+<script>
+(() => {
+    const form = document.getElementById("restaurant-order-form");
+    const cards = [...form.querySelectorAll("[data-order-menu-item]")];
+    const search = document.getElementById("pos-search");
+    window.createRestaurantMenuPicker({
+        cards,
+        search,
+        categoryBar: document.getElementById("pos-categories"),
+        familyCategoryBar: document.getElementById("pos-family-categories"),
+        familySidebar: document.getElementById("pos-family-sidebar"),
+        levelLabel: document.getElementById("pos-level-label"),
+        noResults: document.getElementById("pos-no-results"),
+        colorData: JSON.parse(document.getElementById("pos-color-data").textContent),
+    });
+    const linesInput = form.querySelector("#order-lines");
+    const basket = document.getElementById("order-create-basket");
+    const emptyBasket = document.getElementById("order-create-empty");
+    const count = document.getElementById("order-create-item-count");
+    const total = document.getElementById("order-create-total");
+    const submit = document.getElementById("order-create-submit");
+    const error = form.querySelector(".menu-picker-error");
+    const orderType = document.getElementById("id_order_type");
+    const table = document.getElementById("id_table");
+    const deliveryAddress = document.getElementById("id_delivery_address");
+    const selected = new Set();
+
+    const formatAmount = amount => (Math.round(amount * 100) / 100).toFixed(2);
+    const getModifiers = card => [...card.querySelectorAll(".menu-modifier:checked")].map(option => ({
+        id: Number(option.dataset.optionId),
+        name: option.nextElementSibling.textContent.trim(),
+        price: Number(option.dataset.priceDelta),
+    }));
+    const lineAmount = card => (
+        Number(card.dataset.unitPrice)
+        + getModifiers(card).reduce((sum, option) => sum + option.price, 0)
+    ) * Number(card.querySelector(".menu-item-quantity").value || 0);
+
+    function renderBasket() {
+        basket.replaceChildren();
+        let subtotal = 0;
+        let itemCount = 0;
+        selected.forEach(card => {
+            const quantity = Number(card.querySelector(".menu-item-quantity").value) || 0;
+            const amount = lineAmount(card);
+            subtotal += amount;
+            itemCount += quantity;
+            const row = document.createElement("div");
+            row.className = "pos-line order-create-basket__line";
+            const main = document.createElement("div");
+            main.className = "pos-line-main";
+            const name = document.createElement("span");
+            name.className = "pos-line-name";
+            name.textContent = card.dataset.name;
+            const price = document.createElement("span");
+            price.className = "pos-line-price";
+            price.textContent = `${formatAmount(amount)} {{ currency|escapejs }}`;
+            main.append(name, price);
+            const detail = document.createElement("div");
+            detail.className = "pos-line-detail";
+            const modifiers = document.createElement("span");
+            modifiers.className = "pos-line-modifiers";
+            modifiers.textContent = getModifiers(card).map(modifier => modifier.name).join(", ");
+            const controls = document.createElement("div");
+            controls.className = "pos-line-controls";
+            const decrement = document.createElement("button");
+            decrement.type = "button";
+            decrement.className = "tb-button tb-button--secondary";
+            decrement.textContent = "−";
+            decrement.setAttribute("aria-label", "Decrease quantity");
+            decrement.addEventListener("click", () => adjustQuantity(card, -1));
+            const quantityLabel = document.createElement("span");
+            quantityLabel.textContent = String(quantity);
+            const increment = document.createElement("button");
+            increment.type = "button";
+            increment.className = "tb-button tb-button--secondary";
+            increment.textContent = "+";
+            increment.setAttribute("aria-label", "Increase quantity");
+            increment.addEventListener("click", () => adjustQuantity(card, 1));
+            const remove = document.createElement("button");
+            remove.type = "button";
+            remove.className = "remove tb-button tb-button--ghost";
+            remove.textContent = "×";
+            remove.setAttribute("aria-label", "Remove item");
+            remove.addEventListener("click", () => toggleItem(card, false));
+            controls.append(decrement, quantityLabel, increment, remove);
+            detail.append(modifiers, controls);
+            row.append(main, detail);
+            basket.append(row);
+        });
+        total.textContent = formatAmount(subtotal);
+        count.textContent = `${itemCount} items`;
+        emptyBasket.hidden = selected.size > 0;
+        submit.disabled = selected.size === 0;
+        linesInput.value = JSON.stringify([...selected].map(card => ({
+            menu_item_id: Number(card.dataset.menuItemId),
+            quantity: Number(card.querySelector(".menu-item-quantity").value),
+            modifier_option_ids: [...card.querySelectorAll(".menu-modifier:checked")]
+                .map(option => Number(option.dataset.optionId)),
+            notes: card.querySelector(".menu-item-notes").value,
+        })));
+    }
+
+    function toggleItem(card, shouldSelect) {
+        const button = card.querySelector(".menu-item-toggle");
+        button.setAttribute("aria-pressed", String(shouldSelect));
+        button.textContent = shouldSelect ? `Added · ${card.querySelector(".menu-item-quantity").value}` : "Add";
+        button.classList.toggle("tb-button--primary", shouldSelect);
+        button.classList.toggle("tb-button--secondary", !shouldSelect);
+        card.classList.toggle("is-selected", shouldSelect);
+        card.querySelector(".menu-item-edit-options").hidden = !shouldSelect;
+        card.querySelector(".menu-quick-quantity").hidden = !shouldSelect;
+        if (shouldSelect) selected.add(card);
+        else selected.delete(card);
+        renderBasket();
+    }
+
+    function adjustQuantity(card, amount) {
+        const input = card.querySelector(".menu-item-quantity");
+        const next = Math.max(0, Number(input.value || 0) + amount);
+        if (next === 0) {
+            toggleItem(card, false);
+            return;
+        }
+        input.value = String(next);
+        card.querySelector("[data-quantity-label]").textContent = String(next);
+        card.querySelector(".menu-item-toggle").textContent = `Added · ${next}`;
+        renderBasket();
+    }
+
+    cards.forEach(card => {
+        const toggle = card.querySelector(".menu-item-toggle");
+        const dialog = card.querySelector(".menu-item-options");
+        toggle.addEventListener("click", () => {
+            if (selected.has(card)) {
+                toggleItem(card, false);
+                return;
+            }
+            card.querySelector(".menu-item-quantity").value = "1";
+            card.querySelector("[data-quantity-label]").textContent = "1";
+            toggleItem(card, true);
+            if (card.querySelector(".menu-modifier")) {
+                dialog.showModal();
+            }
+        });
+        card.querySelector(".menu-item-edit-options").addEventListener("click", () => dialog.showModal());
+        card.querySelector("[data-close-menu-item]").addEventListener("click", () => dialog.close());
+        card.querySelector(".menu-item-remove").addEventListener("click", () => {
+            if (selected.has(card)) toggleItem(card, false);
+            dialog.close();
+        });
+        card.querySelector(".menu-quick-decrement").addEventListener("click", () => adjustQuantity(card, -1));
+        card.querySelector(".menu-quick-increment").addEventListener("click", () => adjustQuantity(card, 1));
+        card.querySelector(".menu-quantity-decrement").addEventListener("click", () => adjustQuantity(card, -1));
+        card.querySelector(".menu-quantity-increment").addEventListener("click", () => adjustQuantity(card, 1));
+        card.querySelector(".menu-item-quantity").addEventListener("input", () => {
+            const quantity = card.querySelector(".menu-item-quantity").value || "0";
+            card.querySelector("[data-quantity-label]").textContent = quantity;
+            if (selected.has(card)) {
+                toggle.textContent = `Added · ${quantity}`;
+                renderBasket();
+            }
+        });
+        card.querySelectorAll(".menu-modifier").forEach(option => {
+            option.addEventListener("change", renderBasket);
+        });
+    });
+
+    orderType.addEventListener("change", () => {
+        const dineIn = orderType.value === "dine_in";
+        const delivery = orderType.value === "delivery";
+        document.getElementById("pos-table-field").hidden = !dineIn;
+        document.getElementById("order-guest-count-field").hidden = !dineIn;
+        document.getElementById("pos-delivery-field").hidden = !delivery;
+        table.required = dineIn;
+        deliveryAddress.required = delivery;
+    });
+    form.addEventListener("submit", event => {
+        renderBasket();
+        if (!selected.size || [...selected].some(card => {
+            const quantity = Number(card.querySelector(".menu-item-quantity").value);
+            return !Number.isFinite(quantity) || quantity <= 0;
+        })) {
+            event.preventDefault();
+            error.textContent = "Select at least one menu item and enter a quantity greater than zero.";
+            return;
+        }
+        if (orderType.value === "dine_in" && !table.value) {
+            event.preventDefault();
+            table.focus();
+            return;
+        }
+        if (orderType.value === "delivery" && !deliveryAddress.value.trim()) {
+            event.preventDefault();
+            deliveryAddress.focus();
+            return;
+        }
+        error.textContent = "";
+        submit.disabled = true;
+    });
+
+    renderBasket();
+    orderType.dispatchEvent(new Event("change"));
+})();
+</script>
+{% endblock %}

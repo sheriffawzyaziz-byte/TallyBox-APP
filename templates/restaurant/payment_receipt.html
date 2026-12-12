@@ -1,0 +1,57 @@
+{% load humanize i18n %}
+{% get_current_language as LANGUAGE_CODE %}
+<!doctype html>
+<html lang="{{ LANGUAGE_CODE }}" dir="{% if LANGUAGE_CODE == 'ar' %}rtl{% else %}ltr{% endif %}">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% trans "Payment receipt" %} {{ payment.payment_number }}</title>
+    <style>
+        @page { size: 80mm auto; margin: 3mm; }
+        * { box-sizing: border-box; }
+        body { width: 74mm; margin: 0 auto; color: #111; font: 12px Arial, sans-serif; }
+        .receipt { width: 100%; }
+        .center { text-align: center; }
+        .company { margin-bottom: 5px; font-size: 16px; font-weight: 700; }
+        .title { margin: 8px 0; font-size: 17px; font-weight: 700; }
+        .reprint { margin: 8px 0; padding: 5px; border: 1px dashed #111; text-align: center; font-weight: 700; }
+        .meta { margin: 8px 0; line-height: 1.7; }
+        .row { display: flex; justify-content: space-between; gap: 8px; padding: 3px 0; }
+        .total { border-top: 1px solid; font-size: 15px; font-weight: 700; }
+        .custom { margin: 6px 0; white-space: pre-line; }
+        .no-print { margin: 16px auto; text-align: center; }
+        @media screen { body { margin: 20px auto; padding: 10px; box-shadow: 0 1px 8px #aaa; } }
+        @media print { .no-print { display: none !important; } }
+    </style>
+</head>
+<body>
+    <main class="receipt">
+        <header class="center">
+            <div class="company">{{ company_name }}</div>
+            {% if receipt_header %}<div class="custom">{{ receipt_header }}</div>{% endif %}
+            <div class="title">{% trans "Payment Receipt" %}</div>
+        </header>
+        {% if print_record.is_reprint %}
+            <div class="reprint">{% trans "REPRINT" %}</div>
+        {% endif %}
+        <section class="meta">
+            <div>{% trans "Receipt No" %}: {{ payment.payment_number }}</div>
+            <div>{% trans "Date & time" %}: {{ print_record.printed_at|date:"d M Y H:i" }}</div>
+            <div>{% trans "Order" %}: {{ payment.order.order_number }}</div>
+            {% if payment.split_check %}<div>{% trans "Check" %}: {{ payment.split_check.label }}</div>{% endif %}
+            <div>{% trans "Cashier" %}: {{ print_record.printed_by|default:"-" }}</div>
+        </section>
+        <section>
+            {% for tender in tenders %}
+                <div class="row"><span>{% trans tender.get_payment_type_display %}</span><span>{{ tender.amount|floatformat:2|intcomma }} {{ currency }}</span></div>
+            {% endfor %}
+            <div class="row total"><span>{% trans "Paid now" %}</span><span>{{ payment.amount|floatformat:2|intcomma }} {{ currency }}</span></div>
+            {% if payment.change_amount %}<div class="row"><span>{% trans "Change" %}</span><span>{{ payment.change_amount|floatformat:2|intcomma }} {{ currency }}</span></div>{% endif %}
+            <div class="row"><span>{% trans "Balance remaining" %}</span><span>{{ remaining|floatformat:2|intcomma }} {{ currency }}</span></div>
+        </section>
+        {% if receipt_footer %}<footer class="center custom">{{ receipt_footer }}</footer>{% endif %}
+    </main>
+    <div class="no-print"><a href="{% url 'restaurant:order_detail' payment.order_id %}">{% trans "Back to order" %}</a></div>
+    <script>window.addEventListener("load", () => window.print());</script>
+</body>
+</html>

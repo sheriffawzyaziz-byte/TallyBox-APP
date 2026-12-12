@@ -1,0 +1,35 @@
+{% extends "layouts/base.html" %}
+{% load static i18n %}
+
+{% block print_page_rules %}
+<link href="{% static 'css/pages/finance-operations.css' %}" rel="stylesheet">
+{% endblock %}
+
+{% block content %}
+<div class="finance-ops finance-open-day">
+    <header class="tb-page-header">
+        <div>
+            <h1>Open of Day</h1>
+            <p class="tb-page-header__subtitle">{{ branch_name }} — {{ business_date|date:"d M Y" }}</p>
+        </div>
+        <span class="tb-chip">Manual fallback</span>
+    </header>
+
+    <div class="tb-alert" role="status">
+        Open the business day before opening any till or processing sales. The day can only be opened once and cannot be reopened after End of Day.
+    </div>
+
+    <form method="post" class="tb-card finance-confirm-card">
+        <div class="tb-card__body">
+            {% csrf_token %}
+            <button type="submit" class="tb-button tb-button--primary">
+                <i class="bi bi-calendar-plus"></i>
+                {% trans "Confirm Open of Day" %}
+            </button>
+            <a class="tb-button tb-button--secondary" href="{% url 'restaurant:pos' %}">
+                {% trans "Cancel" %}
+            </a>
+        </div>
+    </form>
+</div>
+{% endblock %}

@@ -1,0 +1,17 @@
+{% load i18n %}
+<section class="eod-section eod-card">
+    <h2>{% trans "SALES" %}</h2>
+    {% include "finance/end_of_day/_amount_row.html" with label="Gross sales" amount=report.formatted_figures.gross_sales %}
+    {% include "finance/end_of_day/_amount_row.html" with label="Discounts" amount=report.formatted_figures.discounts_negative %}
+    {% include "finance/end_of_day/_amount_row.html" with label="Comps" amount=report.formatted_figures.comps_negative %}
+    {% include "finance/end_of_day/_amount_row.html" with label="Returns (net)" amount=report.formatted_figures.return_net_negative %}
+    {% include "finance/end_of_day/_amount_row.html" with label="Net sales" amount=report.formatted_figures.net_sales %}
+    {% include "finance/end_of_day/_amount_row.html" with label="Tax" amount=report.formatted_figures.taxes %}
+    {% include "finance/end_of_day/_amount_row.html" with label="Service" amount=report.formatted_figures.service %}
+    {% include "finance/end_of_day/_amount_row.html" with label="TOTAL" amount=report.formatted_figures.total_with_tax total=True %}
+    <div class="eod-amount-row eod-order-summary">
+        <span>{% trans "Orders" %}</span><span class="eod-amount-leader" aria-hidden="true"></span>
+        <strong>{{ report.orders_count }} ({% trans "completed" %})</strong>
+    </div>
+    {% include "finance/end_of_day/_amount_row.html" with label="Average check" amount=report.average_check_display %}
+</section>

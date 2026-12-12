@@ -1,0 +1,10 @@
+{% load i18n %}
+<section class="eod-section eod-section--exceptions">
+    <h2>{% trans "EXCEPTIONS" %}</h2>
+    {% include "finance/end_of_day/_amount_row.html" with label=report.exceptions.voids_label amount=report.exceptions.void_amount_display %}
+    {% include "finance/end_of_day/_amount_row.html" with label=report.exceptions.refunds_label amount=report.exceptions.refund_amount_display %}
+    {% include "finance/end_of_day/_amount_row.html" with label=report.exceptions.comps_label amount=report.exceptions.comp_amount_display %}
+    {% if report.exceptions.expenses %}
+        {% include "finance/end_of_day/_amount_row.html" with label="Expenses" amount=report.exceptions.expenses_display %}
+    {% endif %}
+</section>

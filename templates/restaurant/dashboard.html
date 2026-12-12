@@ -1,0 +1,404 @@
+{% extends "restaurant/base.html" %}
+{% load dashboard_formatting humanize static i18n %}
+
+{% block restaurant_content %}
+<link href="{% static 'css/pages/restaurant-dashboard.css' %}" rel="stylesheet">
+
+<main class="restaurant-dashboard">
+    <header class="tb-page-header">
+        <div>
+            <h1>{% trans "Dashboard" %}</h1>
+            <p class="tb-page-header__subtitle">{% trans "A clear overview of your restaurant's activity" %}</p>
+        </div>
+        <div class="tb-page-header__actions">
+            {% if business_day_header %}
+            <span class="tb-chip restaurant-dashboard__business-day">
+                <span class="restaurant-dashboard__business-day-dot" aria-hidden="true"></span>
+                {{ business_day_header }}
+            </span>
+            {% endif %}
+            <span class="tb-chip">{% trans "Amounts in" %} {{ payment_currency }}</span>
+            {% if show_branch_selector %}
+            <form method="get" action="{% url 'restaurant:dashboard' %}"
+                  class="restaurant-dashboard__scope-form">
+                <label for="dashboard-branch">{% trans "Dashboard scope" %}</label>
+                <select id="dashboard-branch" name="branch">
+                    <option value="all" {% if dashboard_branch_value == "all" %}selected{% endif %}>
+                        {% trans "All branches (this company)" %}
+                    </option>
+                    {% for branch_option in dashboard_branch_options %}
+                    <option value="{{ branch_option.pk }}"
+                            {% if dashboard_branch_value == branch_option.pk %}selected{% endif %}>
+                        {{ branch_option.name }}
+                    </option>
+                    {% endfor %}
+                </select>
+                {% if date_selection_explicit %}
+                <input type="hidden" name="from" value="{{ selected_start_date|date:'Y-m-d' }}">
+                <input type="hidden" name="to" value="{{ selected_end_date|date:'Y-m-d' }}">
+                {% endif %}
+                <button class="tb-button tb-button--secondary" type="submit">{% trans "Apply" %}</button>
+            </form>
+            {% endif %}
+            <div class="restaurant-dashboard__calendar-wrap" id="dashboard-calendar-wrap"
+                 data-current-year="{{ today|date:'Y' }}"
+                 data-selected-from="{{ selected_start_date|date:'Y-m-d' }}"
+                 data-selected-to="{{ selected_end_date|date:'Y-m-d' }}"
+                 data-branch-value="{{ dashboard_branch_value }}"
+                 data-locale="{{ LANGUAGE_CODE }}">
+                <button class="tb-button tb-button--secondary" id="dashboard-date-toggle" type="button"
+                        aria-haspopup="dialog" aria-expanded="false" aria-controls="dashboard-calendar">
+                    <i class="bi bi-calendar3" aria-hidden="true"></i>
+                    <span>{{ selected_period_label }}</span>
+                    <i class="bi bi-chevron-down" aria-hidden="true"></i>
+                </button>
+                <section class="tb-dialog restaurant-dashboard__calendar" id="dashboard-calendar" role="dialog"
+                         aria-label="{% trans 'Select dashboard date range' %}" hidden>
+                    <div class="restaurant-dashboard__calendar-toolbar">
+                        <button type="button" id="calendar-back" aria-label="{% trans 'Back' %}" hidden>
+                            <i class="bi bi-arrow-left" aria-hidden="true"></i>
+                        </button>
+                        <button type="button" class="calendar-level" id="calendar-year"></button>
+                        <button type="button" class="calendar-level" id="calendar-month"></button>
+                    </div>
+                    <div id="calendar-content"></div>
+                    <p class="restaurant-dashboard__calendar-status" id="calendar-status" aria-live="polite"
+                       data-start-date-message="{% blocktrans with date='__date__' %}Start date: {{ date }}. Click another day to finish the range.{% endblocktrans %}">
+                        {% trans "Double-click a day to view it, or click two days to choose a range." %}
+                    </p>
+                </section>
+            </div>
+        </div>
+        {% if business_day_details %}
+        <p class="restaurant-dashboard__business-day-details">
+            {{ business_day_details|join:" · " }}
+        </p>
+        {% endif %}
+    </header>
+
+    <section class="restaurant-dashboard__top" aria-label="{% trans 'Key metrics' %}">
+        <article class="tb-kpi-hero">
+            <span class="tb-kpi__label">{% trans "Net sales" %}</span>
+            <strong class="tb-kpi__value">{{ net_sales_total|floatformat:2|intcomma }}</strong>
+            <div class="restaurant-dashboard__hero-chips">
+                <span class="tb-chip">{{ selected_period_label }}</span>
+            </div>
+            {% if "reports.view_sales" in user_authorities %}
+            <a class="restaurant-dashboard__hero-link" href="{% url 'sales_report' %}">{% trans "View sales report" %}</a>
+            {% endif %}
+        </article>
+        <div class="restaurant-dashboard__kpis">
+            <article class="tb-kpi">
+                <span class="tb-kpi__label">{% trans "Orders" %}</span>
+                <strong class="tb-kpi__value">{{ orders_count|intcomma }}</strong>
+                <span class="tb-kpi__meta">{% trans "Paid, non-void orders" %}</span>
+            </article>
+            <article class="tb-kpi">
+                <span class="tb-kpi__label">{% trans "Average check" %}</span>
+                <strong class="tb-kpi__value">
+                    {% if can_view_average_check %}
+                        {{ average_check.average_check_value|floatformat:2|intcomma }}
+                    {% else %}—{% endif %}
+                </strong>
+                <span class="tb-kpi__meta">{% trans "Net sales ÷ paid orders" %}</span>
+            </article>
+            {% if can_view_inventory %}
+            <article class="tb-kpi tb-kpi--neutral">
+                <span class="tb-kpi__label">{% trans "Active raw-material SKUs" %}</span>
+                <strong class="tb-kpi__value">{{ inventory_sku_count|intcomma }}</strong>
+                <span class="tb-kpi__meta">{% trans "Authorized branches" %}</span>
+            </article>
+            <article class="tb-kpi tb-kpi--neutral">
+                <span class="tb-kpi__label">{% trans "Low-stock raw materials" %}</span>
+                <strong class="tb-kpi__value">{{ inventory_low_stock_count|intcomma }}</strong>
+                <span class="tb-kpi__meta">{% trans "Below minimum stock" %}</span>
+            </article>
+            {% if can_view_inventory_costs %}
+            <article class="tb-kpi tb-kpi--neutral">
+                <span class="tb-kpi__label">{% trans "Inventory value" %}</span>
+                <strong class="tb-kpi__value">
+                    {% if inventory_value_complete %}{{ inventory_value|floatformat:2|intcomma }}{% else %}{% trans "Not available" %}{% endif %}
+                </strong>
+                <span class="tb-kpi__meta">{% trans "Branch balance × WAC" %}</span>
+            </article>
+            {% endif %}
+            {% endif %}
+            <article id="dashboard-kpi-voids"
+                     class="tb-kpi{% if net_sales_total %} tb-kpi--negative{% else %} tb-kpi--neutral{% endif %}">
+                <span class="tb-kpi__label">{% trans "Voided items (pre-tax)" %}</span>
+                <strong class="tb-kpi__value">
+                    {% if can_view_voids %}{{ voids_total|floatformat:2|intcomma }}{% else %}—{% endif %}
+                </strong>
+                <span class="tb-kpi__meta">
+                    {% if can_view_voids %}{{ voids_count|intcomma }} {% trans "voids" %} · {{ voids_percentage|floatformat:1 }}% {% trans "of net sales" %}{% else %}{% trans "Permission required" %}{% endif %}
+                </span>
+                {% if can_view_voids %}
+                <a href="{% url 'voids_returns_report' %}">{% trans "View voids and returns" %}</a>
+                {% endif %}
+            </article>
+            {% if can_view_till_variance %}
+            <article id="dashboard-kpi-cash-variance"
+                     class="tb-kpi tb-kpi--{{ cash_variance_tone }}">
+                <span class="tb-kpi__label">{% trans "Cash variance on closed tills" %}</span>
+                <strong class="tb-kpi__value">
+                    {% if cash_variance_count %}
+                    {% trans cash_variance_status %} {{ cash_variance_display }}
+                    {% else %}—{% endif %}
+                </strong>
+                <span class="tb-kpi__meta">
+                    {% if cash_variance_count %}{{ cash_variance_count|intcomma }} {% trans "tills" %} · {% trans "per-till details below" %}
+                    {% else %}{% trans "No closed tills in this period." %}{% endif %}
+                </span>
+            </article>
+            {% endif %}
+        </div>
+    </section>
+
+    <section id="dashboard-live-strip" class="restaurant-dashboard__live-strip" aria-label="{% trans 'Live' %}">
+        <div class="restaurant-dashboard__live-heading">
+            <h2>{% trans "Live" %}</h2>
+            {% if "restaurant.access" in user_authorities or "restaurant.manage_orders" in user_authorities %}
+            <a class="tb-button tb-button--ghost" href="{% url 'restaurant:orders' %}">{% trans "View orders" %}</a>
+            {% endif %}
+        </div>
+        <div class="restaurant-dashboard__live-items">
+            {% if open_order_count %}
+            <div class="tb-alert tb-alert--warning restaurant-dashboard__live-item">
+                <span>{% trans "Open orders" %}</span><strong>{{ open_order_count|intcomma }}</strong>
+            </div>
+            {% else %}
+            <div class="tb-alert tb-alert--success restaurant-dashboard__live-item">
+                <span>{% trans "Open orders" %}</span><strong>0</strong>
+            </div>
+            {% endif %}
+            {% if open_till_count %}
+            <div class="tb-alert tb-alert--warning restaurant-dashboard__live-item">
+                <span>{% trans "Open tills" %}</span><strong>{{ open_till_count|intcomma }}</strong>
+            </div>
+            {% else %}
+            <div class="tb-alert tb-alert--success restaurant-dashboard__live-item">
+                <span>{% trans "Open tills" %}</span><strong>0</strong>
+            </div>
+            {% endif %}
+            <div class="tb-alert restaurant-dashboard__live-item">
+                <span>{% trans "Active tables" %}</span><strong>{{ active_table_count|intcomma }}</strong>
+            </div>
+        </div>
+    </section>
+
+    <section id="dashboard-row-sales-payments" class="restaurant-dashboard__section-grid restaurant-dashboard__section-grid--sales">
+        <article id="dashboard-sales-by-hour" class="tb-card" aria-labelledby="hourly-sales-heading">
+            <div class="tb-card__header">
+                <h2 id="hourly-sales-heading">{% trans "Sales by hour" %}</h2>
+            </div>
+            {% if hourly_sales %}
+            <div class="restaurant-dashboard__hourly-scroll">
+                <div class="tb-hourly-bars" aria-label="{% trans 'Sales by active hour' %}">
+                    {% for point in hourly_sales %}
+                        <div class="tb-hourly-bars__item{% if point.is_peak %} is-peak{% endif %}{% if point.is_negative %} is-negative{% endif %}">
+                            <span class="tb-hourly-bars__value">{{ point.amount_display }}</span>
+                        <div class="tb-hourly-track" role="img"
+                             aria-label="{{ point.label }}: {{ point.amount_display }}">
+                                <span class="tb-hourly-bar{% if point.is_negative %} tb-hourly-bar--negative{% endif %}"
+                                      data-bar-height="{{ point.bar_height }}"></span>
+                        </div>
+                        <span class="tb-hourly-bars__label">{{ point.label }}</span>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% else %}
+            <div class="tb-empty-state">{% trans "No sales for this period." %}</div>
+            {% endif %}
+        </article>
+
+        <div id="dashboard-sales-sidebar" class="restaurant-dashboard__section-stack">
+            <article id="dashboard-payments-by-method" class="tb-card" aria-labelledby="payments-heading">
+                <div class="tb-card__header"><h2 id="payments-heading">{% trans "Payments by method" %}</h2></div>
+                <div class="tb-card__body restaurant-dashboard__payments">
+                {% if top_payments %}
+                <div class="tb-stacked-bar restaurant-dashboard__payment-stack"
+                     role="img" aria-label="{% trans 'Payment share by method' %}">
+                    {% for payment in top_payments %}
+                    <span class="tb-stacked-bar__segment restaurant-dashboard__payment-segment--{{ payment.method }}"
+                          data-payment-share="{{ payment.percentage }}"></span>
+                    {% endfor %}
+                </div>
+                <span class="tb-kpi__meta">{% trans "Received by method, before refunds" %}</span>
+                <div class="restaurant-dashboard__payment-legend">
+                    {% for payment in top_payments %}
+                    <div class="restaurant-dashboard__payment-legend-row">
+                        <span class="restaurant-dashboard__payment-key restaurant-dashboard__payment-key--{{ payment.method }}"></span>
+                        <strong>{% trans payment.label %}</strong>
+                        <span>{{ payment.amount|floatformat:2|intcomma }}</span>
+                        <span class="tb-kpi__meta">{{ payment.percentage|floatformat:1 }}%</span>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="tb-empty-state">{% trans "No payment activity for this period." %}</div>
+                {% endif %}
+                    <div class="restaurant-dashboard__payment-reconciliation">
+                        <div>
+                            <span>{% trans "Payments received" %}</span>
+                            <strong>{{ payments_received_total|floatformat:2|intcomma }}</strong>
+                        </div>
+                        {% if payment_refunds_total %}
+                        <div>
+                            <span>{% trans "Refunds" %}</span>
+                            <strong>-{{ payment_refunds_total|floatformat:2|intcomma }}</strong>
+                        </div>
+                        {% endif %}
+                        <div class="restaurant-dashboard__payment-reconciliation-total">
+                            <span>{% trans "Net payments" %}</span>
+                            <strong>{{ payments_net_total|floatformat:2|intcomma }}</strong>
+                        </div>
+                        <div>
+                            <span>{% trans "Total (net + VAT + service)" %}</span>
+                            <strong>{{ total_with_tax|floatformat:2|intcomma }}</strong>
+                        </div>
+                        {% if payment_reconciliation_difference %}
+                        <div class="restaurant-dashboard__payment-reconciliation-difference">
+                            <span>{% trans "Unreconciled difference" %}</span>
+                            <strong>{{ payment_reconciliation_difference|floatformat:2|intcomma }}</strong>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </article>
+
+        </div>
+    </section>
+
+    <section id="dashboard-row-products-order-types-variance" class="restaurant-dashboard__section-grid">
+        <article id="dashboard-top-products" class="tb-card" aria-labelledby="products-heading">
+            <div class="tb-card__header"><h2 id="products-heading">{% trans "Top products" %}</h2></div>
+            <div class="tb-card__body restaurant-dashboard__products">
+                {% for item in order_products %}
+                <div class="restaurant-dashboard__product">
+                    <span class="restaurant-dashboard__rank">{{ forloop.counter }}</span>
+                    <span class="restaurant-dashboard__product-name">
+                        <strong>{{ item.product__name }}</strong>
+                        <span class="tb-kpi__meta">{{ item.sold_qty|quantity_display|intcomma }} {% trans "sold" %}</span>
+                    </span>
+                    <strong class="restaurant-dashboard__product-value">
+                        {{ item.net_sales|floatformat:2|intcomma }}
+                    </strong>
+                </div>
+                {% empty %}
+                <div class="tb-empty-state">{% trans "No product sales for this period." %}</div>
+                {% endfor %}
+            </div>
+        </article>
+
+        <div id="dashboard-products-sidebar" class="restaurant-dashboard__section-stack">
+            <article id="dashboard-order-types" class="tb-card" aria-labelledby="order-types-heading">
+                <div class="tb-card__header"><h2 id="order-types-heading">{% trans "Order type analysis" %}</h2></div>
+                {% if order_type_analysis %}
+                <div class="tb-table-wrap">
+                    <table class="tb-table">
+                        <thead>
+                            <tr>
+                                <th>{% trans "Order type" %}</th>
+                                <th class="tb-numeric">{% trans "Orders" %}</th>
+                                <th class="tb-numeric">{% trans "Share" %}</th>
+                                <th class="tb-numeric">{% trans "Net sales" %}</th>
+                                <th class="tb-numeric">{% trans "Sales share" %}</th>
+                                <th class="tb-numeric">{% trans "Average sale" %}</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in order_type_analysis %}
+                            <tr>
+                                <td>{% trans item.label %}</td>
+                                <td class="tb-numeric">{{ item.order_count|intcomma }}</td>
+                                <td class="tb-numeric">{{ item.orders_percentage|floatformat:1 }}%</td>
+                                <td class="tb-numeric">{{ item.sales_total|floatformat:2|intcomma }}</td>
+                                <td class="tb-numeric">{{ item.sales_percentage|floatformat:1 }}%</td>
+                                <td class="tb-numeric">{{ item.average_sale|floatformat:2|intcomma }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="tb-empty-state">{% trans "No orders for this period." %}</div>
+                {% endif %}
+            </article>
+
+            {% if can_view_till_variance %}
+            <article id="dashboard-till-variance" class="tb-card" aria-labelledby="till-variance-heading">
+                <div class="tb-card__header"><h2 id="till-variance-heading">{% trans "Closed till cash variance" %}</h2></div>
+                <div class="tb-card__body restaurant-dashboard__variance-list">
+                    {% if cash_variance_count %}
+                    <span class="tb-kpi__meta">{% trans "Showing" %} {{ cash_variances|length|intcomma }} {% trans "of" %} {{ cash_variance_count|intcomma }}</span>
+                    {% for row in cash_variances %}
+                    <div class="restaurant-dashboard__variance-row">
+                        <span class="restaurant-dashboard__variance-details">
+                            <strong>
+                                {% trans "Till" %} #{{ row.session.pk }} ·
+                            {% if row.session.opened_by %}
+                                {{ row.session.opened_by.get_full_name|default:row.session.opened_by.username }}
+                            {% else %}{% trans "Deleted user" %}{% endif %}
+                            </strong>
+                            <span class="tb-kpi__meta">{% trans "Closed" %} {{ row.session.closed_at|date:"d M H:i" }}</span>
+                        </span>
+                        <span class="tb-badge {% if row.direction == 'OVER' or row.direction == 'NOT RECORDED' %}tb-badge--warning{% elif row.direction == 'SHORT' %}tb-badge--danger{% else %}tb-badge--success{% endif %}">
+                            {% if row.variance is None %}{% trans "Not recorded" %}{% else %}{% trans row.direction %} {{ row.amount_display }}{% endif %}
+                        </span>
+                    </div>
+                    {% endfor %}
+                    {% else %}
+                    <div class="tb-empty-state">{% trans "No closed tills in this period." %}</div>
+                    {% endif %}
+                    <a class="tb-button tb-button--ghost" href="{% url 'till_management' %}">{% trans "View all tills" %}</a>
+                </div>
+            </article>
+            {% endif %}
+        </div>
+    </section>
+
+    <section id="dashboard-row-recent-sales" class="restaurant-dashboard__section-grid restaurant-dashboard__section-grid--single">
+    <article id="dashboard-recent-sales" class="tb-card" aria-labelledby="recent-sales-heading">
+        <div class="tb-card__header"><h2 id="recent-sales-heading">{% trans "Recent sales" %}</h2></div>
+        <div class="tb-table-wrap">
+            {% if recent_sales %}
+            <table class="tb-table restaurant-dashboard__recent-table">
+                <thead>
+                    <tr>
+                        <th>{% trans "Invoice" %}</th>
+                        <th>{% trans "Time" %}</th>
+                        <th>{% trans "Cashier" %}</th>
+                        <th>{% trans "Order type" %}</th>
+                        <th class="tb-numeric">{% trans "Total" %}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for invoice in recent_sales %}
+                    <tr>
+                        <td class="restaurant-dashboard__recent-invoice">
+                            {% if invoice.restaurant_order.pk %}
+                            <a href="{% url 'restaurant:order_detail' invoice.restaurant_order.pk %}">{{ invoice.invoice_no }}</a>
+                            {% else %}{{ invoice.invoice_no }}{% endif %}
+                        </td>
+                        <td>{{ invoice.invoice_date|date:"H:i" }}</td>
+                        <td>
+                            {% if invoice.restaurant_order.created_by %}
+                                {{ invoice.restaurant_order.created_by.get_full_name|default:invoice.restaurant_order.created_by.username }}
+                            {% else %}—{% endif %}
+                        </td>
+                        <td>{% if invoice.restaurant_order %}{% trans invoice.restaurant_order.get_order_type_display %}{% else %}—{% endif %}</td>
+                        <td class="tb-numeric">{{ invoice.net_total|floatformat:2|intcomma }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <div class="tb-empty-state restaurant-dashboard__recent-table-empty">{% trans "No recent sales for this period." %}</div>
+            {% endif %}
+        </div>
+    </article>
+    </section>
+</main>
+<script src="{% static 'js/restaurant-dashboard.js' %}" defer></script>
+{% endblock %}

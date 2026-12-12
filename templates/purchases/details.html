@@ -1,0 +1,156 @@
+{% extends "layouts/base.html" %}
+{% load humanize i18n %}
+
+{% block content %}
+
+<h3 class="mb-4">
+
+    {% trans "Purchase Invoice" %}
+
+    {{ invoice.invoice_no }}
+
+</h3>
+
+<div class="card shadow-sm border-0">
+
+    <div class="card-body">
+
+        <div class="row">
+
+            <div class="col-md-4">
+
+                <strong>Supplier</strong>
+
+                <br>
+
+                {{ invoice.supplier }}
+
+            </div>
+
+            <div class="col-md-4">
+
+                <strong>Total</strong>
+
+                <br>
+
+                {{ invoice.invoice_total|floatformat:2|intcomma }}
+
+            </div>
+
+            <div class="col-md-4">
+
+                <strong>Status</strong>
+
+                <br>
+
+                {% if invoice.is_posted %}
+                    Posted
+                {% else %}
+                    Not Posted
+                {% endif %}
+
+            </div>
+
+            <div class="col-md-4">
+
+                <strong>Paid from:</strong>
+
+                <br>
+
+                {% if paid_from %}
+                    {{ paid_from.name }}
+                {% else %}
+                    Not recorded
+                {% endif %}
+
+            </div>
+
+        </div>
+
+        <hr>
+
+        {% if not invoice.is_posted %}
+
+        <form method="post" action="{% url 'purchase_post' invoice.id %}">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-success">
+
+                {% trans "Post Invoice" %}
+
+            </button>
+        </form>
+
+        {% endif %}
+
+        <a
+            href="{% url 'receiving_create' %}?purchase_invoice={{ invoice.pk }}"
+            class="btn btn-primary mt-2"
+            style="min-height:44px">
+            {% trans "Record actual receipt" %}
+        </a>
+
+        {% for receipt in invoice.receiving_documents.all %}
+            <p class="mt-3 mb-0">
+                {% trans "Receiving document" %}:
+                <a href="{% url 'receiving_document_details' receipt.pk %}">
+                    GRN-{{ receipt.pk }}
+                </a>
+                — {{ receipt.get_status_display }}
+            </p>
+        {% endfor %}
+
+    </div>
+
+</div>
+
+<br>
+
+<div class="card shadow-sm border-0">
+
+    <div class="card-body">
+
+        <table class="table">
+
+            <thead>
+
+                <tr>
+
+                    <th>Item</th>
+
+                    <th>Quantity</th>
+
+                    <th>Unit Price</th>
+
+                    <th>Total</th>
+
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+            {% for item in invoice.items.all %}
+
+                <tr>
+
+                    <td>{{ item.product }}</td>
+
+                    <td>{{ item.qty|floatformat:2|intcomma }}</td>
+
+                    <td>{{ item.unit_price|floatformat:2|intcomma }}</td>
+
+                    <td>{{ item.line_total|floatformat:2|intcomma }}</td>
+
+                </tr>
+
+            {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+{% endblock %}

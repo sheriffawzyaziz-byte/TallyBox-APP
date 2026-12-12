@@ -1,0 +1,18 @@
+{% extends "layouts/base.html" %}
+{% load i18n %}
+
+{% block content %}
+<h3 class="mb-4">{% trans "New purchase order" %}</h3>
+<div class="card shadow-sm border-0">
+    <div class="card-body">
+        <form method="post">
+            {% csrf_token %}
+            {{ form.as_p }}
+            <h5 class="mt-4">{% trans "Order items" %}</h5>
+            {% include "purchases/_item_formset.html" %}
+            <button type="submit" class="btn btn-primary" style="min-height:44px">{% trans "Save draft order" %}</button>
+            <a href="{% url 'purchase_orders' %}" class="btn btn-outline-secondary" style="min-height:44px">{% trans "Back" %}</a>
+        </form>
+    </div>
+</div>
+{% endblock %}

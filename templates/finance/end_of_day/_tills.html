@@ -1,0 +1,50 @@
+{% load i18n %}
+<section class="eod-section">
+    <h2>{% trans "TILLS" %}</h2>
+    {% if layout == "a4" %}
+        <table class="eod-table">
+            <thead>
+                <tr><th>{% trans "Till / Cashier" %}</th><th>{% trans "Times" %}</th><th>{% trans "Cash movement" %}</th><th>{% trans "Reconciliation" %}</th></tr>
+            </thead>
+            <tbody>
+                {% for till in report.tills %}
+                    <tr>
+                        <td>{{ till.label }}</td>
+                        <td>{% trans "Open" %} {{ till.opened_at|date:"d M Y H:i" }}<br>{% trans "Close" %} {{ till.closed_at|date:"d M Y H:i" }}</td>
+                        <td>
+                            {% trans "Opening" %} {{ till.opening_display }}<br>
+                            {% trans "Net sales" %} {{ till.net_sales_display }}<br>
+                            {% trans "Cash sales" %} {{ till.cash_sales_display }}<br>
+                            {% trans "Refunds" %} {{ till.refunds_display }}<br>
+                            {% trans "Pay-ins" %} {{ till.pay_ins_display }}<br>
+                            {% trans "Pay-outs" %} {{ till.pay_outs_display }}<br>
+                            {% trans "Cash drops" %} {{ till.cash_drops_display }}
+                        </td>
+                        <td>
+                            {% if till.expected_display %}{% trans "Expected" %} {{ till.expected_display }}<br>{% endif %}
+                            {% if till.counted_display %}{% trans "Counted" %} {{ till.counted_display }}<br>{% endif %}
+                            {{ till.variance_display|default:"—" }}
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="4">{% trans "No tills recorded" %}</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        {% for till in report.tills %}
+            <div class="eod-till-row">
+                <strong>{{ till.label }}</strong>
+                <span>{% trans "Open" %} {{ till.opened_at|date:"d M Y H:i" }} · {% trans "Close" %} {{ till.closed_at|date:"d M Y H:i" }}</span>
+                <span>{% trans "Opening" %} {{ till.opening_display }} · {% trans "Net sales" %} {{ till.net_sales_display }}</span>
+                <span>{% trans "Cash sales" %} {{ till.cash_sales_display }} · {% trans "Refunds" %} {{ till.refunds_display }}</span>
+                <span>{% trans "Pay-ins" %} {{ till.pay_ins_display }} · {% trans "Pay-outs" %} {{ till.pay_outs_display }} · {% trans "Drops" %} {{ till.cash_drops_display }}</span>
+                {% if till.expected_display %}<span>{% trans "Expected" %} {{ till.expected_display }}</span>{% endif %}
+                {% if till.counted_display %}<span>{% trans "Counted" %} {{ till.counted_display }}</span>{% endif %}
+                {% if till.variance_display %}<span>{{ till.variance_display }}</span>{% endif %}
+            </div>
+        {% empty %}
+            <div>{% trans "No tills recorded" %}</div>
+        {% endfor %}
+    {% endif %}
+</section>

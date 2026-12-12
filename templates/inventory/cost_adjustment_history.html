@@ -1,0 +1,171 @@
+{% extends "layouts/base.html" %}
+{% load humanize i18n %}
+
+{% block content %}
+<div class="mb-4">
+    <h3 class="mb-1">
+        {% trans "Cost Adjustment History" %}
+    </h3>
+    <p class="text-muted mb-0">
+
+            {% trans "Auditable stocktake adjustments, their quantity impact, and the cost impact recorded at adjustment time." %}
+
+    </p>
+</div>
+
+{% if errors %}
+    <div class="alert alert-danger" role="alert">
+        {% for error in errors %}<div>{{ error }}</div>{% endfor %}
+    </div>
+{% endif %}
+
+<div class="row g-3 mb-4">
+    <div class="col-6 col-xl-3">
+        <div class="card shadow-sm border-0 h-100">
+            <div class="card-body">
+                <div class="text-muted small">{% trans "Quantity Added" %}</div>
+                <div class="fs-4 fw-semibold text-success">{{ summary.increased_quantity|floatformat:2|intcomma }}</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-xl-3">
+        <div class="card shadow-sm border-0 h-100">
+            <div class="card-body">
+                <div class="text-muted small">{% trans "Quantity Reduced" %}</div>
+                <div class="fs-4 fw-semibold text-danger">{{ summary.decreased_quantity|floatformat:2|intcomma }}</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-xl-3">
+        <div class="card shadow-sm border-0 h-100">
+            <div class="card-body">
+                <div class="text-muted small">{% trans "Net Quantity Change" %}</div>
+                <div class="fs-4 fw-semibold">{{ summary.net_quantity|floatformat:2|intcomma }}</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-xl-3">
+        <div class="card shadow-sm border-0 h-100">
+            <div class="card-body">
+                <div class="text-muted small">{% trans "Net Cost Impact" %}</div>
+                <div class="fs-4 fw-semibold">{{ summary.net_value|floatformat:2|intcomma }}</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<form method="get" class="card shadow-sm border-0 mb-4 no-print">
+    <div class="card-body">
+        <div class="row g-3 align-items-end">
+            <div class="col-12 col-md-4">
+                <label for="filter-q" class="form-label">{% trans "Item or Reference" %}</label>
+                <input id="filter-q" type="search" name="q" value="{{ filters.q }}" class="form-control" placeholder="{% trans 'Search by name, code, barcode, or reference' %}">
+            </div>
+            <div class="col-6 col-md-3">
+                <label for="date-from" class="form-label">{% trans "From" %}</label>
+                <input id="date-from" type="date" name="date_from" value="{{ filters.date_from }}" class="form-control">
+            </div>
+            <div class="col-6 col-md-3">
+                <label for="date-to" class="form-label">{% trans "To" %}</label>
+                <input id="date-to" type="date" name="date_to" value="{{ filters.date_to }}" class="form-control">
+            </div>
+            <div class="col-12 col-md-2 d-flex gap-2">
+                <button type="submit" class="btn btn-primary flex-grow-1">
+                    <i class="bi bi-funnel"></i> {% trans "Filter" %}
+                </button>
+                <a href="{% url 'cost_adjustment_history' %}" class="btn btn-outline-secondary" aria-label="{% trans 'Clear filters' %}">
+                    <i class="bi bi-x-lg"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+</form>
+<div class="export-toolbar no-print d-flex flex-wrap gap-2 mb-3">
+    <button type="button" class="btn btn-outline-primary" data-print-document>
+        <i class="bi bi-printer"></i>
+        {% trans "Print" %}
+    </button>
+    {% if report_xlsx_url %}
+        <a class="btn btn-outline-success" href="{{ report_xlsx_url }}">
+            <i class="bi bi-file-earmark-excel"></i>
+            {% trans "Export to XLSX" %}
+        </a>
+    {% endif %}
+    <button type="button" class="btn btn-outline-danger" data-print-document>
+        <i class="bi bi-file-earmark-pdf"></i>
+        {% trans "Print / Save as PDF" %}
+    </button>
+</div>
+
+<div class="card shadow-sm border-0">
+    <div class="card-header bg-transparent fw-semibold">
+        {% trans "Adjustment Entries" %}
+        <span class="text-muted fw-normal">({{ rows|length }})</span>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>{% trans "Date & Time" %}</th>
+                        <th>{% trans "Reference" %}</th>
+                        <th>{% trans "Item" %}</th>
+                        <th>{% trans "Direction" %}</th>
+                        <th>{% trans "Quantity Change" %}</th>
+                        <th>{% trans "Before" %}</th>
+                        <th>{% trans "After" %}</th>
+                        <th>{% trans "Unit Cost" %}</th>
+                        <th>{% trans "Cost Impact" %}</th>
+                        <th>{% trans "Notes" %}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in rows %}
+                        <tr>
+                            <td class="text-nowrap">{{ row.movement.movement_date|date:"d M Y H:i" }}</td>
+                            <td>{{ row.movement.reference_no|default:"—" }}</td>
+                            <td>
+                                <div class="fw-semibold">{{ row.movement.product.name }}</div>
+                                <small class="text-muted">{{ row.movement.product.product_code }}</small>
+                            </td>
+                            <td>
+                                {% if row.difference > 0 %}
+                                    <span class="badge bg-success-subtle text-success">{% trans "Increase" %}</span>
+                                {% else %}
+                                    <span class="badge bg-danger-subtle text-danger">{% trans "Decrease" %}</span>
+                                {% endif %}
+                            </td>
+                            <td class="{% if row.difference > 0 %}text-success{% else %}text-danger{% endif %}">
+                                {% if row.difference > 0 %}+{% endif %}{{ row.difference|floatformat:2|intcomma }}
+                            </td>
+                            <td>{{ row.before_balance|floatformat:2|intcomma }}</td>
+                            <td>{{ row.movement.balance_after|floatformat:2|intcomma }}</td>
+                            <td>
+                                {% if row.movement.unit_cost is None %}
+                                    <span class="text-muted">{% trans "Not recorded" %}</span>
+                                {% else %}
+                                    {{ row.movement.unit_cost|floatformat:2|intcomma }}
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if row.value_impact is None %}
+                                    <span class="text-muted">—</span>
+                                {% else %}
+                                    {{ row.value_impact|floatformat:2|intcomma }}
+                                {% endif %}
+                            </td>
+                            <td>{{ row.movement.notes|default:"—" }}</td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="10" class="text-center text-muted py-4">
+                                {% trans "No adjustment entries match these filters." %}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

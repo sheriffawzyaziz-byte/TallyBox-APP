@@ -1,0 +1,163 @@
+{% extends "layouts/base.html" %}
+{% load humanize i18n static money_formatting %}
+
+{% block content %}
+<div class="report-print-root report-print-root--wide" data-print-root="true">
+{% include "shared/report_print_header.html" %}
+<div class="mb-4 no-print">
+    <h3 class="mb-1">{% trans "Voids & Returns Report" %}</h3>
+    <p class="text-muted mb-1">{{ report_period }}</p>
+    <p class="text-muted mb-0">{% trans "Returned and voided item operations with user, quantity, amount, and time." %}</p>
+    <p class="text-muted small mb-0">{% trans date_basis_note %}</p>
+    <p class="text-muted small mb-0">{% trans "Amounts in EGP" %}</p>
+</div>
+
+{% include "shared/business_date_report_filters.html" %}
+{% include "shared/report_export_toolbar.html" %}
+{% if errors %}
+    <div class="alert alert-danger" role="alert">
+        {% for error in errors %}<div>{% trans error %}</div>{% endfor %}
+    </div>
+{% endif %}
+{% include "shared/report_summary_cards.html" %}
+{% include "shared/report_empty_state.html" %}
+<p class="text-muted small mb-4">
+
+        {% trans "Return line cents use the largest-remainder allocation, so allocated line amounts reconcile to the rounded return components. Voids are control metrics, not revenue adjustments; void net is after allocated discounts." %}
+
+</p>
+
+<div class="card shadow-sm border-0 mb-4">
+    <div class="card-header fw-semibold">{% trans "Activity by cashier" %}</div>
+    <div class="table-responsive report-overflow-wrap"
+         data-horizontal-overflow-cue
+         role="region"
+         aria-label="{% trans 'Voids and returns activity by cashier table' %}">
+        <p class="report-overflow-cue" id="voids-cashier-table-overflow-cue">{% trans "Scroll horizontally to view all columns" %}</p>
+        <table class="table table-hover align-middle mb-0 report-table">
+            <thead class="table-light"><tr>
+                <th scope="col">{% trans "Cashier" %}</th>
+                <th scope="col" class="text-end">{% trans "Return documents" %}</th>
+                <th scope="col" class="text-end">{% trans "Returned lines" %}</th>
+                <th scope="col" class="text-end">{% trans "Voided items" %}</th>
+                <th scope="col" class="text-end">{% trans "Returns total" %}</th>
+                <th scope="col" class="text-end">{% trans "Waste return value (qty / value)" %}</th>
+                <th scope="col" class="text-end">{% trans "Voids net" %}</th>
+            </tr></thead>
+            <tbody>
+                {% for summary in cashier_summaries %}
+                    <tr>
+                        <td>{% if summary.user %}{{ summary.user.get_username }}{% else %}—{% endif %}</td>
+                        <td class="text-end">{{ summary.return_document_count }}</td>
+                        <td class="text-end">{{ summary.returned_line_count }}</td>
+                        <td class="text-end">{{ summary.voided_item_count }}</td>
+                        <td class="text-end">{{ summary.return_total|money_format }}</td>
+                        <td class="text-end">{{ summary.waste_return_quantity|floatformat:2|intcomma }} / {{ summary.waste_return_total|money_format }}</td>
+                        <td class="text-end">{{ summary.void_net|money_format }}</td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="7" class="text-center text-muted py-3">{% trans "No cashier activity for these filters." %}</td></tr>
+                {% endfor %}
+            </tbody>
+            <tfoot>
+                <tr class="report-total-row">
+                    <th scope="row">{% trans "Total" %}</th>
+                    <td class="text-end">{{ totals.return_document_count }}</td>
+                    <td class="text-end">{{ totals.returned_line_count }}</td>
+                    <td class="text-end">{{ totals.voided_item_count }}</td>
+                    <td class="text-end">{{ totals.return_total|money_format }}</td>
+                    <td class="text-end">{{ totals.waste_return_quantity|floatformat:2|intcomma }} / {{ totals.waste_return_total|money_format }}</td>
+                    <td class="text-end">{{ totals.void_net|money_format }}</td>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+</div>
+
+<div class="card shadow-sm border-0">
+    <div class="card-body p-0">
+        <div class="table-responsive report-overflow-wrap"
+             data-horizontal-overflow-cue
+             role="region"
+             aria-label="{% trans 'Voids and returns details table' %}">
+            <p class="report-overflow-cue" id="voids-returns-table-overflow-cue">
+                {% trans "Scroll horizontally to view all columns" %}
+            </p>
+            <table class="table table-hover align-middle mb-0 report-table">
+                <thead class="table-light">
+                    <tr>
+                        <th scope="col">{% trans "Product" %}</th>
+                        <th scope="col">{% trans "Major category" %}</th>
+                        <th scope="col">{% trans "Family category" %}</th>
+                        <th scope="col">{% trans "Type" %}</th>
+                        <th scope="col">{% trans "Branch" %}</th>
+                        <th scope="col">{% trans "Order" %}</th>
+                        <th scope="col">{% trans "Reason" %}</th>
+                        <th scope="col">{% trans "Kitchen status" %}</th>
+                        <th scope="col">{% trans "Waste" %}</th>
+                        <th scope="col">{% trans "User" %}</th>
+                        <th scope="col">{% trans "Item Code" %}</th>
+                        <th scope="col">{% trans "Time" %}</th>
+                        <th scope="col" class="text-end">{% trans "Quantity" %}</th>
+                        <th scope="col" class="text-end">{% trans "Return Net" %}</th>
+                        <th scope="col" class="text-end">{% trans "Return Service" %}</th>
+                        <th scope="col" class="text-end">{% trans "Return Tax" %}</th>
+                        <th scope="col" class="text-end">{% trans "Return Total" %}</th>
+                        <th scope="col" class="text-end">{% trans "Void Net" %}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in rows %}
+                        <tr>
+                            <td>{{ row.product.name }}</td>
+                            <td>
+                                {% if row.product.category %}
+                                    {% if row.product.category.major_category %}{{ row.product.category.major_category.name }}{% else %}{% trans "Unassigned" %}{% endif %}
+                                {% else %}
+                                    {% trans "Unassigned" %}
+                                {% endif %}
+                            </td>
+                            <td>{% if row.product.category %}{{ row.product.category.name_ar }}{% else %}{% trans "Unassigned" %}{% endif %}</td>
+                            <td>
+                                {% if row.type == "Return" %}
+                                    {% trans "Return" %}
+                                {% else %}
+                                    {% trans "Void" %}
+                                {% endif %}
+                            </td>
+                            <td>{{ row.branch.name|default:"—" }}</td>
+                            <td>{{ row.order_number|default:"—" }}</td>
+                            <td>{% if row.reason %}{{ row.reason }}{% if row.reason_details %}: {{ row.reason_details }}{% endif %}{% else %}—{% endif %}</td>
+                            <td>
+                                {% if row.restaurant_void %}
+                                    {% if row.sent_to_kitchen %}{% trans "After sent to kitchen" %}{% if row.kitchen_status %} · {% trans row.kitchen_status|title %}{% endif %}{% else %}{% trans "Before sent to kitchen" %}{% endif %}
+                                {% else %}—{% endif %}
+                            </td>
+                            <td>
+                                {% if row.operation_type == "return" and row.restaurant_return %}
+                                    {% if row.is_waste %}{% trans "Waste" %}{% else %}{% trans "Restocked" %}{% endif %}
+                                {% elif row.restaurant_void %}
+                                    {% if row.is_waste %}{% trans "Waste" %}{% else %}{% trans "Non-waste" %}{% endif %}
+                                {% else %}—{% endif %}
+                            </td>
+                            <td>{% if row.user %}{{ row.user.get_username }}{% else %}—{% endif %}</td>
+                            <td>{{ row.product.product_code }}</td>
+                            <td class="text-nowrap">{{ row.time|date:"d M Y H:i" }}</td>
+                            <td class="text-end">{{ row.quantity|floatformat:2|intcomma }}</td>
+                            <td class="text-end">{% if row.operation_type == "return" %}{{ row.net|money_format }}{% else %}—{% endif %}</td>
+                            <td class="text-end">{% if row.operation_type == "return" %}{{ row.service|money_format }}{% else %}—{% endif %}</td>
+                            <td class="text-end">{% if row.operation_type == "return" %}{{ row.tax|money_format }}{% else %}—{% endif %}</td>
+                            <td class="text-end">{% if row.operation_type == "return" %}{{ row.return_total|money_format }}{% else %}—{% endif %}</td>
+                            <td class="text-end">{% if row.operation_type == "void" %}{{ row.void_net|money_format }}{% else %}—{% endif %}</td>
+                        </tr>
+                    {% empty %}
+                        <tr><td colspan="18" class="text-center text-muted py-4">{% trans "No voids or returns found." %}</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+<script src="{% static 'js/report-table-overflow.js' %}" defer></script>
+</div>
+{% endblock %}

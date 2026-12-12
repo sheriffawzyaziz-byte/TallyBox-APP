@@ -1,0 +1,16 @@
+{% load i18n %}
+<section class="eod-section eod-card">
+    <h2>{% trans "PAYMENTS" %}</h2>
+    {% for row in report.payments %}
+        {% include "finance/end_of_day/_amount_row.html" with label=row.method amount=row.amount_display %}
+        <div class="eod-payment-count">{{ row.count }} {% trans "transaction(s)" %}</div>
+    {% empty %}
+        <div class="eod-amount-row"><span>{% trans "No posted payments" %}</span></div>
+    {% endfor %}
+    {% if report.has_consolidated_totals %}
+        {% include "finance/end_of_day/_amount_row.html" with label="Net payments" amount=report.formatted_figures.net_payments total=True %}
+    {% endif %}
+    {% if report.payment_difference %}
+        {% include "finance/end_of_day/_amount_row.html" with label=report.payment_difference.label amount=report.payment_difference.amount_display %}
+    {% endif %}
+</section>

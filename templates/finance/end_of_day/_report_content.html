@@ -1,0 +1,87 @@
+{% load i18n money_formatting %}
+<main class="eod-report eod-report--{{ layout }}" data-layout="{{ layout }}" data-print-root="true">
+    <nav class="eod-controls no-print" aria-label="{% trans 'Report layout and printing' %}">
+        <a href="?layout=80mm" {% if layout == "80mm" %}aria-current="page"{% endif %}>80mm</a>
+        <a href="?layout=a4" {% if layout == "a4" %}aria-current="page"{% endif %}>A4</a>
+        {% if can_print %}
+            <a class="eod-print-button" href="?layout={{ layout }}&amp;print=1">{% if is_reprint %}{% trans "Reprint" %}{% else %}{% trans "Print / Reprint" %}{% endif %}</a>
+        {% endif %}
+    </nav>
+
+    <div class="alert alert-info no-print">{% trans "Screen fallback. Use the browser print dialog; physical printer connectivity is not verified." %}</div>
+    <div class="alert alert-info no-print" role="note">{% trans "Sales and Payments use the processing till's business date. Activity settled after midnight remains attributed to that business day." %}</div>
+    <div class="alert alert-info no-print">{% trans "Calendar-date activity different from this business date (till-linked): invoices" %} {{ summary.calendar_date_mismatch.invoice_count|default:0 }} / {{ summary.calendar_date_mismatch.invoice_total|default:"0.00"|money_format }}; {% trans "payments" %} {{ summary.calendar_date_mismatch.payment_count|default:0 }} / {{ summary.calendar_date_mismatch.payment_total|default:"0.00"|money_format }}.</div>
+    </div>
+    {% if summary.zero_till_manager_override.used %}
+        <div class="alert alert-warning no-print" role="note">
+            {% trans "Closed with manager override and no tills. Reason:" %} {{ summary.zero_till_manager_override.reason }}
+        </div>
+    {% endif %}
+
+    <div class="no-print">{% include "shared/export_toolbar.html" %}</div>
+
+    {% include "finance/end_of_day/_header.html" %}
+    {% if report.has_consolidated_totals %}
+        <div class="eod-overview">
+            {% include "finance/end_of_day/_sales.html" %}
+            {% include "finance/end_of_day/_payments.html" %}
+        </div>
+        {% include "finance/end_of_day/_cash_reconciliation.html" %}
+        {% include "finance/end_of_day/_exceptions.html" %}
+        {% include "finance/end_of_day/_tills.html" %}
+    {% else %}
+        <p class="eod-historical-note">{% trans "Consolidated totals are unavailable for this historical snapshot." %}</p>
+        {% include "finance/end_of_day/_payments.html" %}
+        {% if report.tills %}
+            {% include "finance/end_of_day/_tills.html" %}
+        {% endif %}
+    {% endif %}
+    {% include "finance/end_of_day/_top_items.html" %}
+    {% include "finance/end_of_day/_signature.html" %}
+
+    <footer class="eod-footer">
+        {% trans "Report" %} #{{ end_of_day.pk }} · {% trans "Day closed" %} · {% trans "Next business day created as READY" %}
+    </footer>
+
+    {% if create_backup_after_print %}
+        <form id="backup-csrf-form" class="no-print" hidden>{% csrf_token %}</form>
+        <div id="backup-status" class="alert alert-info mt-3 no-print" role="status">
+            {% trans "A backup will be created after printing is completed." %}
+        </div>
+        <script>
+        window.addEventListener("load", () => {
+            let backupStarted = false;
+            window.addEventListener("afterprint", async () => {
+                if (backupStarted) return;
+                backupStarted = true;
+                const status = document.getElementById("backup-status");
+                status.textContent = "{% trans 'Creating the end-of-day backup...' %}";
+                try {
+                    const response = await fetch("{% url 'end_of_day_backup' end_of_day.pk %}", {
+                        method: "POST",
+                        headers: {
+                            "X-CSRFToken": document.querySelector(
+                                "#backup-csrf-form [name=csrfmiddlewaretoken]"
+                            ).value,
+                            "X-Requested-With": "XMLHttpRequest"
+                        }
+                    });
+                    const result = await response.json();
+                    if (!response.ok || !result.success) {
+                        throw new Error(result.error || "{% trans 'Backup request failed' %}");
+                    }
+                    status.className = "alert alert-success no-print";
+                    status.textContent = "{% trans 'Backup completed:' %} " + result.filename;
+                } catch (error) {
+                    status.className = "alert alert-danger no-print";
+                    status.textContent = "{% trans 'Backup failed. Contact the system administrator.' %}";
+                    console.error(error);
+                }
+            }, { once: true });
+            window.print();
+        });
+        </script>
+    {% elif auto_print %}
+        <script>window.addEventListener("load", () => window.print());</script>
+    {% endif %}
+</main>

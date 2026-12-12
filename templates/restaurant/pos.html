@@ -1,0 +1,597 @@
+{% extends "restaurant/base.html" %}
+{% load humanize i18n static %}
+
+{% block restaurant_content %}
+<link href="{% static 'css/pages/restaurant-pos.css' %}" rel="stylesheet">
+
+<main class="restaurant-pos">
+    <header class="tb-page-header pos-header">
+        <div>
+            {% if is_adding_to_order %}
+                <h1>Add items to {{ current_order.order_number }}</h1>
+            {% else %}
+                <h1>{% trans "Point of Sale" %}</h1>
+            {% endif %}
+        </div>
+        <nav class="pos-header-actions" aria-label="Restaurant pages">
+            {% if is_adding_to_order %}
+                <a class="tb-button tb-button--secondary" href="{% url 'restaurant:order_detail' current_order.pk %}">
+                    <i class="bi bi-arrow-left"></i> Back to order
+                </a>
+            {% else %}
+                <a class="tb-button tb-button--secondary pos-orders-link"
+                   id="pos-orders-link"
+                   href="{% url 'restaurant:orders' %}"
+                   data-pending-count="{{ pending_qr_order_count }}"
+                   data-pending-url="{{ pending_qr_order_count_url }}"
+                   data-orders-label="{% trans 'Orders' %}">
+                    <i class="bi bi-receipt"></i> {% trans "Orders" %}
+                    <span id="pos-pending-qr-badge"
+                          class="pos-pending-qr-badge"
+                          aria-live="polite"
+                          {% if not pending_qr_order_count %}hidden{% endif %}
+                    >{{ pending_qr_order_count }}</span>
+                </a>
+                {% if "restaurant.manage_tables" in user_authorities or "restaurant.access" in user_authorities %}
+                <a class="tb-button tb-button--secondary" href="{% url 'restaurant:tables' %}">
+                    <i class="bi bi-grid-3x3"></i> {% trans "Tables" %}
+                </a>
+                {% endif %}
+                <a class="tb-button tb-button--secondary"
+                   href="{% url 'cashier_pin_login' %}"
+                   data-switch-cashier>
+                    <i class="bi bi-person"></i> {% trans "Switch cashier" %}
+                </a>
+            {% endif %}
+        </nav>
+    </header>
+
+    {% if not is_adding_to_order and not has_open_till %}
+    <div class="tb-alert tb-alert--warning d-flex flex-wrap align-items-center justify-content-between gap-3" role="alert">
+        <span>
+            {% if can_open_till %}
+                No open till. Open a new till first.
+            {% else %}
+                No open till. You do not have permission to open a till.
+            {% endif %}
+        </span>
+        {% if can_open_till %}
+        <a class="tb-button tb-button--primary pos-open-till-button" href="{% url 'till_management' %}">
+            {% trans "Open till" %}
+        </a>
+        {% endif %}
+    </div>
+    {% endif %}
+
+    <form method="post" id="restaurant-pos-form" class="restaurant-pos__form"
+          {% if is_adding_to_order %}action="{% url 'restaurant:order_add_items' current_order.pk %}"{% endif %}>
+        {% csrf_token %}
+        {{ form.lines_json }}
+        {% if form.non_field_errors %}<div class="tb-alert tb-alert--danger pos-error" role="alert">{{ form.non_field_errors }}</div>{% endif %}
+        <div class="pos-shell">
+            <section class="tb-card pos-panel pos-menu-panel">
+                {% include "restaurant/_pos_menu_picker.html" with picker_mode="pos" %}
+            </section>
+
+            <aside class="tb-card pos-panel pos-cart">
+                <div class="pos-cart-header">
+                    <h2>{% if is_adding_to_order %}Items to add{% else %}{% trans "Current order" %}{% endif %}</h2>
+                    <span class="pos-count" id="pos-item-count">0 items</span>
+                </div>
+                {% if is_adding_to_order %}
+                    <div class="pos-add-order-context">
+                        <strong>{{ current_order.order_number }}</strong>
+                        <span>{{ current_order.get_order_type_display }}</span>
+                        {% if current_order.table_name_snapshot or current_order.table %}
+                            <span>· {% if current_order.table_name_snapshot %}{{ current_order.table_name_snapshot }}{% else %}{{ current_order.table.name }}{% endif %}</span>
+                        {% endif %}
+                        <p class="mb-0 mt-2">Only the items in this basket will be added. Existing order items will not change.</p>
+                    </div>
+                {% else %}
+                <div class="pos-fields">
+                    <div class="pos-customer">
+                        <label for="{{ form.customer.id_for_label }}">Customer (optional)</label>
+                        {{ form.customer }}{{ form.customer.errors }}
+                    </div>
+                    <div class="pos-discount-field">
+                        <label for="{{ form.discount.id_for_label }}">Discount type</label>
+                        {{ form.discount }}{{ form.discount.errors }}
+                    </div>
+                    <div class="pos-order-type">
+                        <label for="{{ form.order_type.id_for_label }}">{{ form.order_type.label }}</label>
+                        {{ form.order_type }}{{ form.order_type.errors }}
+                    </div>
+                    <div id="pos-table-field" class="pos-table-field">
+                        <label for="{{ form.table.id_for_label }}">{{ form.table.label }}</label>
+                        {{ form.table }}{{ form.table.errors }}
+                    </div>
+                    <div id="pos-guest-count-field" class="pos-guest-count-field">
+                        <label for="{{ form.guest_count.id_for_label }}">{{ form.guest_count.label }}</label>
+                        {{ form.guest_count }}{{ form.guest_count.errors }}
+                    </div>
+                    <div id="pos-delivery-field" class="wide" hidden>
+                        <label for="{{ form.delivery_address.id_for_label }}">{{ form.delivery_address.label }}</label>
+                        {{ form.delivery_address }}{{ form.delivery_address.errors }}
+                    </div>
+                    <details class="wide pos-notes">
+                        <summary>Order notes (optional)</summary>
+                        <label for="{{ form.notes.id_for_label }}">{{ form.notes.label }}</label>
+                        {{ form.notes }}{{ form.notes.errors }}
+                    </details>
+                </div>
+                {% endif %}
+                <div id="pos-cart-lines" class="pos-cart-lines" aria-live="polite"></div>
+                <div id="pos-cart-empty" class="pos-cart-empty">{% trans "No items in the order yet." %}</div>
+                <div class="pos-cart-footer">
+                    <div class="pos-cart-actions">
+                        <button id="pos-remove-selected" class="tb-button tb-button--danger" type="button" hidden>Delete selected</button>
+                    </div>
+                    <div class="pos-summary" aria-live="polite" {% if is_adding_to_order %}hidden{% endif %}>
+                        <div class="pos-summary-row">
+                            <span>{% trans "Subtotal" %}</span>
+                            <span><span id="pos-subtotal">0.00</span> {{ currency }}</span>
+                        </div>
+                        <div class="pos-summary-row">
+                            <span>{% trans "Discount" %}</span>
+                            <span><span id="pos-discount">0.00</span> {{ currency }}</span>
+                        </div>
+                        <div class="pos-summary-row">
+                            <span>{% trans "VAT" %}</span>
+                            <span><span id="pos-vat">0.00</span> {{ currency }}</span>
+                        </div>
+                        <div class="pos-summary-row pos-summary-total">
+                            <span>{% trans "Total" %}</span>
+                            <span><span id="pos-total">0.00</span> {{ currency }}</span>
+                        </div>
+                    </div>
+                    <button id="pos-submit" class="tb-button tb-button--primary pos-submit" type="submit" disabled>
+                        {% if is_adding_to_order %}
+                            <i class="bi bi-plus-circle"></i> Add items to order
+                        {% else %}
+                            <i class="bi bi-send"></i> {% trans "Send new items to kitchen" %}
+                        {% endif %}
+                    </button>
+                </div>
+                {% if not is_adding_to_order %}
+                    <p class="pos-help">An order and network print job are created from the menu items' printer assignments. Payment is available after sending.</p>
+                {% endif %}
+            </aside>
+        </div>
+        {% if not is_adding_to_order %}
+        <dialog id="pos-discount-manager-approval"
+                class="tb-dialog pos-manager-dialog"
+                aria-labelledby="pos-discount-manager-title">
+            <h2 id="pos-discount-manager-title">Manager approval</h2>
+            <p>Manager approval is required for discounts outside your role and for Complimentary 100%.</p>
+            <div class="pos-fields">
+                <div>
+                    <label for="{{ form.manager_username.id_for_label }}">Manager username</label>
+                    {{ form.manager_username }}{{ form.manager_username.errors }}
+                </div>
+                <div>
+                    <label for="{{ form.manager_pin.id_for_label }}">Manager PIN</label>
+                    {{ form.manager_pin }}{{ form.manager_pin.errors }}
+                </div>
+            </div>
+            <div class="pos-modifier-dialog-actions">
+                <button class="tb-button tb-button--secondary" type="button" data-close-pos-manager-dialog>Done</button>
+            </div>
+        </dialog>
+        {% endif %}
+    </form>
+</main>
+
+<dialog id="pos-modifier-config"
+        class="tb-dialog pos-modifier-dialog"
+        aria-labelledby="pos-modifier-title">
+    <h2 id="pos-modifier-title"></h2>
+    <div id="pos-modifier-groups"></div>
+    <p id="pos-modifier-error" class="pos-modifier-error" role="alert" hidden></p>
+    <div class="pos-modifier-dialog-actions">
+        <button id="pos-modifier-cancel" class="tb-button tb-button--secondary" type="button">Cancel</button>
+        <button id="pos-modifier-add" class="tb-button tb-button--primary" type="button">Add to order</button>
+    </div>
+</dialog>
+
+{{ pos_menu_data|json_script:"pos-menu-data" }}
+{{ modified_discounts_data|json_script:"pos-discount-data" }}
+<script>
+(() => {
+    const ordersLink = document.getElementById("pos-orders-link");
+    const badge = document.getElementById("pos-pending-qr-badge");
+    if (!ordersLink || !badge) return;
+
+    const pendingUrl = ordersLink.dataset.pendingUrl;
+    const ordersLabel = ordersLink.dataset.ordersLabel;
+    let previousCount = Number(ordersLink.dataset.pendingCount || 0);
+    const baseTitle = document.title;
+
+    const showNotification = (count) => {
+        const existing = document.getElementById("pos-qr-notification");
+        if (existing) existing.remove();
+        const notice = document.createElement("div");
+        notice.id = "pos-qr-notification";
+        notice.className = "pos-qr-notification";
+        notice.setAttribute("role", "alert");
+        notice.setAttribute("aria-live", "assertive");
+        notice.textContent = count === 1
+            ? "1 new QR order waiting for review"
+            : `${count} QR orders waiting for review`;
+        document.body.appendChild(notice);
+        window.setTimeout(() => notice.remove(), 8000);
+    };
+
+    const updateBadge = (count) => {
+        const value = Math.max(0, Number(count) || 0);
+        ordersLink.dataset.pendingCount = String(value);
+        badge.textContent = String(value);
+        badge.hidden = value === 0;
+        badge.setAttribute("aria-label", `${value} QR orders waiting for review`);
+        if (value > 0) {
+            badge.dataset.alert = String(value > previousCount);
+            ordersLink.setAttribute(
+                "aria-label",
+                `Orders: ${value} QR orders waiting for review`,
+            );
+        } else {
+            delete badge.dataset.alert;
+            ordersLink.setAttribute("aria-label", ordersLabel);
+        }
+        document.title = value > 0 ? `(${value}) ${baseTitle}` : baseTitle;
+    };
+
+    const refreshPendingOrders = async () => {
+        try {
+            const response = await fetch(pendingUrl, {
+                credentials: "same-origin",
+                headers: {"Accept": "application/json"},
+            });
+            if (!response.ok) return;
+            const result = await response.json();
+            const nextCount = Number(result.pending_count) || 0;
+            if (nextCount > previousCount) {
+                showNotification(nextCount);
+            }
+            updateBadge(nextCount);
+            previousCount = nextCount;
+            window.setTimeout(() => {
+                delete badge.dataset.alert;
+            }, 7000);
+        } catch (error) {
+            // Keep the last known badge value when the POS is offline.
+        }
+    };
+
+    updateBadge(previousCount);
+    refreshPendingOrders();
+    window.setInterval(refreshPendingOrders, 7000);
+})();
+</script>
+<script>
+(() => {
+    const form = document.getElementById("restaurant-pos-form");
+    const isAddingToOrder = {{ is_adding_to_order|yesno:"true,false" }};
+    const currency = "{{ currency|escapejs }}";
+    const menuCards = [...document.querySelectorAll("[data-menu-item], [data-combo-item]")];
+    const itemData = new Map(JSON.parse(document.getElementById("pos-menu-data").textContent).map(item => [String(item.id), item]));
+    const search = document.getElementById("pos-search");
+    window.createRestaurantMenuPicker({
+        cards: menuCards,
+        search,
+        categoryBar: document.getElementById("pos-categories"),
+        familyCategoryBar: document.getElementById("pos-family-categories"),
+        familySidebar: document.getElementById("pos-family-sidebar"),
+        levelLabel: document.getElementById("pos-level-label"),
+        noResults: document.getElementById("pos-no-results"),
+        colorData: JSON.parse(document.getElementById("pos-color-data").textContent),
+        searchField: document.getElementById("pos-search-field"),
+    });
+    const cartLines = document.getElementById("pos-cart-lines");
+    const subtotalNode = document.getElementById("pos-subtotal");
+    const discountNode = document.getElementById("pos-discount");
+    const vatNode = document.getElementById("pos-vat");
+    const totalNode = document.getElementById("pos-total");
+    const countNode = document.getElementById("pos-item-count");
+    const submitButton = document.getElementById("pos-submit");
+    const discountSelect = document.getElementById("id_discount");
+    const discountPercentages = new Map(
+        (JSON.parse(document.getElementById("pos-discount-data").textContent) || [])
+            .map(discount => [String(discount.id), Number(discount.percentage)]),
+    );
+    const discountApprovalRequirements = new Map(
+        (JSON.parse(document.getElementById("pos-discount-data").textContent) || [])
+            .map(discount => [String(discount.id), discount.requires_manager_approval]),
+    );
+    const discountApproval = document.getElementById("pos-discount-manager-approval");
+    const vatRate = Number("{{ vat_rate|escapejs }}");
+    const vatEnabled = {{ vat_enabled|yesno:"true,false" }};
+    const removeSelectedButton = document.getElementById("pos-remove-selected");
+    const linesInput = document.getElementById("order-lines");
+    const orderType = document.getElementById("id_order_type");
+    const table = document.getElementById("id_table");
+    const guestCountField = document.getElementById("pos-guest-count-field");
+    const deliveryAddress = document.getElementById("id_delivery_address");
+    const modifierOverlay = document.getElementById("pos-modifier-config");
+    const modifierGroups = document.getElementById("pos-modifier-groups");
+    const modifierError = document.getElementById("pos-modifier-error");
+    const cart = new Map();
+    const selectedLines = new Set();
+    let pendingMenuItem = null;
+
+    const formatAmount = value => (Math.round(value * 100) / 100).toFixed(2);
+
+    function updateDiscountApprovalVisibility() {
+        if (!discountApproval || !discountSelect) return;
+        const requiresApproval = discountApprovalRequirements.get(
+            String(discountSelect.value),
+        );
+        if (requiresApproval && !discountApproval.open) {
+            discountApproval.showModal();
+            discountApproval
+                .querySelector('input:not([type="hidden"])')
+                ?.focus();
+        } else if (!requiresApproval && discountApproval.open) {
+            discountApproval.close();
+        }
+    }
+
+    function renderCart() {
+        cartLines.replaceChildren();
+        let subtotal = 0;
+        let count = 0;
+        cart.forEach(line => {
+            const lineTotal = (line.price + line.modifiers.reduce((sum, item) => sum + item.price, 0)) * line.quantity;
+            subtotal += Math.round(lineTotal * 100) / 100;
+            count += line.quantity;
+            const row = document.createElement("div");
+            row.className = "pos-line";
+            const select = document.createElement("input");
+            select.type = "checkbox";
+            select.className = "tb-checkbox pos-line-select";
+            select.checked = selectedLines.has(line.key);
+            select.setAttribute("aria-label", "Select item");
+            select.addEventListener("change", () => {
+                if (select.checked) selectedLines.add(line.key);
+                else selectedLines.delete(line.key);
+                removeSelectedButton.hidden = selectedLines.size === 0;
+            });
+            const main = document.createElement("div");
+            main.className = "pos-line-main";
+            const name = document.createElement("span");
+            name.className = "pos-line-name";
+            name.textContent = line.name;
+            const modifiers = document.createElement("div");
+            modifiers.className = "pos-line-modifiers";
+            modifiers.textContent = line.isCombo
+                ? "Combo"
+                : line.modifiers.map(item => item.name).join(", ")
+                    || `${formatAmount(line.price)} x ${line.quantity}`;
+            const amount = document.createElement("span");
+            amount.className = "pos-line-price";
+            amount.textContent = `${formatAmount(lineTotal)} ${currency}`;
+            main.append(name, amount);
+            const detail = document.createElement("div");
+            detail.className = "pos-line-detail";
+            const controls = document.createElement("div");
+            controls.className = "pos-line-controls";
+            const decrement = document.createElement("button");
+            decrement.type = "button";
+            decrement.className = "tb-button tb-button--secondary";
+            decrement.textContent = "−";
+            decrement.setAttribute("aria-label", "Decrease quantity");
+            decrement.addEventListener("click", () => {
+                line.quantity -= 1;
+                if (line.quantity <= 0) {
+                    cart.delete(line.key);
+                    selectedLines.delete(line.key);
+                }
+
+                renderCart();
+            });
+            const quantity = document.createElement("span");
+            quantity.textContent = line.quantity;
+            const increment = document.createElement("button");
+            increment.type = "button";
+            increment.className = "tb-button tb-button--secondary";
+            increment.textContent = "+";
+            increment.setAttribute("aria-label", "Increase quantity");
+            increment.addEventListener("click", () => { line.quantity += 1; renderCart(); });
+            const remove = document.createElement("button");
+            remove.type = "button";
+            remove.className = "remove tb-button tb-button--ghost";
+            remove.textContent = "×";
+            remove.setAttribute("aria-label", "Remove item");
+            remove.addEventListener("click", () => {
+                cart.delete(line.key);
+                selectedLines.delete(line.key);
+                renderCart();
+            });
+            controls.append(select, decrement, quantity, increment, remove);
+            detail.append(modifiers, controls);
+            row.append(main, detail);
+            cartLines.append(row);
+        });
+        const discountPercent = discountPercentages.get(discountSelect?.value) || 0;
+        const discount = Math.round(subtotal * discountPercent) / 100;
+        const netBeforeVat = subtotal - discount;
+        const vat = vatEnabled
+            ? Math.round(netBeforeVat * vatRate) / 100
+            : 0;
+        const total = netBeforeVat + vat;
+        subtotalNode.textContent = formatAmount(subtotal);
+        discountNode.textContent = formatAmount(discount);
+        vatNode.textContent = formatAmount(vat);
+        totalNode.textContent = formatAmount(total);
+        countNode.textContent = `${count} items`;
+        document.getElementById("pos-cart-empty").hidden = cart.size > 0;
+        submitButton.disabled = cart.size === 0;
+        removeSelectedButton.hidden = selectedLines.size === 0;
+        linesInput.value = JSON.stringify([...cart.values()].map(line => ({
+            quantity: line.quantity,
+            ...(line.comboId
+                ? { combo_id: line.comboId }
+                : {
+                    menu_item_id: line.menuItemId,
+                    modifier_option_ids: line.modifiers.map(item => item.id),
+                }),
+        })));
+    }
+
+    function addItem(card, selectedModifiers = []) {
+        const isCombo = card.hasAttribute("data-combo-item");
+        const key = `${isCombo ? "combo" : "item"}:${card.dataset.id}:${selectedModifiers.map(item => item.id).join(",")}`;
+        const existing = cart.get(key);
+        if (existing) {
+            existing.quantity += 1;
+        } else {
+            cart.set(key, {
+                key,
+                menuItemId: isCombo ? null : Number(card.dataset.id),
+                comboId: isCombo ? Number(card.dataset.comboId) : null,
+                isCombo,
+                name: card.dataset.name,
+                price: Number(card.dataset.price),
+                modifiers: selectedModifiers,
+                quantity: 1,
+            });
+        }
+        renderCart();
+    }
+
+    function openModifierDialog(card) {
+        const item = itemData.get(card.dataset.id);
+        const groups = item.groups.filter(group => group.options.length);
+        if (!groups.length) {
+            addItem(card);
+            return;
+        }
+        pendingMenuItem = card;
+        modifierError.hidden = true;
+        document.getElementById("pos-modifier-title").textContent = card.dataset.name;
+        modifierGroups.replaceChildren();
+        groups.forEach((group, index) => {
+            const fieldset = document.createElement("fieldset");
+            const legend = document.createElement("legend");
+            legend.textContent = `${group.name} (${group.minimum}–${group.maximum})`;
+            fieldset.append(legend);
+            group.options.forEach(option => {
+                const label = document.createElement("label");
+                label.className = "tb-checkbox-label";
+                const input = document.createElement("input");
+                input.type = "checkbox";
+                input.className = "tb-checkbox";
+                input.dataset.groupIndex = index;
+                input.value = option.id;
+                input.dataset.name = option.name;
+                input.dataset.price = option.price;
+                const text = document.createElement("span");
+                text.textContent = `${option.name}${Number(option.price) ? ` (+${formatAmount(Number(option.price))} ${currency})` : ""}`;
+                label.append(input, text);
+                fieldset.append(label);
+            });
+            modifierGroups.append(fieldset);
+        });
+        modifierOverlay.showModal();
+        modifierGroups.querySelector("input")?.focus();
+    }
+
+    document.getElementById("pos-modifier-cancel").addEventListener("click", () => {
+        modifierOverlay.close();
+    });
+    document.getElementById("pos-modifier-add").addEventListener("click", () => {
+        const groups = itemData.get(pendingMenuItem.dataset.id).groups.filter(group => group.options.length);
+        for (const [index, group] of groups.entries()) {
+            const selectedCount = modifierGroups.querySelectorAll(`input[data-group-index="${index}"]:checked`).length;
+            if (selectedCount < group.minimum || selectedCount > group.maximum) {
+                modifierError.textContent = `${group.name}: select ${group.minimum}–${group.maximum}`;
+                modifierError.hidden = false;
+                return;
+            }
+        }
+        const selectedModifiers = [...modifierGroups.querySelectorAll("input:checked")].map(input => ({
+            id: Number(input.value),
+            name: input.dataset.name,
+            price: Number(input.dataset.price),
+        }));
+        addItem(pendingMenuItem, selectedModifiers);
+        modifierOverlay.close();
+        pendingMenuItem = null;
+    });
+    modifierGroups.addEventListener("change", event => {
+        if (event.target.matches("input[type=checkbox]") && event.target.checked) {
+            const maximum = itemData.get(pendingMenuItem.dataset.id).groups[event.target.dataset.groupIndex].maximum;
+            const selected = modifierGroups.querySelectorAll(`input[data-group-index="${event.target.dataset.groupIndex}"]:checked`);
+            if (selected.length > maximum) event.target.checked = false;
+        }
+    });
+    modifierOverlay.addEventListener("click", event => {
+        if (event.target === modifierOverlay) document.getElementById("pos-modifier-cancel").click();
+    });
+    modifierOverlay.addEventListener("close", () => {
+        pendingMenuItem = null;
+    });
+
+    menuCards.forEach(card => card.addEventListener("click", () => {
+        if (card.hasAttribute("data-combo-item")) {
+            addItem(card);
+        } else {
+            openModifierDialog(card);
+        }
+    }));
+    discountSelect?.addEventListener("change", () => {
+        updateDiscountApprovalVisibility();
+        renderCart();
+    });
+    document.querySelectorAll("[data-close-pos-manager-dialog]").forEach(button => {
+        button.addEventListener("click", () => {
+            button.closest("dialog").close();
+        });
+    });
+    removeSelectedButton.addEventListener("click", () => {
+        selectedLines.forEach(key => cart.delete(key));
+        selectedLines.clear();
+        renderCart();
+    });
+    if (orderType) {
+        orderType.addEventListener("change", () => {
+            const dineIn = orderType.value === "dine_in";
+            const delivery = orderType.value === "delivery";
+            document.getElementById("pos-table-field").hidden = !dineIn;
+            guestCountField.hidden = !dineIn;
+            document.getElementById("pos-delivery-field").hidden = !delivery;
+            table.required = dineIn;
+            deliveryAddress.required = delivery;
+        });
+        orderType.dispatchEvent(new Event("change"));
+    }
+    document.querySelectorAll("[data-close-dialog]").forEach(button => {
+        button.addEventListener("click", () => button.closest("dialog").close());
+    });
+    form.addEventListener("submit", event => {
+        if (!cart.size) {
+            event.preventDefault();
+            return;
+        }
+        if (!isAddingToOrder && orderType.value === "dine_in" && !table.value) {
+            event.preventDefault();
+            table.focus();
+        } else if (!isAddingToOrder && orderType.value === "delivery" && !deliveryAddress.value.trim()) {
+            event.preventDefault();
+            deliveryAddress.focus();
+        } else {
+            submitButton.disabled = true;
+        }
+    });
+
+    if (orderType) orderType.dispatchEvent(new Event("change"));
+    renderCart();
+    updateDiscountApprovalVisibility();
+})();
+</script>
+<script>
+document.querySelector("[data-switch-cashier]")?.addEventListener("click", event => {
+    event.preventDefault();
+    window.location.replace(event.currentTarget.href);
+});
+</script>
+{% endblock %}

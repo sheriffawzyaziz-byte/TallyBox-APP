@@ -1,0 +1,46 @@
+{% load humanize %}
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ printer.name }} · {{ ticket.ticket_number }}</title>
+    <style>
+        @page { size: 80mm auto; margin: 3mm; }
+        * { box-sizing: border-box; }
+        body { width: 74mm; margin: 0 auto; color: #111; font: 14px Arial, sans-serif; }
+        h1 { margin: 0 0 8px; font-size: 19px; text-align: center; }
+        .meta { border-bottom: 1px dashed #111; margin-bottom: 8px; padding-bottom: 6px; line-height: 1.6; }
+        .line { border-bottom: 1px dotted #777; padding: 8px 0; }
+        .item { font-size: 17px; font-weight: 700; }
+        .modifier, .notes { margin-top: 3px; }
+        .no-print { margin: 16px auto; text-align: center; }
+        @media screen { body { margin: 20px auto; padding: 10px; box-shadow: 0 1px 8px #aaa; } }
+        @media print { .no-print { display: none !important; } }
+    </style>
+</head>
+<body>
+    <main>
+        <h1>{{ printer.name }}</h1>
+        <div class="meta">
+            <div>Printer IP: {{ printer.ip_address }}</div>
+            <div>Ticket: {{ ticket.ticket_number }}</div>
+            <div>Order: {{ ticket.order.order_number }}</div>
+            <div>{{ ticket.created_at|date:"d M Y H:i" }}</div>
+            {% if ticket.order.table_section_name_snapshot %}<div>Section: {{ ticket.order.table_section_name_snapshot }}</div>{% endif %}
+            {% if ticket.order.table_name_snapshot %}<div>Table: {{ ticket.order.table_name_snapshot }}</div>{% endif %}
+        </div>
+        {% for ticket_item in ticket_items %}
+        <section class="line">
+            <div class="item" dir="auto">{{ ticket_item.quantity|floatformat:2|intcomma }} × {{ ticket_item.order_item.item_name }}</div>
+            {% for modifier in ticket_item.order_item.selected_modifiers.all %}
+                <div class="modifier">+ {{ modifier.option_name }}</div>
+            {% endfor %}
+            {% if ticket_item.order_item.notes %}<div class="notes" dir="auto">{{ ticket_item.order_item.notes }}</div>{% endif %}
+        </section>
+        {% endfor %}
+    </main>
+    <div class="no-print"><button type="button" onclick="window.print()">Print routed ticket</button></div>
+    <script>window.addEventListener("load", () => window.print());</script>
+</body>
+</html>

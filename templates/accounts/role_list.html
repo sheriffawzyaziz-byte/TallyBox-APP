@@ -1,0 +1,61 @@
+{% extends "layouts/base.html" %}
+{% load i18n %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+        <h3 class="mb-1">{% trans "Roles & Authorities" %}</h3>
+        <p class="text-muted mb-0">{% trans "Create a role, then choose the authorities assigned to it." %}</p>
+    </div>
+    <a href="{% url 'role_create' %}" class="btn btn-primary">
+        <i class="bi bi-plus-lg"></i> {% trans "Create Role" %}
+    </a>
+</div>
+
+<div class="card shadow-sm border-0">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>{% trans "Name" %}</th>
+                        <th>{% trans "Code" %}</th>
+                        <th class="text-end">{% trans "Authorities" %}</th>
+                        <th>{% trans "Actions" %}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for role in roles %}
+                    <tr>
+                        <td>
+                            {% if role.code == "casher" or role.code == "cashier" %}
+                                {% trans "Cashier" %}
+                            {% elif role.code == "owner" %}
+                                {% trans "Owner" %}
+                            {% elif role.code == "accountant" %}
+                                {% trans "Accountant" %}
+                            {% elif role.code == "manager" %}
+                                {% trans "Manager" %}
+                            {% elif role.code == "admin" %}
+                                {% trans "Admin" %}
+                            {% else %}
+                                {{ role.display_name_en }}
+                            {% endif %}
+                        </td>
+                        <td><code>{{ role.code }}</code></td>
+                        <td class="text-end">{{ role.authority_count }}</td>
+                        <td>
+                            <a href="{% url 'role_edit' role.pk %}" class="btn btn-sm btn-outline-primary">
+                                <i class="bi bi-pencil-square"></i> {% trans "Edit" %}
+                            </a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="4" class="text-center text-muted py-4">{% trans "No roles have been created." %}</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

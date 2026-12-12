@@ -1,0 +1,53 @@
+{% extends "restaurant/base.html" %}
+
+{% block restaurant_content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2>Modifiers</h2>
+        <p class="text-muted mb-0">Configure modifier groups and options, then assign groups to menu items in Products.</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a class="btn btn-outline-primary" href="{% url 'restaurant:modifier_group_create' %}">Add modifier group</a>
+        <a class="btn btn-primary" href="{% url 'restaurant:modifier_option_create' %}">Add modifier option</a>
+    </div>
+</div>
+
+<div class="card">
+    <div class="list-group list-group-flush">
+        {% for group in modifier_groups %}
+            <section class="list-group-item">
+                <div class="d-flex justify-content-between align-items-start gap-3">
+                    <div>
+                        <h3 class="h5 mb-1">{{ group.name }}</h3>
+                        <div class="small text-muted">Select {{ group.minimum_selections }} to {{ group.maximum_selections }} option(s)</div>
+                    </div>
+                    <div class="d-flex align-items-center gap-2">
+                        {% if not group.is_active %}<span class="badge text-bg-secondary">Inactive</span>{% endif %}
+                        <a class="btn btn-sm btn-outline-primary" href="{% url 'restaurant:modifier_group_edit' group.pk %}">Edit group</a>
+                    </div>
+                </div>
+                <div class="mt-2">
+                    {% for option in group.options.all %}
+                        <span class="d-inline-flex align-items-center gap-1 me-2 mb-1">
+                            <span class="badge text-bg-light">{{ option.name }} (+{{ option.price_delta }}){% if not option.is_active %} · Inactive{% endif %}</span>
+                            <a class="btn btn-sm btn-outline-secondary" href="{% url 'restaurant:modifier_option_edit' option.pk %}">Edit</a>
+                        </span>
+                    {% empty %}
+                        <span class="small text-muted">No options yet.</span>
+                    {% endfor %}
+                </div>
+                <div class="small mt-2">
+                    <strong>Assigned products:</strong>
+                    {% for menu_item in group.menu_items.all %}
+                        <span dir="auto">{{ menu_item.product.name }}{% if not forloop.last %}, {% endif %}</span>
+                    {% empty %}
+                        <span class="text-muted">Not assigned to any menu item.</span>
+                    {% endfor %}
+                </div>
+            </section>
+        {% empty %}
+            <div class="list-group-item text-muted">No modifier groups configured.</div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

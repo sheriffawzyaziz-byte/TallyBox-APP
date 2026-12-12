@@ -1,0 +1,96 @@
+{% extends "restaurant/base.html" %}
+{% load humanize i18n %}
+
+{% block restaurant_content %}
+<div class="ops-screen ops-return-confirmation">
+<header class="tb-page-header ops-page-header d-print-none">
+    <div>
+        <h1>{% trans "Return recorded" %}</h1>
+        <p class="ops-page-header__subtitle">{% trans "Credit note" %} {{ return_document.return_number }} · {% trans "Order" %} {{ return_document.order.order_number }}</p>
+    </div>
+    <div class="ops-page-header__actions">
+        <button class="tb-button tb-button--primary" type="button" onclick="window.print()">{% trans "Print credit note" %}</button>
+        <a class="tb-button tb-button--secondary" href="{% url 'restaurant:order_detail' return_document.order_id %}">{% trans "Back to order" %}</a>
+    </div>
+</header>
+
+<section class="card tb-card ops-return-document">
+    <div class="card-body tb-card__body">
+        <div class="ops-return-confirmation-state d-print-none">
+            <span class="tb-badge tb-badge--success">{% trans "Return recorded" %}</span>
+        </div>
+        <div class="ops-return-document-head">
+            <div>
+                <h1 class="h3">{% trans "CREDIT NOTE" %}</h1>
+                <div class="fw-semibold">{{ return_document.return_number }}</div>
+                <div>{{ return_document.created_at|date:"d M Y H:i" }}</div>
+            </div>
+            <div>
+                <div><strong>{% trans "Order" %}:</strong> {{ return_document.order.order_number }}</div>
+                <div>{% trans "Refund method" %}: {% trans return_document.get_refund_method_display %}</div>
+                {% if return_document.cash_refund_amount %}
+                    <div>{% trans "Cash paid from till" %}: {{ return_document.cash_refund_amount|floatformat:2|intcomma }} {{ currency }}</div>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="ops-return-reason"><strong>{% trans "Reason" %}:</strong> {{ return_document.reason }}</div>
+        {% if return_document.note %}
+            <div class="mb-3"><strong>{% trans "Note" %}:</strong> {{ return_document.note }}</div>
+        {% endif %}
+        <div class="ops-table-wrap ops-return-confirmation-table">
+            <table class="table tb-table align-middle">
+                <thead><tr><th>{% trans "Item" %}</th><th>{% trans "Quantity" %}</th><th>{% trans "Disposition" %}</th><th class="text-end">{% trans "Subtotal" %}</th><th class="text-end">{% trans "Discount" %}</th><th class="text-end">{% trans "Service" %}</th><th class="text-end">{% trans "Tax" %}</th><th class="text-end">{% trans "Refund" %}</th></tr></thead>
+                <tbody>
+                    {% for line in return_document.lines.all %}
+                        <tr>
+                            <td dir="auto">{{ line.item_name }}</td>
+                            <td class="tb-numeric">{{ line.quantity }}</td>
+                            <td>{% trans line.get_disposition_display %}</td>
+                            <td class="tb-numeric">{{ line.subtotal_amount|floatformat:2|intcomma }}</td>
+                            <td class="tb-numeric">{{ line.discount_amount|floatformat:2|intcomma }}</td>
+                            <td class="tb-numeric">{{ line.service_charge_amount|floatformat:2|intcomma }}</td>
+                            <td class="tb-numeric">{{ line.tax_amount|floatformat:2|intcomma }}</td>
+                            <td class="tb-numeric">{{ line.refund_amount|floatformat:2|intcomma }} {{ currency }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+                <tfoot>
+                    <tr><th colspan="7" class="text-end">{% trans "Return subtotal" %}</th><th class="tb-numeric">{{ return_document.subtotal|floatformat:2|intcomma }}</th></tr>
+                    <tr><th colspan="7" class="text-end">{% trans "Service charge" %}</th><th class="tb-numeric">{{ return_document.service_charge|floatformat:2|intcomma }}</th></tr>
+                    <tr><th colspan="7" class="text-end">{% trans "Tax" %}</th><th class="tb-numeric">{{ return_document.tax|floatformat:2|intcomma }}</th></tr>
+                    <tr class="fw-bold"><th colspan="7" class="text-end">{% trans "Total refund" %}</th><th class="text-end ops-return-document-total">{{ return_document.total_amount|floatformat:2|intcomma }} {{ currency }}</th></tr>
+                </tfoot>
+            </table>
+        </div>
+        <div class="small text-muted">
+            {% trans "Recorded by" %} {{ return_document.created_by.get_username|default:"System" }}.
+            {% if return_document.approved_by %}{% trans "Approved by" %} {{ return_document.approved_by.get_username }}.{% endif %}
+        </div>
+    </div>
+</section>
+</div>
+
+<style>
+    @media print {
+        html, body, .restaurant-app, .ops-return-document {
+            background: #fff !important;
+            color: #111 !important;
+        }
+        .card { border: 0 !important; }
+        .card-body { padding: 0 !important; }
+        .ops-return-document :is(h1, h2, h3, p, div, span, td, th) {
+            color: #111 !important;
+        }
+        .ops-return-document .tb-table :is(td, th) {
+            background: #fff !important;
+            border-color: #777 !important;
+        }
+        .ops-return-reason {
+            background: #fff !important;
+            border-inline-start-color: #111 !important;
+        }
+        main, .container, .container-fluid { max-width: none !important; width: 100% !important; }
+    }
+</style>
+{% endblock %}

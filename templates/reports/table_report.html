@@ -1,0 +1,69 @@
+{% extends "layouts/base.html" %}
+{% load static %}
+
+{% block content %}
+<div class="report-print-root" data-print-root="true">
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-3 no-print">
+    <div>
+        <h3 class="mb-1 report-screen-title">{{ title }}</h3>
+        <p class="text-muted mb-0">{{ report_period }}</p>
+        {% if report_amounts_currency %}
+            <p class="text-muted small mb-0">Amounts in EGP</p>
+        {% endif %}
+    </div>
+</div>
+{% include "shared/report_print_header.html" %}
+{% if show_business_date_filters %}
+    {% include "shared/business_date_report_filters.html" %}
+{% elif show_filters %}
+    {% include "reports/filter_form.html" %}
+{% endif %}
+{% if not show_business_date_filters and report_active_filters %}
+<div class="tb-chips mb-3 no-print" role="group" aria-label="Active filters">
+    {% for label,value in report_active_filters %}
+        <span class="tb-chip">{{ label }}: {{ value }}</span>
+    {% endfor %}
+</div>
+{% endif %}
+{% include "shared/report_export_toolbar.html" %}
+{% if errors %}
+    <div class="alert alert-danger" role="alert">
+        {% for error in errors %}<div>{{ error }}</div>{% endfor %}
+    </div>
+{% endif %}
+{% include "shared/report_summary_cards.html" %}
+{% include "shared/report_empty_state.html" %}
+{% if table_rows or report_total_row %}
+<div class="card shadow-sm border-0">
+    <div class="card-body p-0">
+        <div class="table-responsive{% if show_business_date_filters %} report-overflow-wrap{% endif %}"
+             {% if show_business_date_filters %}data-horizontal-overflow-cue role="region" aria-label="{{ title }} table"{% endif %}>
+            {% if show_business_date_filters %}
+                <p class="report-overflow-cue" id="report-table-overflow-cue">Scroll horizontally to view all columns</p>
+            {% endif %}
+            <table class="table table-hover align-middle mb-0 report-table">
+                <thead class="table-light">
+                    <tr>{% for column in table_columns %}<th scope="col">{{ column }}</th>{% endfor %}</tr>
+                </thead>
+                <tbody>
+                    {% for row in table_rows %}
+                        <tr>{% for cell in row %}<td>{{ cell|default_if_none:"—" }}</td>{% endfor %}</tr>
+                    {% empty %}
+                        {% if not report_empty_state %}
+                            <tr><td class="text-center text-muted py-4" colspan="{{ table_columns|length }}">No report data found.</td></tr>
+                        {% endif %}
+                    {% endfor %}
+                </tbody>
+                {% if report_total_row %}
+                    <tfoot><tr class="report-total-row">{% for cell in report_total_row %}{% if forloop.first %}<th scope="row">{{ cell|default_if_none:"—" }}</th>{% else %}<td>{{ cell|default_if_none:"—" }}</td>{% endif %}{% endfor %}</tr></tfoot>
+                {% endif %}
+            </table>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% if show_business_date_filters %}
+    <script src="{% static 'js/report-table-overflow.js' %}" defer></script>
+{% endif %}
+</div>
+{% endblock %}

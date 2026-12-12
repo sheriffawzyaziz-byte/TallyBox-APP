@@ -1,0 +1,159 @@
+{% extends "restaurant/base.html" %}
+{% load i18n %}
+
+{% block restaurant_content %}
+<div class="ops-screen ops-orders">
+    <header class="tb-page-header ops-page-header">
+        <div>
+            <h1>Restaurant orders</h1>
+            <p class="ops-page-header__subtitle">Recent orders for the active branch.</p>
+        </div>
+        <div class="ops-page-header__actions">
+            <span class="tb-chip">{{ total_orders }} matching orders</span>
+            {% if "restaurant.manage_orders" in user_authorities %}
+                <a class="tb-button tb-button--primary ops-orders-header-button" href="{% url 'restaurant:pos' %}">{% trans "POS" %}</a>
+            {% endif %}
+            {% if "restaurant.access" in user_authorities or "restaurant.manage_tables" in user_authorities %}
+                <a class="tb-button ops-orders-header-button ops-orders-header-button--tables" href="{% url 'restaurant:tables' %}">{% trans "Tables" %}</a>
+            {% endif %}
+        </div>
+    </header>
+
+    <section class="tb-card ops-card ops-filter-card no-print" aria-label="Order filters">
+        <div class="tb-card__body">
+            <form method="get" class="ops-filter-form">
+                <div class="ops-filter-field ops-filter-field--search">
+                    <label for="order-search">Search by name or order</label>
+                    <input class="form-control" id="order-search" name="q"
+                           value="{{ search_query }}" placeholder="Customer name or order number">
+                </div>
+                <div class="ops-filter-field">
+                    <label for="order-start-date">From</label>
+                    <input class="form-control" type="date" id="order-start-date" name="start_date" value="{{ start_date }}">
+                </div>
+                <div class="ops-filter-field">
+                    <label for="order-end-date">To</label>
+                    <input class="form-control" type="date" id="order-end-date" name="end_date" value="{{ end_date }}">
+                </div>
+                <div class="ops-filter-field">
+                    <label for="order-type">Type</label>
+                    <select class="form-select" id="order-type" name="order_type">
+                        <option value="">All types</option>
+                        {% for order_type, label in order_type_choices %}
+                            <option value="{{ order_type }}"{% if order_type_value == order_type %} selected{% endif %}>{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="ops-filter-field">
+                    <label for="order-status">Status</label>
+                    <select class="form-select" id="order-status" name="status">
+                        <option value="">All statuses</option>
+                        {% for status, label in order_status_choices %}
+                            <option value="{{ status }}"{% if status_value == status %} selected{% endif %}>{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="ops-filter-actions">
+                    <button class="tb-button tb-button--primary" type="submit">Filter</button>
+                    <a class="tb-button tb-button--secondary" href="{% url 'restaurant:orders' %}">Clear</a>
+                    <a class="tb-button tb-button--secondary"
+                       href="{% url 'restaurant:order_export_excel' %}?q={{ search_query|urlencode }}&amp;order_type={{ order_type_value|urlencode }}&amp;status={{ status_value|urlencode }}&amp;start_date={{ start_date|urlencode }}&amp;end_date={{ end_date|urlencode }}">Excel</a>
+                    <a class="tb-button tb-button--secondary" target="_blank" rel="noopener"
+                       title="Choose Save as PDF in the print dialog"
+                       href="{% url 'restaurant:order_export_pdf' %}?q={{ search_query|urlencode }}&amp;order_type={{ order_type_value|urlencode }}&amp;status={{ status_value|urlencode }}&amp;start_date={{ start_date|urlencode }}&amp;end_date={{ end_date|urlencode }}">PDF</a>
+                </div>
+                <div class="ops-filter-presets">
+                    <span class="ops-filter-presets__label">Quick date filters</span>
+                    <button class="tb-button tb-button--secondary" type="submit" name="period" value="today">Today</button>
+                    <button class="tb-button tb-button--secondary" type="submit" name="period" value="yesterday">Yesterday</button>
+                    <button class="tb-button tb-button--secondary" type="submit" name="period" value="this_week">This Week</button>
+                    <button class="tb-button tb-button--secondary" type="submit" name="period" value="last_week">Last Week</button>
+                    <button class="tb-button tb-button--secondary" type="submit" name="period" value="this_month">This Month</button>
+                    <button class="tb-button tb-button--secondary" type="submit" name="period" value="last_month">Last Month</button>
+                </div>
+            </form>
+            {% if filter_error %}
+                <div class="tb-alert tb-alert--danger mt-3" role="alert">{{ filter_error }}</div>
+            {% endif %}
+            {% if total_orders > 100 %}
+                <p class="ops-notice mt-3 mb-0">Showing the 100 most recent matching orders. Excel and PDF exports include all matching orders.</p>
+            {% endif %}
+        </div>
+    </section>
+
+    <section class="tb-card ops-card" aria-label="Matching restaurant orders">
+        <div class="ops-table-wrap ops-orders-table-wrap">
+            <table class="tb-table ops-orders-table">
+                <thead>
+                    <tr>
+                        <th>Order</th>
+                        <th>Customer</th>
+                        <th>Type</th>
+                        <th>Table</th>
+                        <th>Status</th>
+                        <th>Created</th>
+                        <th class="tb-numeric">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for order in orders %}
+                        <tr>
+                            <td class="ops-order-number">
+                                {{ order.order_number }}
+                                {% if order.source == "qr" %}
+                                    <span class="tb-badge tb-badge--warning">
+                                        {% if order.status == "draft" %}
+                                            {% trans "QR order · Pending review" %}
+                                        {% else %}
+                                            {% trans "QR order" %}
+                                        {% endif %}
+                                    </span>
+                                {% endif %}
+                            </td>
+                            <td class="ops-customer">
+                                {% if order.customer_name %}
+                                    {{ order.customer_name }}
+                                {% elif order.customer %}
+                                    {{ order.customer.name }}
+                                {% else %}
+                                    Walk-in
+                                {% endif %}
+                            </td>
+                            <td>{{ order.get_order_type_display }}</td>
+                            <td>
+                                {% if order.table_name_snapshot %}
+                                    {{ order.table_name_snapshot }}
+                                {% elif order.table %}
+                                    {{ order.table.name }}
+                                {% else %}
+                                    —
+                                {% endif %}
+                            </td>
+                            <td>
+                                <div class="ops-status-stack">
+                                    <span class="tb-badge {% if order.lifecycle_status_for_display == 'paid' %}tb-badge--success{% elif order.lifecycle_status_for_display == 'partially_returned' %}tb-badge--warning{% elif order.lifecycle_status_for_display == 'voided' or order.lifecycle_status_for_display == 'returned' %}tb-badge--danger{% endif %}">
+                                        {{ order.lifecycle_status_label_for_display }}
+                                    </span>
+                                    <span class="tb-badge {% if order.status == 'ready' or order.status == 'completed' %}tb-badge--success{% elif order.status == 'preparing' or order.status == 'sent' %}tb-badge--warning{% elif order.status == 'cancelled' or order.status == 'voided' %}tb-badge--danger{% endif %}">
+                                        {{ order.get_status_display }}
+                                    </span>
+                                </div>
+                            </td>
+                            <td>{{ order.created_at|date:"d M Y H:i" }}</td>
+                            <td>
+                                <div class="ops-row-actions">
+                                    <a class="tb-button tb-button--secondary"
+                                       href="{% url 'restaurant:order_detail' order.pk %}"
+                                       aria-label="Open order {{ order.order_number }}">Open</a>
+                                </div>
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr><td class="ops-empty-state" colspan="7">No orders have been created yet.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+</div>
+{% endblock %}

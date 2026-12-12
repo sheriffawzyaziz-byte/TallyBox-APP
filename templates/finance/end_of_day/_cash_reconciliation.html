@@ -1,0 +1,7 @@
+{% load i18n %}
+<section class="eod-section eod-section--reconciliation">
+    <h2>{% trans "CASH RECONCILIATION" %}</h2>
+    {% for row in report.cash_reconciliation.lines %}
+        {% include "finance/end_of_day/_amount_row.html" with label=row.label amount=row.amount_display total=row.total %}
+    {% endfor %}
+</section>

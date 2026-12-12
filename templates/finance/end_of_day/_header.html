@@ -1,0 +1,13 @@
+{% load i18n %}
+<header class="eod-header eod-section">
+    <div>{{ report_company_name }}</div>
+    <div>{{ report.branch_name }} ({{ report.branch_reference }})</div>
+    <h1>{% trans "END OF DAY REPORT" %}</h1>
+    <div class="eod-header-row"><span>{% trans "Business date" %}</span><strong>{{ report.business_date|date:"d M Y" }}</strong></div>
+    <div class="eod-header-row"><span>{% trans "Period" %}</span><strong>{% if report.period_start %}{{ report.period_start|date:"d M Y H:i" }} – {{ report.period_end|date:"d M Y H:i" }}{% else %}—{% endif %}</strong></div>
+    <div class="eod-header-row"><span>{% trans "Report #" %}</span><strong>{{ report.report_number }}</strong></div>
+    <div class="eod-header-row"><span>{% trans "Closed by" %}</span><strong>{{ report.closed_by }} · {{ report.closed_at|date:"d M Y H:i" }}</strong></div>
+    <div class="eod-header-row"><span>{% trans "Amounts in" %}</span><strong>{{ report_currency }}</strong></div>
+    <div class="eod-header-row"><span>{% trans "Printed" %}</span><strong>{{ printed_at|date:"d M Y H:i" }} {% trans "by" %} {{ printed_by }}</strong></div>
+    {% if is_reprint %}<strong class="eod-reprint">{% trans "REPRINT" %}</strong>{% endif %}
+</header>

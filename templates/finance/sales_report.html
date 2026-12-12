@@ -1,0 +1,110 @@
+{% extends "layouts/base.html" %}
+{% load humanize i18n static money_formatting %}
+
+{% block content %}
+<div class="report-print-root report-print-root--wide" data-print-root="true">
+<span class="d-none">Voids &amp; Returns Report</span>
+{% include "shared/report_print_header.html" %}
+<div class="mb-4 no-print">
+    <h3 class="mb-1">
+        {% trans "Sales Report" %}
+    </h3>
+    <p class="text-muted mb-1">{{ report_period }}</p>
+    <p class="text-muted mb-0">
+
+            {% trans "Summary of posted, uncancelled sales. Returns and voids are separate control totals." %}
+
+    </p>
+    <p class="text-muted small mb-0">{% trans date_basis_note %}</p>
+    <p class="text-muted small mb-0">{% trans "Amounts in EGP" %}</p>
+    <a class="btn btn-outline-secondary btn-sm" href="{% url 'voids_returns_report' %}" style="min-height:44px">
+        {% trans "Voids & Returns Report" %}
+    </a>
+</div>
+{% include "shared/business_date_report_filters.html" %}
+{% include "shared/report_export_toolbar.html" %}
+{% if errors %}
+    <div class="alert alert-danger" role="alert">
+        {% for error in errors %}<div>{% trans error %}</div>{% endfor %}
+    </div>
+{% endif %}
+{% include "shared/report_summary_cards.html" %}
+{% include "shared/report_daily_trend.html" %}
+{% include "shared/report_empty_state.html" %}
+
+<div class="card shadow-sm border-0">
+    <div class="card-body p-0">
+        <div class="table-responsive report-overflow-wrap"
+             data-horizontal-overflow-cue
+             role="region"
+             aria-label="{% trans 'Sales totals table' %}">
+            <p class="report-overflow-cue" id="sales-report-table-overflow-cue">
+                {% trans "Scroll horizontally to view all columns" %}
+            </p>
+            <table class="table table-hover align-middle mb-0 report-table">
+                <thead class="table-light">
+                    <tr>
+                        <th scope="col">{% trans "Gross Sales" %}</th>
+                        <th scope="col">{% trans "Discount Amount" %}</th>
+                        <th scope="col">{% trans "Comps" %}</th>
+                        <th scope="col">{% trans "Net Sales" %}</th>
+                        <th scope="col">{% trans "Service" %}</th>
+                        <th scope="col">{% trans "Tax" %}</th>
+                        <th scope="col">{% trans "Total with tax" %}</th>
+                        <th scope="col">{% trans "Net before returns" %}</th>
+                        <th scope="col">{% trans "Order Count" %}</th>
+                        <th scope="col">{% trans "Average Order" %}</th>
+                        {% if can_view_costs %}<th scope="col">{% trans "Cost" %}</th>{% endif %}
+                        <th scope="col">{% trans "Return Net" %}</th>
+                        <th scope="col">{% trans "Return Service" %}</th>
+                        <th scope="col">{% trans "Return Tax" %}</th>
+                        <th scope="col">{% trans "Return Total" %}</th>
+                        <th scope="col">{% trans "Returned quantity" %}</th>
+                        <th scope="col">{% trans "Void Net" %}</th>
+                        <th scope="col">{% trans "Voided quantity" %}</th>
+                        {% if can_view_costs %}<th scope="col">{% trans "Profit" %}</th>{% endif %}
+                    </tr>
+                </thead>
+                <tfoot>
+                    <tr class="report-total-row">
+                        <td>{{ report.gross_sales|money_format }}</td>
+                        <td>{{ report.discount_amount|money_format }}</td>
+                        <td>{{ report.comp_amount|money_format }}</td>
+                        <td>{{ report.net_sales|money_format }}</td>
+                        <td>{{ report.charge_amount|money_format }}</td>
+                        <td>{{ report.taxes|money_format }}</td>
+                        <td>{{ report.net_sales_with_tax|money_format }}</td>
+                        <td>{{ report.net_sales_before_returns|money_format }}</td>
+                        <td>{{ report.order_count }}</td>
+                        <td>{{ report.average_order|money_format }}</td>
+                        {% if can_view_costs %}<td>{{ report.cost|money_format }}</td>{% endif %}
+                        <td>{{ report.return_net|money_format }}</td>
+                        <td>{{ report.return_service|money_format }}</td>
+                        <td>{{ report.return_tax|money_format }}</td>
+                        <td>{{ report.return_total|money_format }}</td>
+                        <td>{{ report.return_quantity|floatformat:2|intcomma }}</td>
+                        <td>{{ report.void_amount|money_format }}</td>
+                        <td>{{ report.void_quantity|floatformat:2|intcomma }}</td>
+                        {% if can_view_costs %}
+                            <td class="fw-semibold">
+
+                                    {% trans "N/A (no cost data)" %}
+
+                            </td>
+                        {% endif %}
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    </div>
+</div>
+<script src="{% static 'js/report-table-overflow.js' %}" defer></script>
+{% if can_view_costs and not report.cost_coverage_complete %}
+    <p class="text-muted small mt-2">
+
+            {% trans "Cost coverage is incomplete: at least one sold item has no purchase-price cost data. Profit is unavailable." %}
+
+    </p>
+{% endif %}
+</div>
+{% endblock %}

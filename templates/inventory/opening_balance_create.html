@@ -1,0 +1,77 @@
+{% extends "layouts/base.html" %}
+{% load i18n %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+        <h3 class="mb-1">{% trans "Approved opening balance" %}</h3>
+        <p class="text-muted mb-0">
+            {% trans "This records the documented starting quantity and cost, approves the opening count, and creates its ledger movement." %}
+        </p>
+    </div>
+    <a href="{% url 'inventory' %}" class="btn btn-outline-secondary" style="min-height:44px">
+        {% trans "Movement History" %}
+    </a>
+</div>
+
+{% if messages %}
+    {% for message in messages %}
+        <div class="alert alert-{{ message.tags|default:'info' }}" role="status">{{ message }}</div>
+    {% endfor %}
+{% endif %}
+
+<div class="card shadow-sm border-0 mb-4">
+    <div class="card-body">
+        <form method="post">
+            {% csrf_token %}
+            {% if form.non_field_errors %}
+                <div class="alert alert-danger" role="alert">{{ form.non_field_errors }}</div>
+            {% endif %}
+            {{ form.as_p }}
+            <button type="submit" class="btn btn-primary" style="min-height:44px">
+                {% trans "Approve and record opening balance" %}
+            </button>
+        </form>
+    </div>
+</div>
+
+<div class="card shadow-sm border-0">
+    <div class="card-body">
+        <h4 class="h5">{% trans "Opening balance history" %}</h4>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>{% trans "Reference" %}</th>
+                        <th>{% trans "Product" %}</th>
+                        <th>{% trans "Quantity" %}</th>
+                        <th>{% trans "Unit cost" %}</th>
+                        <th>{% trans "Approved by" %}</th>
+                        <th>{% trans "Approval time" %}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for document in documents %}
+                        {% for item in document.items.all %}
+                            <tr>
+                                <td>{{ document.reference_no }}</td>
+                                <td>{{ item.product.name }}</td>
+                                <td>{{ item.quantity }}</td>
+                                <td>{{ item.unit_cost }}</td>
+                                <td>{{ document.approved_by|default:"—" }}</td>
+                                <td>{{ document.approved_at|date:"DATETIME_FORMAT" }}</td>
+                            </tr>
+                        {% endfor %}
+                    {% empty %}
+                        <tr>
+                            <td colspan="6" class="text-center text-muted py-4">
+                                {% trans "No opening balances have been recorded." %}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

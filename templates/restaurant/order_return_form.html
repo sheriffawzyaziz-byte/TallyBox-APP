@@ -1,0 +1,204 @@
+{% extends "restaurant/base.html" %}
+{% load humanize %}
+
+{% block restaurant_content %}
+<div class="ops-screen ops-return-form">
+<header class="tb-page-header ops-page-header">
+    <div>
+        <h1>Return items</h1>
+        <div class="ops-page-header__meta mt-2">
+            <span class="tb-chip">Order {{ order.order_number }}</span>
+            <span class="tb-badge tb-badge--success">Paid order</span>
+            {% if order.sales_invoice %}<span class="tb-chip">Invoice {{ order.sales_invoice.invoice_no }}</span>{% endif %}
+        </div>
+    </div>
+    <div class="ops-page-header__actions">
+        <a class="tb-button tb-button--secondary" href="{% url 'restaurant:order_detail' order.pk %}">Back to order</a>
+    </div>
+</header>
+
+<form method="post" class="ops-return-form__body">
+    {% csrf_token %}
+    {% if form.non_field_errors %}
+        <div class="tb-alert tb-alert--danger">{{ form.non_field_errors }}</div>
+    {% endif %}
+
+    <section class="tb-card ops-card">
+        <div class="tb-card__header"><h2>Select items and quantities</h2></div>
+        <div class="ops-table-wrap ops-return-table">
+            <table class="tb-table align-middle">
+                <thead><tr><th>Item</th><th class="tb-numeric">Unit price</th><th class="tb-numeric">Available</th><th>Return quantity</th><th>Disposition</th></tr></thead>
+                <tbody>
+                    {% for row in return_rows %}
+                        <tr data-return-row
+                            data-ordered-quantity="{{ row.refund_preview.ordered_quantity }}"
+                            data-returned-quantity="{{ row.refund_preview.returned_quantity }}"
+                            data-subtotal="{{ row.refund_preview.components.subtotal_amount }}"
+                            data-discount="{{ row.refund_preview.components.discount_amount }}"
+                            data-service-charge="{{ row.refund_preview.components.service_charge_amount }}"
+                            data-tax="{{ row.refund_preview.components.tax_amount }}"
+                            data-returned-subtotal="{{ row.refund_preview.returned_components.subtotal_amount }}"
+                            data-returned-discount="{{ row.refund_preview.returned_components.discount_amount }}"
+                            data-returned-service-charge="{{ row.refund_preview.returned_components.service_charge_amount }}"
+                            data-returned-tax="{{ row.refund_preview.returned_components.tax_amount }}"
+                            data-available="{{ row.available }}">
+                            <td dir="auto">{{ row.item.item_name }}</td>
+                            <td class="tb-numeric">{{ row.item.unit_price|floatformat:2|intcomma }} {{ currency }}</td>
+                            <td class="tb-numeric">{{ row.available }}</td>
+                            <td>
+                                <div class="return-stepper">
+                                    <button class="tb-button tb-button--secondary" type="button" data-return-decrement aria-label="Decrease return quantity">−</button>
+                                    {{ row.quantity_field }}
+                                    <button class="tb-button tb-button--secondary" type="button" data-return-increment aria-label="Increase return quantity">+</button>
+                                </div>
+                                <span class="ops-refund-preview">Estimated refund: <span data-line-refund>0.00</span> {{ currency }}</span>
+                                {% for error in row.quantity_field.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+                            </td>
+                            <td>
+                                {{ row.disposition_field }}
+                                {% for error in row.disposition_field.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr><td colspan="5" class="ops-empty-state">No items are available to return.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <div class="tb-card__body ops-notice">
+            Refunds include the allocated item price after discount, service charge, and tax. Amounts are allocated to cents using the largest-remainder method; each partial quantity is rounded with ROUND_HALF_UP, and the final returned quantity receives any remaining cents.
+        </div>
+    </section>
+
+    <section class="tb-card ops-card">
+        <div class="tb-card__body ops-refund-total">
+            <span class="fw-semibold">Estimated refund total</span>
+            <strong class="fs-3" data-return-total>0.00 {{ currency }}</strong>
+        </div>
+    </section>
+
+    <section class="tb-card ops-card">
+        <div class="tb-card__header"><h2>Refund details</h2></div>
+        <div class="tb-card__body ops-refund-fields">
+            <div class="ops-form-field">
+                {{ form.refund_method.label_tag }}
+                {{ form.refund_method }}
+                {% for error in form.refund_method.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+            </div>
+            <div class="ops-form-field">
+                {{ form.reason.label_tag }}
+                {{ form.reason }}
+                {% for error in form.reason.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+            </div>
+            <div class="ops-form-field">
+                {{ form.note.label_tag }}
+                {{ form.note }}
+                {% for error in form.note.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+            </div>
+            <p class="ops-notice mb-0">Returns allowed within {{ return_window_minutes }} minutes of payment.</p>
+            {% if return_requires_manager_approval %}
+                <div class="tb-alert tb-alert--warning">This return is outside the {{ return_window_minutes }}-minute window. Manager approval and a reason are required.</div>
+            {% endif %}
+        </div>
+    </section>
+
+    <div class="ops-form-actions">
+        {% if return_requires_manager_approval %}
+            <button class="tb-button tb-button--danger" type="button" data-open-return-dialog>Enter manager approval</button>
+            <dialog class="tb-dialog manager-approval-dialog" id="return-manager-dialog" aria-labelledby="return-manager-title">
+                <h3 id="return-manager-title">Manager approval required</h3>
+                <p>This return is outside the {{ return_window_minutes }}-minute return window. Enter an authorized manager's credentials and provide the return reason.</p>
+                <div class="mb-3">
+                    {{ form.manager_username.label_tag }}
+                    {{ form.manager_username }}
+                    {% for error in form.manager_username.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+                </div>
+                <div class="mb-3">
+                    {{ form.manager_pin.label_tag }}
+                    {{ form.manager_pin }}
+                    {% for error in form.manager_pin.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+                </div>
+                <div class="d-flex justify-content-end gap-2">
+                    <button class="tb-button tb-button--secondary" type="button" data-close-return-dialog>Cancel</button>
+                    <button class="tb-button tb-button--danger" type="submit">Approve and confirm return</button>
+                </div>
+            </dialog>
+        {% else %}
+            <button class="tb-button tb-button--danger" type="submit">Confirm return</button>
+        {% endif %}
+        <a class="tb-button tb-button--secondary" href="{% url 'restaurant:order_detail' order.pk %}">Cancel</a>
+    </div>
+</form>
+<script>
+    const cents = (value) => {
+        const [whole = "0", fraction = ""] = String(value || "0").split(".");
+        return (BigInt(whole) * 100n) + BigInt((fraction + "00").slice(0, 2));
+    };
+    const hundredths = (value) => {
+        const [whole = "0", fraction = ""] = String(value || "0").split(".");
+        return (BigInt(whole) * 100n) + BigInt((fraction + "00").slice(0, 2));
+    };
+    const moneyText = (value) => `${value / 100n}.${String(value % 100n).padStart(2, "0")}`;
+    const roundedRatio = (amount, quantity, orderedQuantity) => {
+        if (orderedQuantity <= 0n) return 0n;
+        const numerator = amount * quantity;
+        return (2n * numerator + orderedQuantity) / (2n * orderedQuantity);
+    };
+    const refreshRefundPreview = () => {
+        let total = 0n;
+        document.querySelectorAll("[data-return-row]").forEach((row) => {
+            const input = row.querySelector("input");
+            const quantityText = input.value.trim() || "0";
+            if (!/^\d+(\.\d{1,2})?$/.test(quantityText)) {
+                row.querySelector("[data-line-refund]").textContent = "0.00";
+                return;
+            }
+            const qty = hundredths(quantityText);
+            const available = hundredths(row.dataset.available);
+            if (qty <= 0n || qty > available) {
+                row.querySelector("[data-line-refund]").textContent = "0.00";
+                return;
+            }
+            const ordered = hundredths(row.dataset.orderedQuantity);
+            const cumulative = hundredths(row.dataset.returnedQuantity) + qty;
+            const parts = {};
+            ["subtotal", "discount", "serviceCharge", "tax"].forEach((part) => {
+                const full = cents(row.dataset[part]);
+                const previous = cents(row.dataset[`returned${part[0].toUpperCase()}${part.slice(1)}`]);
+                parts[part] = roundedRatio(full, cumulative, ordered) - previous;
+            });
+            const refund = parts.subtotal - parts.discount + parts.serviceCharge + parts.tax;
+            row.querySelector("[data-line-refund]").textContent = moneyText(refund);
+            total += refund;
+        });
+        document.querySelector("[data-return-total]").textContent = `${moneyText(total)} {{ currency }}`;
+    };
+    document.querySelectorAll("[data-return-row]").forEach((row) => {
+        const input = row.querySelector("input");
+        const step = hundredths(input.step || "1");
+        const max = hundredths(row.dataset.available);
+        row.querySelector("[data-return-decrement]").addEventListener("click", () => {
+            const current = hundredths(input.value || "0");
+            input.value = current > step ? (Number(current - step) / 100).toFixed(2) : "";
+            refreshRefundPreview();
+        });
+        row.querySelector("[data-return-increment]").addEventListener("click", () => {
+            const current = hundredths(input.value || "0");
+            const next = current + step;
+            if (next <= max) input.value = (Number(next) / 100).toFixed(2);
+            refreshRefundPreview();
+        });
+        input.addEventListener("input", refreshRefundPreview);
+    });
+    refreshRefundPreview();
+
+    const returnManagerDialog = document.getElementById("return-manager-dialog");
+    document.querySelector("[data-open-return-dialog]")?.addEventListener("click", () => {
+        returnManagerDialog.showModal();
+    });
+    document.querySelector("[data-close-return-dialog]")?.addEventListener("click", () => {
+        returnManagerDialog.close();
+    });
+</script>
+</div>
+{% endblock %}

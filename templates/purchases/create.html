@@ -1,0 +1,46 @@
+{% extends "layouts/base.html" %}
+{% load i18n %}
+
+{% block content %}
+
+<h3 class="mb-4">
+    {% trans "New Purchase Invoice" %}
+</h3>
+
+<div class="card shadow-sm border-0">
+
+    <div class="card-body">
+
+        <form method="post">
+
+            {% csrf_token %}
+
+            <h5 class="mb-3">
+                Invoice Details
+            </h5>
+
+            {{ invoice_form.as_p }}
+
+            <hr>
+
+            <h5 class="mb-3">
+                Item Details
+            </h5>
+
+            {{ item_form.as_p }}
+
+            <button
+                type="submit"
+                class="btn btn-primary">
+
+                {% trans "Save Invoice" %}
+
+            </button>
+
+        </form>
+
+    </div>
+
+</div>
+
+{% endblock %}

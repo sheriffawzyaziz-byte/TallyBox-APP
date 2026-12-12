@@ -1,0 +1,10 @@
+{% extends "layouts/base.html" %}
+{% load static %}
+
+{% block content %}
+<link href="{% static 'css/restaurant-theme.css' %}" rel="stylesheet">
+<link href="{% static 'css/pages/restaurant-operations.css' %}" rel="stylesheet">
+<div class="restaurant-app">
+    {% block restaurant_content %}{% endblock %}
+</div>
+{% endblock %}

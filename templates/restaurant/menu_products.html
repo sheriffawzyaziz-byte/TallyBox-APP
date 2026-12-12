@@ -1,0 +1,149 @@
+{% extends "restaurant/base.html" %}
+
+{% block restaurant_content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2>Products</h2>
+        <p class="text-muted mb-0">Add restaurant menu items and link each one to a family category.</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a class="btn btn-outline-primary" href="{% url 'restaurant:menu_products_import' %}">Import products</a>
+        <a class="btn btn-primary" href="{% url 'restaurant:menu_product_create' %}">Create menu product</a>
+        <a class="btn btn-outline-primary" href="{% url 'restaurant:menu_item_create' %}">Add existing product</a>
+        {% if "inventory.manage_products" in user_authorities %}
+            <a class="btn btn-outline-secondary" href="{% url 'product_create' %}">Add ingredient or product</a>
+        {% endif %}
+    </div>
+</div>
+
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="get" class="row g-3 align-items-end product-filter-form">
+            <div class="col-md-3">
+                <label class="form-label" for="major-category-filter">Major category</label>
+                <select class="form-select" id="major-category-filter" name="major_category">
+                    <option value="">All major categories</option>
+                    {% for major_category in major_categories %}
+                        <option value="{{ major_category.pk }}" {% if selected_major_category == major_category.pk|stringformat:"s" %}selected{% endif %}>
+                            {{ major_category.name }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label" for="family-category-filter">Family category</label>
+                <select class="form-select" id="family-category-filter" name="family_category">
+                    <option value="">All family categories</option>
+                    {% for family_category in family_categories %}
+                        <option value="{{ family_category.pk }}"
+                                data-major-category="{{ family_category.major_category_id }}"
+                                {% if selected_family_category == family_category.pk|stringformat:"s" %}selected{% endif %}>
+                            <span dir="auto">{{ family_category.name_ar }}</span>
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label" for="product-search">Product</label>
+                <input class="form-control" id="product-search" name="q" type="search"
+                       value="{{ product_query }}" placeholder="Search by name, code, or barcode">
+            </div>
+            <div class="col-md-2 d-flex gap-2">
+                <button class="btn btn-primary flex-grow-1" type="submit">
+                    <i class="bi bi-funnel" aria-hidden="true"></i> Filter
+                </button>
+                <a class="btn btn-outline-secondary" href="{% url 'restaurant:menu_products' %}" aria-label="Clear filters" title="Clear filters">
+                    <i class="bi bi-x-lg" aria-hidden="true"></i>
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+(() => {
+    const majorFilter = document.getElementById("major-category-filter");
+    const familyFilter = document.getElementById("family-category-filter");
+    if (!majorFilter || !familyFilter) {
+        return;
+    }
+
+    majorFilter.addEventListener("change", () => {
+        familyFilter.value = "";
+        for (const option of familyFilter.options) {
+            option.hidden = Boolean(
+                option.value
+                && majorFilter.value
+                && option.dataset.majorCategory !== majorFilter.value
+            );
+        }
+    });
+})();
+</script>
+
+<div class="card">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead><tr><th>Product</th><th>Major category</th><th>Family category</th><th>Price</th><th>Kitchen printers</th>{% if inventory_enabled %}<th>Inventory</th>{% endif %}<th>Modifiers</th><th>POS availability</th><th>Customer menu</th><th></th></tr></thead>
+            <tbody>
+                {% for menu_item in menu_items %}
+                    <tr>
+                        <td dir="auto">{{ menu_item.product.name }}</td>
+                        <td>{{ menu_item.category.major_category.name|default:"Unassigned" }}</td>
+                        <td dir="auto">{{ menu_item.category.name_ar }}</td>
+                        <td>{{ menu_item.product.selling_price }}</td>
+                        <td>
+                            {% for printer in menu_item.kitchen_printers.all %}
+                                <span class="badge text-bg-light">{{ printer.name }}</span>
+                            {% empty %}
+                                <span class="text-muted">No printer assigned</span>
+                            {% endfor %}
+                        </td>
+                        {% if inventory_enabled %}
+                        <td>
+                            {% if not menu_item.tracks_inventory %}
+                                Not tracked
+                            {% endif %}
+                            {% for recipe_line in menu_item.recipe_ingredients.all %}
+                                <span class="d-block small">{{ recipe_line.quantity }} {{ recipe_line.ingredient.get_stock_unit_display }} {{ recipe_line.ingredient.name }}</span>
+                            {% empty %}
+                                <span class="text-muted">No recipe; stock will not be deducted.</span>
+                            {% endfor %}
+                            <a href="{% url 'restaurant:recipe_edit' menu_item.pk %}">Edit recipe</a>
+                        </td>
+                        {% endif %}
+                        <td>
+                            {% for group in menu_item.modifier_groups.all %}
+                                <span class="badge text-bg-light">{{ group.name }}</span>
+                            {% empty %}
+                                <span class="text-muted">No modifiers</span>
+                            {% endfor %}
+                        </td>
+                        <td>{% if menu_item.is_available %}Available{% else %}Unavailable{% endif %}</td>
+                        <td>{% if menu_item.digital_menu_visible %}Shown{% else %}Hidden{% endif %}</td>
+                        <td>
+                            <div class="d-flex gap-2">
+                                <a class="btn btn-sm btn-outline-primary" href="{% url 'restaurant:menu_item_edit' menu_item.pk %}">Edit</a>
+                                {% if menu_item.is_available %}
+                                    <form method="post" action="{% url 'restaurant:menu_item_remove' menu_item.pk %}" onsubmit="return confirm('Remove this item from the active menu? Existing order history will be kept.');">
+                                        {% csrf_token %}
+                                        <button class="btn btn-sm btn-outline-danger" type="submit">Remove</button>
+                                    </form>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="{% if inventory_enabled %}10{% else %}9{% endif %}" class="text-center text-muted py-4">
+                        {% if product_query or selected_major_category or selected_family_category %}
+                            No products match the selected filters.
+                        {% else %}
+                            No restaurant menu items have been added.
+                        {% endif %}
+                    </td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

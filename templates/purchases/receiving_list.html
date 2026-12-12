@@ -1,0 +1,63 @@
+{% extends "layouts/base.html" %}
+{% load i18n %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <h3>{% trans "Receiving documents" %}</h3>
+    <a href="{% url 'receiving_create' %}" class="btn btn-primary" style="min-height:44px">
+        {% trans "Record actual receipt" %}
+    </a>
+</div>
+<div class="card shadow-sm border-0">
+    <div class="table-responsive">
+        <table class="table table-hover mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>{% trans "Receiving document" %}</th>
+                    <th>{% trans "Supplier" %}</th>
+                    <th>{% trans "Purchase order" %}</th>
+                    <th>{% trans "Purchase invoice" %}</th>
+                    <th>{% trans "Receiving date" %}</th>
+                    <th>{% trans "Receiving user" %}</th>
+                    <th>{% trans "Status" %}</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for document in documents %}
+                <tr>
+                    <td>
+                        <a href="{% url 'receiving_document_details' document.pk %}">
+                            GRN-{{ document.pk }}
+                        </a>
+                    </td>
+                    <td>{{ document.supplier }}</td>
+                    <td>
+                        {% if document.purchase_order %}
+                            <a href="{% url 'purchase_order_details' document.purchase_order_id %}">
+                                PO-{{ document.purchase_order_id }}
+                            </a>
+                        {% else %}
+                            —
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if document.purchase_invoice %}
+                            <a href="{% url 'purchase_details' document.purchase_invoice_id %}">
+                                {{ document.purchase_invoice.invoice_no }}
+                            </a>
+                        {% else %}
+                            —
+                        {% endif %}
+                    </td>
+                    <td>{{ document.receiving_date|date:"SHORT_DATETIME_FORMAT" }}</td>
+                    <td>{{ document.receiving_user|default:"—" }}</td>
+                    <td>{{ document.get_status_display }}</td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="7" class="text-center text-muted py-4">{% trans "No receipts recorded yet." %}</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
