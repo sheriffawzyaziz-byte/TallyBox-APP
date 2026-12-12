@@ -1,0 +1,4058 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the PACKAGE package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: TallyBox\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-11-25 11:56+0200\n"
+"PO-Revision-Date: 2026-11-24 23:00+0200\n"
+"Last-Translator: TallyBox Team\n"
+"Language-Team: Arabic\n"
+"Language: ar\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=6; plural=n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 "
+"&& n%100<=10 ? 3 : n%100>=11 && n%100<=99 ? 4 : 5;\n"
+
+#: templates/inventory/opening_balance_create.html
+msgid "Approved opening balance"
+msgstr "الرصيد الافتتاحي المعتمد"
+
+#: templates/inventory/opening_balance_create.html
+msgid ""
+"This records the documented starting quantity and cost, approves the opening "
+"count, and creates its ledger movement."
+msgstr ""
+"يسجل هذا المستند الكمية والتكلفة الافتتاحية الموثقة، ويعتمد الجرد الافتتاحي، "
+"وينشئ حركة القيد."
+
+#: templates/inventory/opening_balance_create.html
+msgid "Approve and record opening balance"
+msgstr "اعتماد الرصيد الافتتاحي وتسجيله"
+
+#: templates/inventory/opening_balance_create.html
+msgid "Opening balance history"
+msgstr "سجل الأرصدة الافتتاحية"
+
+#: inventory/forms.py
+msgid "Opening quantity"
+msgstr "الكمية الافتتاحية"
+
+#: inventory/forms.py
+msgid "Documented unit cost"
+msgstr "تكلفة الوحدة الموثقة"
+
+#: phase 7 reports/dashboard
+msgid "Not available"
+msgstr "غير متاح"
+
+#: restaurant/views.py
+msgid "You already have an open order. Please wait for the cashier."
+msgstr "لديك طلب مفتوح بالفعل، يرجى انتظار الكاشير."
+
+#: templates/restaurant/dashboard.html
+msgid "Active raw-material SKUs"
+msgstr "أصناف المواد الخام النشطة"
+
+#: templates/restaurant/dashboard.html
+msgid "Low-stock raw materials"
+msgstr "المواد الخام منخفضة المخزون"
+
+#: templates/restaurant/dashboard.html
+msgid "Inventory value"
+msgstr "قيمة المخزون"
+
+#: templates/restaurant/dashboard.html
+msgid "Branch balance × WAC"
+msgstr "رصيد الفرع × تكلفة المتوسط المرجح"
+
+#: templates/inventory/operational_waste.html inventory/forms.py
+msgid "Operational waste"
+msgstr "الهدر التشغيلي"
+
+#: templates/inventory/operational_waste.html
+msgid "Record damaged or unusable raw materials outside order voids."
+msgstr "سجل المواد الخام التالفة أو غير الصالحة خارج إلغاء أصناف الطلب."
+
+#: templates/inventory/operational_waste.html inventory/forms.py
+msgid "Record waste"
+msgstr "تسجيل الهدر"
+
+#: templates/inventory/operational_waste.html
+msgid "Waste history"
+msgstr "سجل الهدر"
+
+#: templates/inventory/operational_waste.html
+msgid "Waste value"
+msgstr "قيمة الهدر"
+
+#: templates/inventory/operational_waste.html
+msgid "No waste records have been created."
+msgstr "لم يتم إنشاء سجلات هدر."
+
+#: inventory/forms.py
+msgid "Raw material"
+msgstr "مادة خام"
+
+#: inventory/forms.py
+msgid "Waste quantity"
+msgstr "كمية الهدر"
+
+#: inventory/forms.py
+msgid "Waste reason"
+msgstr "سبب الهدر"
+
+#: inventory/services.py restaurant/services.py
+msgid "Insufficient stock for %(product)s; available quantity: %(available)s."
+msgstr "لا يتوفر مخزون كافٍ من %(product)s؛ الكمية المتاحة: %(available)s."
+
+#: inventory/services.py
+msgid ""
+"A documented opening cost is required before stock-out for %(product)s; "
+"available quantity: %(available)s."
+msgstr ""
+"يلزم توثيق تكلفة الرصيد الافتتاحي قبل الصرف من %(product)s؛ الكمية المتاحة: %"
+"(available)s."
+
+#: inventory/services.py
+msgid "An approved, costed opening balance is required before adding stock."
+msgstr "يلزم اعتماد رصيد افتتاحي موثق التكلفة قبل إضافة المخزون."
+
+#: inventory/services.py
+msgid "Negative stock is not permitted."
+msgstr "لا يُسمح بأن يصبح رصيد المخزون سالباً."
+
+#: inventory/services.py
+msgid "Quantity must be greater than zero at six-decimal precision."
+msgstr "يجب أن تكون الكمية أكبر من صفر عند دقة ست منازل عشرية."
+
+#: templates/inventory/stocktake_list.html
+#: templates/inventory/stocktake_count.html
+msgid "Stocktakes"
+msgstr "الجرد الفعلي"
+
+#: templates/inventory/stocktake_list.html
+msgid "Documented physical inventory counts."
+msgstr "جلسات جرد مخزون فعلي موثقة."
+
+#: templates/inventory/stocktake_list.html
+#: templates/inventory/stocktake_create.html
+msgid "New stocktake"
+msgstr "جرد جديد"
+
+#: templates/inventory/stocktake_create.html
+msgid ""
+"The session captures current branch ledger quantities. Counting never "
+"changes stock."
+msgstr ""
+"تلتقط الجلسة كميات دفتر الفرع الحالية ولا تؤدي عملية العد إلى تغيير المخزون."
+
+#: templates/inventory/stocktake_create.html
+msgid "Create stocktake"
+msgstr "إنشاء الجرد"
+
+#: templates/inventory/stocktake_count.html
+msgid "Count stocktake"
+msgstr "عد المخزون"
+
+#: templates/inventory/stocktake_count.html
+msgid "Save counts"
+msgstr "حفظ كميات العد"
+
+#: templates/inventory/stocktake_detail.html
+msgid "Accountant approval"
+msgstr "اعتماد المحاسب"
+
+#: templates/inventory/stocktake_detail.html
+msgid "Approve and post variances"
+msgstr "اعتماد وترحيل الفروقات"
+
+#: inventory/forms.py templates/inventory/transfer_*.html
+msgid "Inter-branch transfers"
+msgstr "التحويلات بين الفروع"
+
+#: templates/inventory/transfer_list.html
+msgid "Dispatch and receive inventory between branches."
+msgstr "صرف واستلام المخزون بين الفروع."
+
+#: templates/inventory/transfer_list.html
+#: templates/inventory/transfer_create.html
+msgid "New transfer"
+msgstr "تحويل جديد"
+
+#: templates/inventory/transfer_create.html
+msgid "Create transfer"
+msgstr "إنشاء التحويل"
+
+#: inventory/forms.py
+msgid "Destination branch"
+msgstr "الفرع الوجهة"
+
+#: inventory/forms.py
+msgid "Transfer quantity"
+msgstr "كمية التحويل"
+
+#: templates/inventory/transfer_detail.html
+msgid "Transfer details"
+msgstr "تفاصيل التحويل"
+
+#: templates/inventory/transfer_detail.html
+msgid "Dispatch transfer"
+msgstr "صرف التحويل"
+
+#: templates/inventory/transfer_detail.html
+msgid "Receive transfer"
+msgstr "استلام التحويل"
+
+#: accounts/forms.py:32 accounts/forms.py:115 accounts/forms.py:183
+#: templates/accounts/role_create.html:17 templates/accounts/role_list.html:21
+#: templates/accounts/user_list.html:23
+#: templates/finance/inventory_report.html:26
+#: templates/restaurant/_pos_menu_picker.html:11
+msgid "Name"
+msgstr "الاسم"
+
+#: accounts/forms.py:93
+msgid "Void approval PIN"
+msgstr "رقم اعتماد إلغاء الإرسال"
+
+#: accounts/forms.py:94
+msgid "Optional 4-8 digit PIN for approving sent-item voids."
+msgstr "رقم اختياري من 4 إلى 8 أرقام لاعتماد إلغاء الأصناف المرسلة."
+
+#: accounts/forms.py:104 accounts/forms.py:172
+#: templates/accounts/user_create.html:28 templates/accounts/user_list.html:24
+msgid "Roles"
+msgstr "الأدوار"
+
+#: accounts/forms.py:120
+msgid "Password"
+msgstr "كلمة المرور"
+
+#: accounts/forms.py:122
+msgid "Confirm password"
+msgstr "تأكيد كلمة المرور"
+
+#: accounts/forms.py:161 templates/accounts/user_edit.html:78
+msgid "Manager approval PIN"
+msgstr "رقم اعتماد المدير"
+
+#: accounts/forms.py:162 templates/accounts/user_edit.html:80
+msgid ""
+"Leave blank to keep the current PIN. Enter 4-8 digits to set or change it."
+msgstr ""
+"اتركه فارغاً للاحتفاظ بالرقم الحالي. أدخل من 4 إلى 8 أرقام لتعيينه أو تغييره."
+
+#: accounts/forms.py:185
+msgid "Account active"
+msgstr "الحساب نشط"
+
+#: finance/forms.py:74 finance/forms.py:75 finance/services.py:1301
+msgid "Enter a valid, non-negative cash amount."
+msgstr "أدخل مبلغًا نقديًا صالحًا غير سالب."
+
+#: finance/services.py:742
+msgid "OVER"
+msgstr "زيادة"
+
+#: finance/services.py:744
+msgid "SHORT"
+msgstr "عجز"
+
+#: finance/services.py:745 templates/finance/tills_report.html:109
+msgid "BALANCED"
+msgstr "متوازن"
+
+#: products/forms.py:10 products/forms.py:57
+#: templates/finance/inventory_report.html:29
+#: templates/finance/voids_returns_report.html:90
+#: templates/inventory/list.html:18 templates/inventory/reorder.html:23
+#: templates/inventory/spot_check.html:49 templates/products/list.html:15
+#: templates/products/list.html:45
+#: templates/shared/category_report_filters.html:10
+msgid "Major category"
+msgstr "الفئة الرئيسية"
+
+#: products/forms.py:16 products/forms.py:50
+#: templates/finance/inventory_report.html:28
+#: templates/restaurant/_pos_menu_picker.html:12
+msgid "Barcode"
+msgstr "الباركود"
+
+#: products/forms.py:49
+msgid "Product code"
+msgstr "كود المنتج"
+
+#: products/forms.py:52
+msgid "Stock unit"
+msgstr "وحدة المخزون"
+
+#: products/forms.py
+msgid "Ingredient name"
+msgstr "اسم المكوّن"
+
+#: products/forms.py:53
+msgid "Product name"
+msgstr "اسم المنتج"
+
+#: products/forms.py:54
+msgid "Description"
+msgstr "الوصف"
+
+#: products/models.py
+msgid "POS image"
+msgstr "صورة نقطة البيع"
+
+#: products/forms.py:58 templates/finance/inventory_report.html:30
+#: templates/finance/voids_returns_report.html:91
+#: templates/inventory/list.html:19 templates/inventory/reorder.html:24
+#: templates/inventory/spot_check.html:50 templates/products/list.html:24
+#: templates/products/list.html:46
+#: templates/shared/category_report_filters.html:19
+msgid "Family category"
+msgstr "الفئة الفرعية"
+
+#: products/forms.py
+msgid "Reference cost per stock unit"
+msgstr "التكلفة المرجعية لوحدة المخزون"
+
+#: products/forms.py
+msgid "Optional; used only to group and filter ingredients."
+msgstr "اختياري؛ يُستخدم فقط لتجميع المكونات وتصفيتها."
+
+#: products/forms.py
+msgid "Required for products in the restaurant menu."
+msgstr "مطلوب لأصناف قائمة الطعام."
+
+#: products/forms.py:60
+msgid "Purchase price"
+msgstr "سعر الشراء"
+
+#: products/forms.py:62
+msgid "Selling price"
+msgstr "سعر البيع"
+
+#: products/forms.py
+msgid ""
+"Enter actual costs on purchase invoices. This value is a reference cost for "
+"inventory adjustments."
+msgstr ""
+"أدخل التكاليف الفعلية في فواتير الشراء. هذه القيمة مرجعية لتسويات المخزون."
+
+#: sales/services.py
+msgid "Inventory ingredients cannot be sold through direct retail entry."
+msgstr "لا يمكن بيع مكونات المخزون مباشرةً من شاشة البيع بالتجزئة."
+
+#: restaurant/models.py
+msgid ""
+"Choose a menu product; inventory ingredients cannot be assigned to the "
+"restaurant menu."
+msgstr "اختر صنف قائمة؛ لا يمكن ربط مكونات المخزون بقائمة المطعم."
+
+#: products/models.py
+msgid ""
+"An inventory item with movements or recipe usage cannot be changed into a "
+"menu product."
+msgstr ""
+"لا يمكن تحويل مكوّن مخزون له حركات أو استخدامات في الوصفات إلى صنف قائمة."
+
+#: products/models.py
+msgid ""
+"A product assigned to the restaurant menu cannot be changed into an "
+"inventory item."
+msgstr "لا يمكن تحويل منتج مرتبط بقائمة المطعم إلى مكوّن مخزون."
+
+#: inventory/services.py
+msgid "Inventory movements require a raw-material item."
+msgstr "تتطلب حركات المخزون اختيار مكوّن من المواد الخام."
+
+#: inventory/models.py
+msgid "Inventory movements can only reference raw-material items."
+msgstr "يمكن أن ترتبط حركات المخزون بمكونات المواد الخام فقط."
+
+#: restaurant/models.py
+msgid "Choose an active raw-material inventory item."
+msgstr "اختر مكوّناً نشطاً من المواد الخام."
+
+#: templates/products/create.html templates/products/edit.html
+msgid ""
+"Add stock ingredients here. Set selling prices and POS images under "
+"Restaurant Menu > Products."
+msgstr ""
+"أضف مكونات المخزون هنا. اضبط أسعار البيع وصور نقطة البيع من قائمة المطعم > "
+"المنتجات."
+
+#: templates/products/list.html
+msgid "Ingredient"
+msgstr "المكوّن"
+
+#: templates/products/create.html templates/products/list.html
+msgid "Add ingredient"
+msgstr "إضافة مكوّن"
+
+#: templates/products/edit.html
+msgid "Edit ingredient"
+msgstr "تعديل مكوّن"
+
+#: templates/products/list.html
+msgid "No ingredients found."
+msgstr "لا توجد مكونات."
+
+#: products/forms.py:64 templates/inventory/reorder.html:26
+#: templates/products/list.html:51
+msgid "Minimum stock"
+msgstr "الحد الأدنى للمخزون"
+
+#: products/forms.py:66 templates/accounts/user_list.html:56
+msgid "Active"
+msgstr "نشط"
+
+#: products/forms.py:124
+msgid "Choose a family category under the selected major category."
+msgstr "اختر فئة فرعية تندرج ضمن الفئة الرئيسية المحددة."
+
+#: reports/services.py:271
+#, python-format
+msgid "%(metric_label)s totals EGP %(total)s across %(count)s business dates."
+msgstr ""
+"%(metric_label)s بإجمالي %(total)s جنيه مصري عبر %(count)s من تواريخ العمل."
+
+#: restaurant/forms.py:51
+msgid "Classic"
+msgstr "كلاسيكي"
+
+#: restaurant/forms.py:52
+msgid "Modern"
+msgstr "عصري"
+
+#: restaurant/forms.py:53
+msgid "Elegant"
+msgstr "أنيق"
+
+#: restaurant/forms.py:57
+msgid "Menu theme"
+msgstr "سمة القائمة"
+
+#: restaurant/forms.py:62
+msgid "Preview table"
+msgstr "طاولة المعاينة"
+
+#: restaurant/forms.py:109
+msgid "Show item on the digital menu"
+msgstr "عرض الصنف في القائمة الرقمية"
+
+#: restaurant/views.py:450 restaurant/views.py:460
+msgid "The digital menu category configuration is invalid."
+msgstr "إعداد تصنيفات القائمة الرقمية غير صالح."
+
+#: restaurant/views.py:471
+msgid "The digital menu configuration is invalid."
+msgstr "إعداد القائمة الرقمية غير صالح."
+
+#: restaurant/views.py:483 restaurant/views.py:526
+msgid "The digital menu item configuration is invalid."
+msgstr "إعداد صنف القائمة الرقمية غير صالح."
+
+#: restaurant/views.py:512
+msgid "The digital menu theme is invalid."
+msgstr "سمة القائمة الرقمية غير صالحة."
+
+#: restaurant/views.py:694
+msgid "Company settings are required to manage the digital menu."
+msgstr "يلزم إعداد الشركة لإدارة القائمة الرقمية."
+
+#: restaurant/views.py:726
+msgid "Choose a table to preview its QR code."
+msgstr "اختر طاولة لمعاينة رمز QR الخاص بها."
+
+#: restaurant/views.py:728
+msgid "Choose a valid menu action."
+msgstr "اختر إجراءً صالحًا للقائمة."
+
+#: restaurant/views.py:763
+msgid "Digital menu published."
+msgstr "تم نشر القائمة الرقمية."
+
+#: restaurant/views.py:766 restaurant/views.py:768
+msgid "Digital menu draft saved."
+msgstr "تم حفظ مسودة القائمة الرقمية."
+
+#: restaurant/views.py:879
+msgid "This menu preview has expired or is invalid."
+msgstr "انتهت صلاحية معاينة القائمة هذه أو أنها غير صالحة."
+
+#: restaurant/views.py:892
+msgid "There is no saved digital menu draft to preview."
+msgstr "لا توجد مسودة قائمة رقمية محفوظة لمعاينتها."
+
+#: restaurant/views.py:984
+msgid "Pending Review"
+msgstr "بانتظار المراجعة"
+
+#: restaurant/views.py:985
+msgid "Preparing / Kitchen"
+msgstr "قيد التحضير / المطبخ"
+
+#: restaurant/views.py:986
+msgid "Ready"
+msgstr "جاهز"
+
+#: restaurant/views.py:987
+msgid "Cancelled / Voided"
+msgstr "ملغى / مبطل"
+
+#: restaurant/views.py:1029 templates/restaurant/customer_order_status.html:165
+msgid "Voided"
+msgstr "مبطل"
+
+#: templates/accounts/role_create.html:7
+msgid "Edit Role & Authorities"
+msgstr "تعديل الدور والصلاحيات"
+
+#: templates/accounts/role_create.html:7 templates/accounts/role_create.html:73
+#: templates/accounts/role_list.html:11
+msgid "Create Role"
+msgstr "إنشاء دور"
+
+#: templates/accounts/role_create.html:9
+msgid "Choose a name and review the authorities assigned to this role."
+msgstr "اختر اسماً وراجع الصلاحيات المسندة لهذا الدور."
+
+#: templates/accounts/role_create.html:17
+#: templates/accounts/user_create.html:28
+msgid "required"
+msgstr "مطلوب"
+
+#: templates/accounts/role_create.html:24 templates/accounts/role_list.html:23
+msgid "Authorities"
+msgstr "الصلاحيات"
+
+#: templates/accounts/role_create.html:26
+msgid "Toggle All"
+msgstr "تبديل الكل"
+
+#: templates/accounts/role_create.html:40
+msgid "Toggle"
+msgstr "تبديل"
+
+#: templates/accounts/role_create.html:68
+#: templates/accounts/user_change_password.html:29
+#: templates/accounts/user_create.html:57 templates/accounts/user_edit.html:93
+#: templates/finance/end_of_day.html:127 templates/finance/open_of_day.html:30
+#: templates/sales/return.html:64
+msgid "Cancel"
+msgstr "إلغاء"
+
+#: templates/accounts/role_create.html:71 templates/accounts/user_edit.html:94
+msgid "Save Changes"
+msgstr "حفظ التغييرات"
+
+#: templates/accounts/role_list.html:7 templates/layouts/base.html:233
+msgid "Roles & Authorities"
+msgstr "الأدوار والصلاحيات"
+
+#: templates/accounts/role_list.html:8
+msgid "Create a role, then choose the authorities assigned to it."
+msgstr "أنشئ دوراً، ثم اختر الصلاحيات المسندة إليه."
+
+#: templates/accounts/role_list.html:22 templates/inventory/reorder.html:21
+#: templates/inventory/spot_check.html:48
+#: templates/restaurant/_pos_menu_picker.html:13
+msgid "Code"
+msgstr "الرمز"
+
+#: templates/accounts/role_list.html:24 templates/accounts/user_list.html:26
+#: templates/products/list.html:54
+msgid "Actions"
+msgstr "الإجراءات"
+
+#: templates/accounts/role_list.html:32 templates/accounts/user_create.html:35
+#: templates/accounts/user_edit.html:24 templates/accounts/user_edit.html:46
+#: templates/accounts/user_list.html:37
+#: templates/finance/_till_closing_report_content.html:14
+#: templates/finance/_till_closing_report_content.html:97
+#: templates/finance/end_of_day.html:71
+#: templates/finance/till_operation_slip.html:22
+#: templates/finance/voids_returns_report.html:39
+#: templates/restaurant/payment_receipt.html:42
+#: templates/shared/business_date_report_filters.html:68
+msgid "Cashier"
+msgstr "كاشير"
+
+#: templates/accounts/role_list.html:34 templates/accounts/user_create.html:37
+#: templates/accounts/user_edit.html:26 templates/accounts/user_edit.html:48
+#: templates/accounts/user_list.html:39
+msgid "Owner"
+msgstr "مالك"
+
+#: templates/accounts/role_list.html:36 templates/accounts/user_create.html:39
+#: templates/accounts/user_edit.html:28 templates/accounts/user_edit.html:50
+#: templates/accounts/user_list.html:41
+msgid "Accountant"
+msgstr "محاسب"
+
+#: templates/accounts/role_list.html:38 templates/accounts/user_create.html:41
+#: templates/accounts/user_edit.html:30 templates/accounts/user_edit.html:52
+#: templates/accounts/user_list.html:43
+#: templates/finance/_till_closing_report_content.html:98
+#: templates/finance/end_of_day/_signature.html:3
+msgid "Manager"
+msgstr "مدير"
+
+#: templates/accounts/role_list.html:40 templates/accounts/user_create.html:43
+#: templates/accounts/user_edit.html:32 templates/accounts/user_edit.html:54
+#: templates/accounts/user_list.html:45
+msgid "Admin"
+msgstr "مسؤول"
+
+#: templates/accounts/role_list.html:49 templates/accounts/user_list.html:65
+#: templates/products/list.html:81
+msgid "Edit"
+msgstr "تعديل"
+
+#: templates/accounts/role_list.html:54
+msgid "No roles have been created."
+msgstr "لم يتم إنشاء أي أدوار."
+
+#: templates/accounts/user_change_password.html:6
+msgid "Change Password"
+msgstr "تغيير كلمة المرور"
+
+#: templates/accounts/user_change_password.html:30
+#: templates/accounts/user_list.html:68
+msgid "Change password"
+msgstr "تغيير كلمة المرور"
+
+#: templates/accounts/user_create.html:6 templates/accounts/user_create.html:58
+#: templates/accounts/user_list.html:12
+msgid "Create User"
+msgstr "إنشاء مستخدم"
+
+#: templates/accounts/user_create.html:7
+msgid "Enter a name, a strong password, and assign one or more roles."
+msgstr "أدخل اسماً وكلمة مرور قوية، واربط دوراً واحداً أو أكثر."
+
+#: templates/accounts/user_create.html:50
+msgid "Create an active role before adding a user."
+msgstr "أنشئ دوراً نشطاً قبل إضافة مستخدم."
+
+#: templates/accounts/user_edit.html:6
+msgid "Edit User & Authorities"
+msgstr "تعديل المستخدم والصلاحيات"
+
+#: templates/accounts/user_edit.html:16
+msgid "Assigned Roles"
+msgstr "الأدوار المسندة"
+
+#: templates/accounts/user_edit.html:17
+msgid "Uncheck all roles to remove every role authority from this user."
+msgstr "ألغ تحديد جميع الأدوار لإزالة جميع صلاحيات المستخدم."
+
+#: templates/accounts/user_edit.html:39
+msgid "No active roles are available."
+msgstr "لا توجد أدوار نشطة متاحة."
+
+#: templates/accounts/user_edit.html:63
+msgid "No authorities assigned."
+msgstr "لا توجد صلاحيات مسندة."
+
+#: templates/accounts/user_edit.html:73
+msgid "Account active (turn off to freeze access)"
+msgstr "الحساب نشط (ألغ التحديد لإيقاف الوصول)"
+
+#: templates/accounts/user_list.html:7 templates/layouts/base.html:238
+msgid "Users"
+msgstr "المستخدمون"
+
+#: templates/accounts/user_list.html:8
+msgid "View user accounts and their assigned roles."
+msgstr "عرض حسابات المستخدمين والأدوار المسندة إليها."
+
+#: templates/accounts/user_list.html:25
+#: templates/finance/inventory_report.html:32
+#: templates/inventory/reorder.html:27
+msgid "Status"
+msgstr "الحالة"
+
+#: templates/accounts/user_list.html:58
+msgid "Inactive"
+msgstr "غير نشط"
+
+#: templates/accounts/user_list.html:76
+msgid "Freeze"
+msgstr "إيقاف"
+
+#: templates/accounts/user_list.html:76
+msgid "Activate"
+msgstr "تفعيل"
+
+#: templates/accounts/user_list.html:79
+msgid "Permanently delete this user? Historical records will be kept."
+msgstr "هل تريد حذف هذا المستخدم نهائياً؟ سيظل السجل التاريخي محفوظاً."
+
+#: templates/accounts/user_list.html:82
+msgid "Delete"
+msgstr "حذف"
+
+#: templates/accounts/user_list.html:90
+msgid "No users found."
+msgstr "لم يتم العثور على مستخدمين."
+
+#: templates/finance/_till_closing_report_content.html:4
+msgid "Till Closing Report"
+msgstr "تقرير إغلاق الخزنة"
+
+#: templates/finance/_till_closing_report_content.html:5
+msgid "Report not recorded"
+msgstr "لم يتم تسجيل التقرير"
+
+#: templates/finance/_till_closing_report_content.html:10
+msgid "TILL CLOSING REPORT"
+msgstr "تقرير إغلاق الخزنة"
+
+#: templates/finance/_till_closing_report_content.html:13
+#: templates/finance/end_of_day/_report_content.html:43
+msgid "Report"
+msgstr "التقرير"
+
+#: templates/finance/_till_closing_report_content.html:13
+#: templates/finance/end_of_day.html:69
+#: templates/finance/till_operation_slip.html:21
+msgid "Till"
+msgstr "الخزنة"
+
+#: templates/finance/_till_closing_report_content.html:15
+#: templates/finance/end_of_day/_header.html:6
+msgid "Business date"
+msgstr "تاريخ العمل"
+
+#: templates/finance/_till_closing_report_content.html:16
+#: templates/finance/end_of_day.html:72
+msgid "Opened"
+msgstr "وقت الفتح"
+
+#: templates/finance/_till_closing_report_content.html:16
+msgid "Closed"
+msgstr "مغلق"
+
+#: templates/finance/_till_closing_report_content.html:17
+#: templates/finance/end_of_day/_header.html:9
+msgid "Closed by"
+msgstr "أغلقه"
+
+#: templates/finance/_till_closing_report_content.html:18
+#: templates/finance/end_of_day/_header.html:10
+msgid "Amounts in"
+msgstr "المبالغ بـ"
+
+#: templates/finance/_till_closing_report_content.html:19
+#: templates/finance/end_of_day/_header.html:11
+msgid "Printed"
+msgstr "طُبع"
+
+#: templates/finance/_till_closing_report_content.html:19
+#: templates/finance/end_of_day/_header.html:11
+#: templates/shared/report_print_header.html:23
+msgid "by"
+msgstr "بواسطة"
+
+#: templates/finance/_till_closing_report_content.html:22
+msgid "Report actions"
+msgstr "إجراءات التقرير"
+
+#: templates/finance/_till_closing_report_content.html:29
+msgid "Print 80mm"
+msgstr "طباعة 80 مم"
+
+#: templates/finance/_till_closing_report_content.html:30
+msgid "Print A4"
+msgstr "طباعة A4"
+
+#: templates/finance/_till_closing_report_content.html:33
+msgid "Browser print / Save as PDF. No physical printer was verified."
+msgstr "طباعة عبر المتصفح / حفظ بصيغة PDF. لم يتم التحقق من الطابعة الفعلية."
+
+#: templates/finance/_till_closing_report_content.html:38
+#: templates/finance/end_of_day/_sales.html:3
+msgid "SALES"
+msgstr "المبيعات"
+
+#: templates/finance/_till_closing_report_content.html:39
+msgid "Gross sales"
+msgstr "إجمالي المبيعات"
+
+#: templates/finance/_till_closing_report_content.html:40
+#: templates/layouts/base.html:167
+msgid "Discounts"
+msgstr "الخصومات"
+
+#: templates/finance/_till_closing_report_content.html:41
+#: templates/finance/end_of_day/_tills.html:16
+#: templates/finance/end_of_day/_tills.html:39
+msgid "Net sales"
+msgstr "صافي المبيعات"
+
+#: templates/finance/_till_closing_report_content.html:43
+#: templates/finance/sales_report.html:47
+#: templates/restaurant/return_receipt.html:43
+msgid "Service"
+msgstr "الخدمة"
+
+#: templates/finance/_till_closing_report_content.html:44
+msgid "TOTAL"
+msgstr "الإجمالي"
+
+#: templates/finance/_till_closing_report_content.html:45
+#: templates/finance/end_of_day/_sales.html:13 templates/restaurant/pos.html:27
+#: templates/restaurant/pos.html:28
+msgid "Orders"
+msgstr "الطلبات"
+
+#: templates/finance/_till_closing_report_content.html:49
+#: templates/finance/end_of_day/_payments.html:3
+msgid "PAYMENTS"
+msgstr "المدفوعات"
+
+#: templates/finance/_till_closing_report_content.html:53
+#: templates/shared/report_print_header.html:21
+msgid "None"
+msgstr "لا يوجد"
+
+#: templates/finance/_till_closing_report_content.html:55
+msgid "Net payments"
+msgstr "صافي المدفوعات"
+
+#: templates/finance/_till_closing_report_content.html:60
+#: templates/finance/end_of_day/_cash_reconciliation.html:3
+msgid "CASH RECONCILIATION"
+msgstr "تسوية النقد"
+
+#: templates/finance/_till_closing_report_content.html:61
+msgid "Opening cash"
+msgstr "النقد عند الفتح"
+
+#: templates/finance/_till_closing_report_content.html:62
+#: templates/finance/end_of_day/_tills.html:17
+#: templates/finance/end_of_day/_tills.html:40
+msgid "Cash sales"
+msgstr "مبيعات نقدية"
+
+#: templates/finance/_till_closing_report_content.html:63
+msgid "Cash refunds"
+msgstr "المبالغ النقدية المستردة"
+
+#: templates/finance/_till_closing_report_content.html:64
+#: templates/finance/till_operation_slip.html:23
+msgid "Pay-in"
+msgstr "إيداع نقدي"
+
+#: templates/finance/_till_closing_report_content.html:65
+#: templates/finance/till_operation_slip.html:23
+msgid "Pay-out"
+msgstr "سحب نقدي"
+
+#: templates/finance/_till_closing_report_content.html:66
+#: templates/finance/till_operation_slip.html:23
+msgid "Cash drop"
+msgstr "توريد نقدي"
+
+#: templates/finance/_till_closing_report_content.html:67
+msgid "EXPECTED"
+msgstr "المتوقع"
+
+#: templates/finance/_till_closing_report_content.html:68
+msgid "COUNTED"
+msgstr "المعدود"
+
+#: templates/finance/_till_closing_report_content.html:73
+#: templates/finance/end_of_day/_exceptions.html:3
+msgid "EXCEPTIONS"
+msgstr "الاستثناءات"
+
+#: templates/finance/_till_closing_report_content.html:74
+msgid "Voids"
+msgstr "الإلغاءات"
+
+#: templates/finance/_till_closing_report_content.html:74
+msgid "item value, pre-tax"
+msgstr "قيمة الأصناف قبل الضريبة"
+
+#: templates/finance/_till_closing_report_content.html:75
+#: templates/finance/end_of_day/_tills.html:18
+#: templates/finance/end_of_day/_tills.html:40
+msgid "Refunds"
+msgstr "المبالغ المستردة"
+
+#: templates/finance/_till_closing_report_content.html:79
+#: templates/finance/_till_closing_report_content.html:89
+#: templates/finance/till_operation_slip.html:25
+#: templates/finance/voids_returns_report.html:95
+#: templates/restaurant/return_receipt.html:37
+msgid "Reason"
+msgstr "السبب"
+
+#: templates/finance/_till_closing_report_content.html:82
+#: templates/finance/sales_report.html:45
+msgid "Comps"
+msgstr "الأصناف المجانية"
+
+#: templates/finance/_till_closing_report_content.html:86
+msgid "CASH OPERATIONS"
+msgstr "العمليات النقدية"
+
+#: templates/finance/_till_closing_report_content.html:89
+#: templates/finance/tills_report.html:74
+#: templates/finance/voids_returns_report.html:98
+msgid "User"
+msgstr "المستخدم"
+
+#: templates/finance/_till_closing_report_content.html:91
+msgid "No cash operations."
+msgstr "لا توجد عمليات نقدية."
+
+#: templates/finance/_till_closing_report_content.html:96
+msgid "SIGNATURES"
+msgstr "التوقيعات"
+
+#: templates/finance/end_of_day.html:12 templates/layouts/base.html:118
+msgid "End of Day"
+msgstr "إغلاق اليوم"
+
+#: templates/finance/end_of_day.html:15
+msgid "OPEN"
+msgstr "مفتوح"
+
+#: templates/finance/end_of_day.html:20
+msgid ""
+"This business day remains open after its business date. You may continue; "
+"this warning does not block End of Day."
+msgstr ""
+"لا يزال يوم العمل هذا مفتوحًا بعد تاريخ العمل. يمكنك المتابعة؛ فهذا التحذير "
+"لا يمنع إغلاق اليوم."
+
+#: templates/finance/end_of_day.html:25
+msgid "Important: this action cannot be undone"
+msgstr "تنبيه مهم: لا يمكن التراجع عن هذا الإجراء"
+
+#: templates/finance/end_of_day.html:26
+msgid ""
+"Continuing summarizes the day's activity and closes the business day. Every "
+"till must already be closed, and all unpaid orders must be settled or "
+"cancelled."
+msgstr ""
+"سيؤدي المتابعة إلى تلخيص نشاط اليوم وإغلاقه. يجب إغلاق جميع الخزن مسبقًا، "
+"وتسوية جميع الطلبات غير المدفوعة أو إلغاؤها."
+
+#: templates/finance/end_of_day.html:27
+msgid ""
+"A till and product sales report will be printed automatically after closing."
+msgstr "ستتم طباعة تقرير الخزن ومبيعات الأصناف تلقائيًا بعد الإغلاق."
+
+#: templates/finance/end_of_day.html:36
+msgid "Day cannot be closed: pending sales"
+msgstr "تعذر إغلاق اليوم: توجد مبيعات معلقة"
+
+#: templates/finance/end_of_day.html:37
+msgid "Post or settle these invoices, or cancel them, then try again."
+msgstr "رحّل هذه الفواتير أو سوّها أو ألغها، ثم حاول مرة أخرى."
+
+#: templates/finance/end_of_day.html:43
+msgid "Not posted"
+msgstr "غير مُرحّل"
+
+#: templates/finance/end_of_day.html:44
+msgid "Unpaid"
+msgstr "غير مدفوع"
+
+#: templates/finance/end_of_day.html:53
+msgid "Day cannot be closed: open orders"
+msgstr "تعذر إغلاق اليوم: توجد طلبات مفتوحة"
+
+#: templates/finance/end_of_day.html:64
+msgid "Open tills to be reconciled"
+msgstr "الخزن المفتوحة المطلوب تسويتها"
+
+#: templates/finance/end_of_day.html:70
+msgid "Cash box"
+msgstr "صندوق النقد"
+
+#: templates/finance/end_of_day.html:89
+msgid ""
+"There are no open tills. The day report will include tills already closed "
+"today."
+msgstr "لا توجد خزن مفتوحة. سيشمل تقرير اليوم الخزن التي أُغلقت اليوم."
+
+#: templates/finance/end_of_day.html:94
+msgid ""
+"No till has been opened for this business day. Closing it requires an End-of-"
+"Day manager override and a mandatory reason."
+msgstr ""
+"لم تُفتح أي خزنة ليوم العمل هذا. يتطلب إغلاقه تجاوزًا من مدير نهاية اليوم مع "
+"ذكر السبب إلزاميًا."
+
+#: templates/finance/end_of_day.html:111
+msgid "I approve closing this day without any tills (manager override)."
+msgstr "أوافق على إغلاق هذا اليوم دون وجود خزن (تجاوز المدير)."
+
+#: templates/finance/end_of_day.html:117
+msgid "Reason for closing without tills (required)"
+msgstr "سبب إغلاق اليوم دون خزن (مطلوب)"
+
+#: templates/finance/end_of_day.html:125
+msgid "Confirm End of Day"
+msgstr "تأكيد إغلاق اليوم"
+
+#: templates/finance/end_of_day/_header.html:5
+msgid "END OF DAY REPORT"
+msgstr "تقرير نهاية اليوم"
+
+#: templates/finance/end_of_day/_header.html:7
+#: templates/shared/report_print_header.html:9
+msgid "Period"
+msgstr "الفترة"
+
+#: templates/finance/end_of_day/_header.html:8
+msgid "Report #"
+msgstr "رقم التقرير"
+
+#: templates/finance/end_of_day/_header.html:12
+#: templates/restaurant/document_print.html:145
+#: templates/restaurant/payment_receipt.html:35
+msgid "REPRINT"
+msgstr "إعادة الطباعة"
+
+#: templates/finance/end_of_day/_payments.html:6
+msgid "transaction(s)"
+msgstr "معاملة"
+
+#: templates/finance/end_of_day/_payments.html:8
+msgid "No posted payments"
+msgstr "لا توجد مدفوعات مُرحّلة"
+
+#: templates/finance/end_of_day/_report_content.html:3
+msgid "Report layout and printing"
+msgstr "تخطيط التقرير والطباعة"
+
+#: templates/finance/end_of_day/_report_content.html:7
+msgid "Reprint"
+msgstr "إعادة الطباعة"
+
+#: templates/finance/end_of_day/_report_content.html:7
+msgid "Print / Reprint"
+msgstr "طباعة / إعادة الطباعة"
+
+#: templates/finance/end_of_day/_report_content.html:11
+msgid ""
+"Screen fallback. Use the browser print dialog; physical printer connectivity "
+"is not verified."
+msgstr ""
+"عرض بديل على الشاشة. استخدم نافذة الطباعة في المتصفح؛ لم يتم التحقق من "
+"الاتصال بطابعة فعلية."
+
+#: templates/finance/end_of_day/_report_content.html:12
+msgid ""
+"Sales and Payments use the processing till's business date. Activity settled "
+"after midnight remains attributed to that business day."
+msgstr ""
+"تعتمد المبيعات والمدفوعات على تاريخ العمل لخزنة المعالجة. ويظل النشاط الذي "
+"تمت تسويته بعد منتصف الليل منسوبًا إلى يوم العمل نفسه."
+
+#: templates/finance/end_of_day/_report_content.html:13
+msgid ""
+"Calendar-date activity different from this business date (till-linked): "
+"invoices"
+msgstr ""
+"نشاط التاريخ التقويمي المختلف عن يوم العمل هذا (المرتبط بالخزنة): الفواتير"
+
+#: templates/finance/end_of_day/_report_content.html:13
+msgid "payments"
+msgstr "المدفوعات"
+
+#: templates/finance/end_of_day/_report_content.html:17
+msgid "Closed with manager override and no tills. Reason:"
+msgstr "تم الإغلاق بتجاوز المدير ودون خزن. السبب:"
+
+#: templates/finance/end_of_day/_report_content.html:33
+msgid "Consolidated totals are unavailable for this historical snapshot."
+msgstr "الإجماليات المجمعة غير متاحة لهذه اللقطة التاريخية."
+
+#: templates/finance/end_of_day/_report_content.html:43
+msgid "Day closed"
+msgstr "أُغلق اليوم"
+
+#: templates/finance/end_of_day/_report_content.html:43
+msgid "Next business day created as READY"
+msgstr "تم إنشاء يوم العمل التالي بحالة جاهز"
+
+#: templates/finance/end_of_day/_report_content.html:49
+msgid "A backup will be created after printing is completed."
+msgstr "سيتم إنشاء نسخة احتياطية بعد اكتمال الطباعة."
+
+#: templates/finance/end_of_day/_report_content.html:58
+msgid "Creating the end-of-day backup..."
+msgstr "جارٍ إنشاء النسخة الاحتياطية لنهاية اليوم..."
+
+#: templates/finance/end_of_day/_report_content.html:71
+msgid "Backup request failed"
+msgstr "فشل طلب النسخة الاحتياطية"
+
+#: templates/finance/end_of_day/_report_content.html:74
+msgid "Backup completed:"
+msgstr "اكتمل إنشاء النسخة الاحتياطية:"
+
+#: templates/finance/end_of_day/_report_content.html:77
+msgid "Backup failed. Contact the system administrator."
+msgstr "فشل إنشاء النسخة الاحتياطية. يُرجى التواصل مع مسؤول النظام."
+
+#: templates/finance/end_of_day/_sales.html:14
+msgid "completed"
+msgstr "مكتمل"
+
+#: templates/finance/end_of_day/_signature.html:3
+msgid "Date"
+msgstr "التاريخ"
+
+#: templates/finance/end_of_day/_tills.html:3
+msgid "TILLS"
+msgstr "الخزن"
+
+#: templates/finance/end_of_day/_tills.html:7
+msgid "Till / Cashier"
+msgstr "الخزنة / الكاشير"
+
+#: templates/finance/end_of_day/_tills.html:7
+msgid "Times"
+msgstr "الأوقات"
+
+#: templates/finance/end_of_day/_tills.html:7
+msgid "Cash movement"
+msgstr "حركة النقد"
+
+#: templates/finance/end_of_day/_tills.html:7
+msgid "Reconciliation"
+msgstr "التسوية"
+
+#: templates/finance/end_of_day/_tills.html:13
+#: templates/finance/end_of_day/_tills.html:38
+#: templates/finance/tills_report.html:107
+msgid "Open"
+msgstr "مفتوح"
+
+#: templates/finance/end_of_day/_tills.html:13
+#: templates/finance/end_of_day/_tills.html:38
+#: templates/inventory/spot_check.html:26
+msgid "Close"
+msgstr "إغلاق"
+
+#: templates/finance/end_of_day/_tills.html:15
+#: templates/finance/end_of_day/_tills.html:39
+msgid "Opening"
+msgstr "الرصيد الافتتاحي"
+
+#: templates/finance/end_of_day/_tills.html:19
+#: templates/finance/end_of_day/_tills.html:41
+msgid "Pay-ins"
+msgstr "الإيداعات"
+
+#: templates/finance/end_of_day/_tills.html:20
+#: templates/finance/end_of_day/_tills.html:41
+msgid "Pay-outs"
+msgstr "السحوبات"
+
+#: templates/finance/end_of_day/_tills.html:21
+msgid "Cash drops"
+msgstr "توريدات النقد"
+
+#: templates/finance/end_of_day/_tills.html:24
+#: templates/finance/end_of_day/_tills.html:42
+msgid "Expected"
+msgstr "المتوقع"
+
+#: templates/finance/end_of_day/_tills.html:25
+#: templates/finance/end_of_day/_tills.html:43
+msgid "Counted"
+msgstr "المعدود"
+
+#: templates/finance/end_of_day/_tills.html:30
+#: templates/finance/end_of_day/_tills.html:47
+msgid "No tills recorded"
+msgstr "لم يتم تسجيل خزن"
+
+#: templates/finance/end_of_day/_tills.html:41
+msgid "Drops"
+msgstr "التوريدات"
+
+#: templates/finance/end_of_day/_top_items.html:3
+msgid "TOP ITEMS · TOP 10 BY NET AMOUNT"
+msgstr "أهم الأصناف · أعلى 10 حسب صافي المبلغ"
+
+#: templates/finance/end_of_day/_top_items.html:6
+#: templates/inventory/cost_adjustment_history.html:112
+#: templates/inventory/spot_check.html:47
+#: templates/restaurant/document_print.html:165
+#: templates/restaurant/return_receipt.html:43
+#: templates/shared/business_date_report_filters.html:113
+msgid "Item"
+msgstr "الصنف"
+
+#: templates/finance/end_of_day/_top_items.html:6
+msgid "Net quantity"
+msgstr "صافي الكمية"
+
+#: templates/finance/end_of_day/_top_items.html:6
+msgid "Net amount"
+msgstr "صافي المبلغ"
+
+#: templates/finance/end_of_day/_top_items.html:11
+#: templates/finance/end_of_day/_top_items.html:23
+msgid "No item sales recorded"
+msgstr "لم يتم تسجيل مبيعات أصناف"
+
+#: templates/finance/end_of_day/_top_items.html:27
+msgid "Full item detail:"
+msgstr "تفاصيل الأصناف كاملة:"
+
+#: templates/finance/end_of_day/_top_items.html:29
+msgid "Sales by Item report"
+msgstr "تقرير المبيعات حسب الصنف"
+
+#: templates/finance/end_of_day/_top_items.html:31
+msgid "Sales by Item report access is not available to your role."
+msgstr "لا تتيح صلاحيات دورك الوصول إلى تقرير المبيعات حسب الصنف."
+
+#: templates/finance/inventory_report.html:7
+msgid "Inventory Report"
+msgstr "تقرير المخزون"
+
+#: templates/finance/inventory_report.html:11
+msgid "Current stock quantities and their inventory cost."
+msgstr "كميات المخزون الحالية وتكلفتها."
+
+#: templates/finance/inventory_report.html:25
+#: templates/finance/till_operation_slip.html:20
+#: templates/finance/tills_report.html:28
+#: templates/finance/tills_report.html:72
+#: templates/finance/voids_returns_report.html:93
+#: templates/shared/business_date_report_filters.html:47
+#: templates/shared/report_branch_filter.html:11
+msgid "Branch"
+msgstr "الفرع"
+
+#: templates/finance/inventory_report.html:27
+#: templates/finance/voids_returns_report.html:99
+msgid "Item Code"
+msgstr "رمز الصنف"
+
+#: templates/finance/inventory_report.html:31
+#: templates/finance/voids_returns_report.html:101
+#: templates/restaurant/customer_menu.html:748
+#: templates/restaurant/return_receipt.html:43
+msgid "Quantity"
+msgstr "الكمية"
+
+#: templates/finance/inventory_report.html:34
+msgid "Cost Per Unit"
+msgstr "التكلفة لكل وحدة"
+
+#: templates/finance/inventory_report.html:35
+msgid "Total Cost"
+msgstr "إجمالي التكلفة"
+
+#: templates/finance/inventory_report.html:58
+msgid "No inventory items found."
+msgstr "لم يتم العثور على أصناف في المخزون."
+
+#: templates/finance/inventory_report.html:66
+#: templates/finance/payment_report.html:71
+#: templates/finance/voids_returns_report.html:64
+#: templates/restaurant/customer_menu.html:1103
+#: templates/restaurant/document_print.html:165
+#: templates/restaurant/document_print.html:193
+#: templates/restaurant/pos.html:138
+msgid "Total"
+msgstr "الإجمالي"
+
+#: templates/finance/open_of_day.html:27
+msgid "Confirm Open of Day"
+msgstr "تأكيد فتح اليوم"
+
+#: templates/finance/payment_report.html:9
+msgid "Payments Report"
+msgstr "تقرير المدفوعات"
+
+#: templates/finance/payment_report.html:14
+msgid ""
+"Posted, uncancelled sales and their related refunds, grouped by payment "
+"method."
+msgstr ""
+"المبيعات المُرحّلة وغير الملغاة والمبالغ المستردة المرتبطة بها، مجمعة حسب "
+"طريقة الدفع."
+
+#: templates/finance/payment_report.html:18
+#: templates/finance/sales_report.html:18
+#: templates/finance/voids_returns_report.html:12
+#: templates/shared/report_print_header.html:10
+msgid "Amounts in EGP"
+msgstr "المبالغ بالجنيه المصري"
+
+#: templates/finance/payment_report.html:36
+msgid "Payments table"
+msgstr "جدول المدفوعات"
+
+#: templates/finance/payment_report.html:37
+#: templates/finance/sales_report.html:38
+#: templates/finance/voids_returns_report.html:36
+#: templates/finance/voids_returns_report.html:84
+msgid "Scroll horizontally to view all columns"
+msgstr "مرّر أفقيًا لعرض جميع الأعمدة"
+
+#: templates/finance/payment_report.html:41
+msgid "Payment Method"
+msgstr "طريقة الدفع"
+
+#: templates/finance/payment_report.html:42
+#: templates/finance/till_operation_slip.html:24
+msgid "Amount"
+msgstr "المبلغ"
+
+#: templates/finance/payment_report.html:43
+msgid "Payments (order x method)"
+msgstr "المدفوعات (الطلب × الطريقة)"
+
+#: templates/finance/payment_report.html:44
+msgid "Return Amount"
+msgstr "مبلغ الاسترداد"
+
+#: templates/finance/payment_report.html:45
+#: templates/finance/voids_returns_report.html:40
+msgid "Return documents"
+msgstr "مستندات الاسترداد"
+
+#: templates/finance/payment_report.html:46
+msgid "Net Amount"
+msgstr "صافي المبلغ"
+
+#: templates/finance/payment_report.html:54
+msgid "Cash"
+msgstr "نقدًا"
+
+#: templates/finance/payment_report.html:54
+msgid "Card"
+msgstr "بطاقة"
+
+#: templates/finance/payment_report.html:54
+msgid "Bank transfer"
+msgstr "تحويل بنكي"
+
+#: templates/finance/payment_report.html:54
+msgid "Installment"
+msgstr "تقسيط"
+
+#: templates/finance/payment_report.html:54
+msgid "Unallocated (missing original tender details)"
+msgstr "غير موزع (تفاصيل وسيلة الدفع الأصلية مفقودة)"
+
+#: templates/finance/payment_report.html:65
+msgid "No payment data found."
+msgstr "لم يتم العثور على بيانات مدفوعات."
+
+#: templates/finance/sales_report.html:9
+msgid "Sales Report"
+msgstr "تقرير المبيعات"
+
+#: templates/finance/sales_report.html:14
+msgid ""
+"Summary of posted, uncancelled sales. Returns and voids are separate control "
+"totals."
+msgstr ""
+"ملخص المبيعات المُرحّلة وغير الملغاة. تُعرض المرتجعات والإلغاءات كإجماليات "
+"رقابية منفصلة."
+
+#: templates/finance/sales_report.html:36
+msgid "Sales totals table"
+msgstr "جدول إجماليات المبيعات"
+
+#: templates/finance/sales_report.html:43
+msgid "Gross Sales"
+msgstr "إجمالي المبيعات"
+
+#: templates/finance/sales_report.html:44
+msgid "Discount Amount"
+msgstr "قيمة الخصم"
+
+#: templates/finance/sales_report.html:46
+msgid "Net Sales"
+msgstr "صافي المبيعات"
+
+#: templates/finance/sales_report.html:48
+#: templates/restaurant/return_receipt.html:43
+#: templates/restaurant/return_receipt.html:61
+msgid "Tax"
+msgstr "الضريبة"
+
+#: templates/finance/sales_report.html:49
+msgid "Total with tax"
+msgstr "الإجمالي شامل الضريبة"
+
+#: templates/finance/sales_report.html:50
+msgid "Net before returns"
+msgstr "الصافي قبل المرتجعات"
+
+#: templates/finance/sales_report.html:51
+msgid "Order Count"
+msgstr "عدد الطلبات"
+
+#: templates/finance/sales_report.html:52
+msgid "Average Order"
+msgstr "متوسط قيمة الطلب"
+
+#: templates/finance/sales_report.html:53
+msgid "Cost"
+msgstr "التكلفة"
+
+#: templates/finance/sales_report.html:54
+#: templates/finance/voids_returns_report.html:102
+msgid "Return Net"
+msgstr "صافي المرتجعات"
+
+#: templates/finance/sales_report.html:55
+#: templates/finance/voids_returns_report.html:103
+msgid "Return Service"
+msgstr "رسوم الخدمة للمرتجعات"
+
+#: templates/finance/sales_report.html:56
+#: templates/finance/voids_returns_report.html:104
+msgid "Return Tax"
+msgstr "ضريبة المرتجعات"
+
+#: templates/finance/sales_report.html:57
+#: templates/finance/voids_returns_report.html:105
+msgid "Return Total"
+msgstr "إجمالي المرتجعات"
+
+#: templates/finance/sales_report.html:58
+msgid "Returned quantity"
+msgstr "الكمية المرتجعة"
+
+#: templates/finance/sales_report.html:59
+#: templates/finance/voids_returns_report.html:106
+msgid "Void Net"
+msgstr "صافي الإلغاءات"
+
+#: templates/finance/sales_report.html:60
+msgid "Voided quantity"
+msgstr "الكمية الملغاة"
+
+#: templates/finance/sales_report.html:61
+msgid "Profit"
+msgstr "الربح"
+
+#: templates/finance/sales_report.html:87
+msgid "N/A (no cost data)"
+msgstr "غير متاح (لا توجد بيانات تكلفة)"
+
+#: templates/finance/sales_report.html:101
+msgid ""
+"Cost coverage is incomplete: at least one sold item has no purchase-price "
+"cost data. Profit is unavailable."
+msgstr ""
+"بيانات التكلفة غير مكتملة: يفتقر صنف مباع واحد على الأقل إلى بيانات تكلفة "
+"الشراء. الربح غير متاح."
+
+#: templates/finance/till_closing_report_screen.html:12
+msgid "Till closing report"
+msgstr "تقرير إغلاق الخزنة"
+
+#: templates/finance/till_management.html:13 templates/layouts/base.html:113
+msgid "Till Management"
+msgstr "إدارة الخزنة"
+
+#: templates/finance/till_management.html:41
+#: templates/finance/till_management.html:157 templates/restaurant/pos.html:55
+msgid "Open till"
+msgstr "فتح الخزنة"
+
+#: templates/finance/till_management.html:90
+#: templates/finance/till_management.html:128
+msgid "Close till"
+msgstr "إغلاق الخزنة"
+
+#: templates/finance/till_management.html:123
+msgid "Close this till?"
+msgstr "هل تريد إغلاق هذه الخزنة؟"
+
+#: templates/finance/till_management.html:149
+msgid "Open a new till"
+msgstr "فتح خزنة جديدة"
+
+#: templates/finance/till_management.html:15
+msgid "Open a till before processing POS sales."
+msgstr "افتح خزنة قبل معالجة مبيعات نقاط البيع."
+
+#: templates/finance/till_management.html:24
+msgid ""
+"This business day is still open after its business date. This warning does "
+"not prevent normal operations."
+msgstr ""
+"لا يزال يوم العمل مفتوحًا بعد تاريخه. لا يمنع هذا التحذير العمليات المعتادة."
+
+#: templates/finance/till_management.html:55
+msgid "Opened at"
+msgstr "وقت الفتح"
+
+#: templates/finance/till_management.html:56
+msgid "First / last transaction"
+msgstr "أول / آخر معاملة"
+
+#: templates/finance/till_management.html:58
+msgid "Opening amount"
+msgstr "مبلغ الفتح"
+
+#: templates/finance/till_management.html:59
+msgid "Net cash payments"
+msgstr "صافي المدفوعات النقدية"
+
+#: templates/finance/till_management.html:60
+msgid "Pay-ins / Pay-outs"
+msgstr "الإيداعات / المصروفات"
+
+#: templates/finance/till_management.html:61
+msgid "Expected cash"
+msgstr "النقد المتوقع"
+
+#: templates/finance/till_management.html:63
+msgid "Cash activity totals are available to authorized management."
+msgstr "إجماليات حركة النقد متاحة للإدارة المخولة."
+
+#: templates/finance/till_management.html:68
+msgid "Till operation"
+msgstr "عملية الخزنة"
+
+#: templates/finance/till_management.html:74
+msgid "Record operation"
+msgstr "تسجيل العملية"
+
+#: templates/finance/till_management.html:81
+msgid "Manual drawer open notes"
+msgstr "ملاحظات فتح درج النقد يدويًا"
+
+#: templates/finance/till_management.html:84
+msgid "Record manual drawer open"
+msgstr "تسجيل فتح درج النقد يدويًا"
+
+#: templates/finance/till_management.html:94
+msgid ""
+"Expected cash is calculated as opening amount + cash sales − refunds + pay-"
+"ins − pay-outs − cash drops."
+msgstr ""
+"يُحسب النقد المتوقع كالتالي: مبلغ الفتح + المبيعات النقدية − المبالغ المستردة "
+"+ الإيداعات − المصروفات − النقد المسحوب."
+
+#: templates/finance/till_management.html:97
+msgid "Transfer or settle these open orders before closing this till."
+msgstr "انقل هذه الطلبات المفتوحة إلى خزنة أخرى أو سوّها قبل إغلاق هذه الخزنة."
+
+#: templates/finance/till_management.html:107
+msgid "Transfer order"
+msgstr "نقل الطلب"
+
+#: templates/finance/till_management.html:116
+msgid "No other cashier currently has an open till."
+msgstr "لا يوجد كاشير آخر لديه خزنة مفتوحة حاليًا."
+
+#: templates/finance/till_management.html:132
+msgid "You do not have permission to close this till."
+msgstr "ليست لديك صلاحية إغلاق هذه الخزنة."
+
+#: templates/finance/till_management.html:143
+msgid ""
+"Opening the first till will automatically open the next business day. The "
+"manual Open of Day page remains available as a fallback."
+msgstr ""
+"سيؤدي فتح أول خزنة تلقائيًا إلى فتح يوم العمل التالي. وتظل صفحة فتح اليوم "
+"متاحة كخيار احتياطي."
+
+#: finance/views.py
+#, python-format
+msgid "Business day opened for %(date)s."
+msgstr "تم فتح يوم العمل بتاريخ %(date)s."
+
+#: templates/finance/till_management.html:151
+msgid "Branch details are taken from System Settings."
+msgstr "تُؤخذ تفاصيل الفرع من إعدادات النظام."
+
+#: templates/finance/till_management.html:163
+msgid "You do not have permission to open a till."
+msgstr "ليست لديك صلاحية فتح خزنة."
+
+#: finance/forms.py:25
+msgid "Opening Cash"
+msgstr "النقد عند الفتح"
+
+#: templates/finance/till_operation_slip.html:19
+msgid "Till Cash Operation"
+msgstr "عملية نقدية للخزنة"
+
+#: templates/finance/till_operation_slip.html:23
+msgid "Operation"
+msgstr "العملية"
+
+#: templates/finance/till_operation_slip.html:23
+msgid "Open cash drawer"
+msgstr "فتح درج النقد"
+
+#: templates/finance/till_operation_slip.html:26
+msgid "Date / time"
+msgstr "التاريخ والوقت"
+
+#: templates/finance/till_operation_slip.html:27
+msgid "Printed by"
+msgstr "طُبع بواسطة"
+
+#: templates/finance/till_operation_slip.html:30
+#: templates/inventory/cost_adjustment_history.html:86
+#: templates/shared/export_toolbar.html:5
+msgid "Print"
+msgstr "طباعة"
+
+#: templates/finance/tills_report.html:12 templates/layouts/base.html:188
+msgid "Tills Report"
+msgstr "تقرير الخزن"
+
+#: templates/finance/tills_report.html:13
+msgid "Opening, cash activity, closing, and drawer variance by till session."
+msgstr "الافتتاح وحركة النقد والإغلاق وفروقات درج النقد حسب جلسة الخزنة."
+
+#: templates/finance/tills_report.html:30
+#: templates/shared/report_branch_filter.html:13
+msgid "All branches"
+msgstr "جميع الفروع"
+
+#: templates/finance/tills_report.html:40
+msgid "Business date from"
+msgstr "تاريخ العمل من"
+
+#: templates/finance/tills_report.html:44
+msgid "Business date to"
+msgstr "تاريخ العمل إلى"
+
+#: templates/finance/tills_report.html:48
+#: templates/inventory/cost_adjustment_history.html:74
+#: templates/products/list.html:32
+#: templates/shared/category_report_filters.html:38
+msgid "Filter"
+msgstr "تصفية"
+
+#: templates/finance/tills_report.html:49
+#: templates/inventory/cost_adjustment_history.html:76
+msgid "Clear filters"
+msgstr "مسح عوامل التصفية"
+
+#: templates/finance/tills_report.html:52
+msgid "Quick date filters:"
+msgstr "فترات التاريخ السريعة:"
+
+#: templates/finance/tills_report.html:53
+msgid "Today"
+msgstr "اليوم"
+
+#: templates/finance/tills_report.html:54
+msgid "Yesterday"
+msgstr "أمس"
+
+#: templates/finance/tills_report.html:55
+msgid "This Week"
+msgstr "هذا الأسبوع"
+
+#: templates/finance/tills_report.html:56
+msgid "Last Week"
+msgstr "الأسبوع الماضي"
+
+#: templates/finance/tills_report.html:57
+msgid "This Month"
+msgstr "هذا الشهر"
+
+#: templates/finance/tills_report.html:58
+msgid "Last Month"
+msgstr "الشهر الماضي"
+
+#: templates/finance/tills_report.html:71
+msgid "Business Date"
+msgstr "تاريخ العمل"
+
+#: templates/finance/tills_report.html:73
+msgid "Branch Reference"
+msgstr "مرجع الفرع"
+
+#: templates/finance/tills_report.html:75
+msgid "Opened At"
+msgstr "وقت الفتح"
+
+#: templates/finance/tills_report.html:76
+msgid "Opening Float"
+msgstr "رصيد الافتتاح"
+
+#: templates/finance/tills_report.html:77
+msgid "Cash Sales"
+msgstr "المبيعات النقدية"
+
+#: templates/finance/tills_report.html:78
+msgid "Cash Refunds"
+msgstr "المبالغ النقدية المستردة"
+
+#: templates/finance/tills_report.html:79
+msgid "Total Pay-ins"
+msgstr "إجمالي الإيداعات"
+
+#: templates/finance/tills_report.html:80
+msgid "Total Pay-outs"
+msgstr "إجمالي السحوبات"
+
+#: templates/finance/tills_report.html:81
+msgid "Total Cash Drops"
+msgstr "إجمالي توريدات النقد"
+
+#: templates/finance/tills_report.html:82
+msgid "Closing Amount"
+msgstr "مبلغ الإغلاق"
+
+#: templates/finance/tills_report.html:83
+msgid "Expected Amount"
+msgstr "المبلغ المتوقع"
+
+#: templates/finance/tills_report.html:84
+msgid "Variance"
+msgstr "الفرق"
+
+#: templates/finance/tills_report.html:85
+msgid "Manual Drawer Opens"
+msgstr "مرات فتح درج النقد يدويًا"
+
+#: templates/finance/tills_report.html:86
+msgid "Closed At"
+msgstr "وقت الإغلاق"
+
+#: templates/finance/tills_report.html:111
+msgid "SHORTAGE"
+msgstr "عجز"
+
+#: templates/finance/tills_report.html:113
+msgid "OVERAGE"
+msgstr "زيادة"
+
+#: templates/finance/tills_report.html:120
+msgid "No till sessions found."
+msgstr "لم يتم العثور على جلسات خزن."
+
+#: templates/finance/voids_returns_report.html:8
+#: templates/layouts/base.html:183
+msgid "Voids & Returns Report"
+msgstr "تقرير الإلغاءات والمرتجعات"
+
+#: templates/finance/voids_returns_report.html:10
+msgid ""
+"Returned and voided item operations with user, quantity, amount, and time."
+msgstr "عمليات إرجاع الأصناف وإلغائها مع المستخدم والكمية والمبلغ والوقت."
+
+#: templates/finance/voids_returns_report.html:26
+msgid ""
+"Return line cents use the largest-remainder allocation, so allocated line "
+"amounts reconcile to the rounded return components. Voids are control "
+"metrics, not revenue adjustments; void net is after allocated discounts."
+msgstr ""
+"تُوزّع كسور مبالغ أسطر المرتجعات بطريقة الباقي الأكبر، بحيث تتطابق مبالغ "
+"الأسطر الموزعة مع مكونات المرتجع بعد التقريب. الإلغاءات مؤشرات رقابية وليست "
+"تعديلات على الإيرادات؛ وصافي الإلغاء محسوب بعد توزيع الخصومات."
+
+#: templates/finance/voids_returns_report.html:31
+msgid "Activity by cashier"
+msgstr "النشاط حسب الكاشير"
+
+#: templates/finance/voids_returns_report.html:35
+msgid "Voids and returns activity by cashier table"
+msgstr "جدول نشاط الإلغاءات والمرتجعات حسب الكاشير"
+
+#: templates/finance/voids_returns_report.html:41
+msgid "Returned lines"
+msgstr "الأسطر المرتجعة"
+
+#: templates/finance/voids_returns_report.html:42
+msgid "Voided items"
+msgstr "الأصناف الملغاة"
+
+#: templates/finance/voids_returns_report.html:43
+msgid "Returns total"
+msgstr "إجمالي المرتجعات"
+
+#: templates/finance/voids_returns_report.html:44
+msgid "Waste return value (qty / value)"
+msgstr "قيمة المرتجعات التالفة (الكمية / القيمة)"
+
+#: templates/finance/voids_returns_report.html:45
+msgid "Voids net"
+msgstr "صافي الإلغاءات"
+
+#: templates/finance/voids_returns_report.html:59
+msgid "No cashier activity for these filters."
+msgstr "لا يوجد نشاط للكاشير وفق عوامل التصفية هذه."
+
+#: templates/finance/voids_returns_report.html:82
+msgid "Voids and returns details table"
+msgstr "جدول تفاصيل الإلغاءات والمرتجعات"
+
+#: templates/finance/voids_returns_report.html:89
+#: templates/inventory/list.html:17 templates/inventory/reorder.html:22
+#: templates/products/list.html:44
+#: templates/shared/category_report_filters.html:29
+msgid "Product"
+msgstr "المنتج"
+
+#: templates/finance/voids_returns_report.html:92
+msgid "Type"
+msgstr "النوع"
+
+#: templates/finance/voids_returns_report.html:94
+#: templates/restaurant/document_print.html:149
+#: templates/restaurant/payment_receipt.html:40
+#: templates/restaurant/return_receipt.html:9
+#: templates/restaurant/return_receipt.html:29
+msgid "Order"
+msgstr "الطلب"
+
+#: templates/finance/voids_returns_report.html:96
+msgid "Kitchen status"
+msgstr "حالة المطبخ"
+
+#: templates/finance/voids_returns_report.html:97
+#: templates/finance/voids_returns_report.html:132
+#: templates/finance/voids_returns_report.html:134
+msgid "Waste"
+msgstr "هدر"
+
+#: templates/finance/voids_returns_report.html:100
+msgid "Time"
+msgstr "الوقت"
+
+#: templates/finance/voids_returns_report.html:113
+#: templates/inventory/list.html:35 templates/inventory/reorder.html:45
+#: templates/inventory/spot_check.html:65
+#: templates/shared/category_report_filters.html:23
+msgid "Unassigned"
+msgstr "غير مصنف"
+
+#: templates/finance/voids_returns_report.html:117
+msgid "Return"
+msgstr "مرتجع"
+
+#: templates/finance/voids_returns_report.html:119
+msgid "Void"
+msgstr "إلغاء"
+
+#: templates/finance/voids_returns_report.html:127
+msgid "After sent to kitchen"
+msgstr "بعد الإرسال إلى المطبخ"
+
+#: templates/finance/voids_returns_report.html:127
+msgid "Before sent to kitchen"
+msgstr "قبل الإرسال إلى المطبخ"
+
+#: templates/finance/voids_returns_report.html:132
+msgid "Restocked"
+msgstr "أعيد إلى المخزون"
+
+#: templates/finance/voids_returns_report.html:134
+msgid "Non-waste"
+msgstr "غير تالف"
+
+#: templates/finance/voids_returns_report.html:148
+msgid "No voids or returns found."
+msgstr "لم يتم العثور على إلغاءات أو مرتجعات."
+
+#: templates/inventory/cost_adjustment_history.html:7
+#: templates/layouts/base.html:204
+msgid "Cost Adjustment History"
+msgstr "سجل تعديلات التكلفة"
+
+#: templates/inventory/cost_adjustment_history.html:11
+msgid ""
+"Auditable stocktake adjustments, their quantity impact, and the cost impact "
+"recorded at adjustment time."
+msgstr ""
+"تسويات الجرد القابلة للتدقيق، وتأثيرها على الكميات والتكلفة المسجلة وقت "
+"التسوية."
+
+#: templates/inventory/cost_adjustment_history.html:26
+msgid "Quantity Added"
+msgstr "الكمية المضافة"
+
+#: templates/inventory/cost_adjustment_history.html:34
+msgid "Quantity Reduced"
+msgstr "الكمية المخفضة"
+
+#: templates/inventory/cost_adjustment_history.html:42
+msgid "Net Quantity Change"
+msgstr "صافي تغير الكمية"
+
+#: templates/inventory/cost_adjustment_history.html:50
+msgid "Net Cost Impact"
+msgstr "صافي أثر التكلفة"
+
+#: templates/inventory/cost_adjustment_history.html:61
+msgid "Item or Reference"
+msgstr "الصنف أو المرجع"
+
+#: templates/inventory/cost_adjustment_history.html:62
+msgid "Search by name, code, barcode, or reference"
+msgstr "ابحث بالاسم أو الرمز أو الباركود أو المرجع"
+
+#: templates/inventory/cost_adjustment_history.html:65
+msgid "From"
+msgstr "من"
+
+#: templates/inventory/cost_adjustment_history.html:69
+msgid "To"
+msgstr "إلى"
+
+#: templates/inventory/cost_adjustment_history.html:91
+#: templates/shared/report_export_toolbar.html:4
+msgid "Export to XLSX"
+msgstr "تصدير إلى XLSX"
+
+#: templates/inventory/cost_adjustment_history.html:96
+#: templates/shared/export_toolbar.html:13
+#: templates/shared/report_export_toolbar.html:3
+msgid "Print / Save as PDF"
+msgstr "طباعة / حفظ كملف PDF"
+
+#: templates/inventory/cost_adjustment_history.html:102
+msgid "Adjustment Entries"
+msgstr "قيود التسوية"
+
+#: templates/inventory/cost_adjustment_history.html:110
+msgid "Date & Time"
+msgstr "التاريخ والوقت"
+
+#: templates/inventory/cost_adjustment_history.html:111
+#: templates/inventory/list.html:20
+msgid "Reference"
+msgstr "المرجع"
+
+#: templates/inventory/cost_adjustment_history.html:113
+msgid "Direction"
+msgstr "الاتجاه"
+
+#: templates/inventory/cost_adjustment_history.html:114
+msgid "Quantity Change"
+msgstr "تغير الكمية"
+
+#: templates/inventory/cost_adjustment_history.html:115
+msgid "Before"
+msgstr "قبل"
+
+#: templates/inventory/cost_adjustment_history.html:116
+msgid "After"
+msgstr "بعد"
+
+#: templates/inventory/cost_adjustment_history.html:117
+msgid "Unit Cost"
+msgstr "تكلفة الوحدة"
+
+#: templates/inventory/cost_adjustment_history.html:118
+msgid "Cost Impact"
+msgstr "أثر التكلفة"
+
+#: templates/inventory/cost_adjustment_history.html:119
+msgid "Notes"
+msgstr "ملاحظات"
+
+#: templates/inventory/cost_adjustment_history.html:133
+msgid "Increase"
+msgstr "زيادة"
+
+#: templates/inventory/cost_adjustment_history.html:135
+msgid "Decrease"
+msgstr "انخفاض"
+
+#: templates/inventory/cost_adjustment_history.html:145
+msgid "Not recorded"
+msgstr "غير مسجل"
+
+#: templates/inventory/cost_adjustment_history.html:162
+msgid "No adjustment entries match these filters."
+msgstr "لا توجد قيود تسوية تطابق عوامل التصفية."
+
+#: templates/inventory/list.html:6
+msgid "Inventory movements"
+msgstr "حركات المخزون"
+
+#: templates/inventory/list.html:7
+msgid "Reorder items"
+msgstr "إعادة طلب الأصناف"
+
+#: templates/inventory/list.html:21
+msgid "Movement type"
+msgstr "نوع الحركة"
+
+#: templates/inventory/list.html:22
+msgid "In"
+msgstr "وارد"
+
+#: templates/inventory/list.html:23
+msgid "Out"
+msgstr "صادر"
+
+#: templates/inventory/list.html:24
+msgid "Balance"
+msgstr "الرصيد"
+
+#: templates/inventory/list.html:47 templates/inventory/reorder.html:53
+msgid "Negative stock"
+msgstr "مخزون سالب"
+
+#: templates/inventory/list.html:53
+msgid "No inventory movements found."
+msgstr "لم يتم العثور على حركات مخزون."
+
+#: templates/inventory/reorder.html:7
+msgid "Items to reorder"
+msgstr "أصناف لإعادة الطلب"
+
+#: templates/inventory/reorder.html:25
+msgid "Current stock"
+msgstr "المخزون الحالي"
+
+#: templates/inventory/reorder.html:56 templates/products/list.html:71
+msgid "Out of stock"
+msgstr "نفد المخزون"
+
+#: templates/inventory/reorder.html:58 templates/products/list.html:73
+msgid "Below minimum stock"
+msgstr "أقل من الحد الأدنى للمخزون"
+
+#: templates/inventory/reorder.html:60 templates/products/list.html:75
+msgid "Normal"
+msgstr "طبيعي"
+
+#: templates/inventory/reorder.html:70
+msgid "No items need to be reordered."
+msgstr "لا توجد أصناف بحاجة إلى إعادة الطلب."
+
+#: templates/inventory/spot_check.html:8
+msgid "Inventory Spot Check"
+msgstr "جرد المخزون"
+
+#: templates/inventory/spot_check.html:12
+msgid ""
+"Enter counted quantities. Only differences will be recorded as inventory "
+"adjustments."
+msgstr ""
+"أدخل الكميات التي تم جردها. سيتم تسجيل الكميات المختلفة فقط كتسويات للمخزون."
+
+#: templates/inventory/spot_check.html:17
+msgid "Movement History"
+msgstr "سجل الحركات"
+
+#: templates/inventory/spot_check.html:34
+msgid "Correct the invalid quantities before saving the stocktake."
+msgstr "صحح الكميات غير الصالحة قبل حفظ الجرد."
+
+#: templates/inventory/spot_check.html:51
+msgid "System Balance"
+msgstr "رصيد النظام"
+
+#: templates/inventory/spot_check.html:52
+msgid "Actual Count"
+msgstr "الكمية الفعلية"
+
+#: templates/inventory/spot_check.html:53
+msgid "Difference"
+msgstr "الفرق"
+
+#: templates/inventory/spot_check.html:81
+msgid "No active items to count."
+msgstr "لا توجد أصناف نشطة لجردها."
+
+#: templates/inventory/spot_check.html:93
+msgid "Save Stocktake"
+msgstr "حفظ الجرد"
+
+#: templates/layouts/base.html:10
+#, python-format
+msgid "%(brand)s Restaurant"
+msgstr "مطعم %(brand)s"
+
+#: templates/layouts/base.html:95
+msgid "Main navigation"
+msgstr "التنقل الرئيسي"
+
+#: templates/layouts/base.html:98
+msgid "Dashboard"
+msgstr "لوحة التحكم"
+
+#: templates/restaurant/dashboard.html
+msgid "A clear overview of your restaurant's activity"
+msgstr "نظرة واضحة على نشاط مطعمك"
+
+#: templates/restaurant/dashboard.html
+msgid "Dashboard scope"
+msgstr "نطاق لوحة التحكم"
+
+#: templates/restaurant/dashboard.html
+msgid "All branches (this company)"
+msgstr "جميع الفروع (هذه الشركة)"
+
+#: templates/restaurant/dashboard.html
+msgid "Select dashboard date range"
+msgstr "تحديد نطاق تاريخ لوحة التحكم"
+
+#: templates/restaurant/dashboard.html
+msgid "Back"
+msgstr "رجوع"
+
+#: templates/restaurant/dashboard.html
+msgid "Double-click a day to view it, or click two days to choose a range."
+msgstr "انقر مرتين على يوم لعرضه، أو انقر يومين لتحديد نطاق."
+
+#: templates/restaurant/dashboard.html
+#, python-format
+msgid "Start date: %(date)s. Click another day to finish the range."
+msgstr "تاريخ البدء: %(date)s. انقر يوماً آخر لإنهاء النطاق."
+
+#: templates/restaurant/dashboard.html
+msgid "Key metrics"
+msgstr "المؤشرات الرئيسية"
+
+#: templates/restaurant/dashboard.html
+msgid "View sales report"
+msgstr "عرض تقرير المبيعات"
+
+#: templates/restaurant/dashboard.html
+msgid "Paid, non-void orders"
+msgstr "الطلبات المدفوعة غير الملغاة"
+
+#: templates/restaurant/dashboard.html
+msgid "Average check"
+msgstr "متوسط الفاتورة"
+
+#: templates/restaurant/dashboard.html
+msgid "Net sales ÷ paid orders"
+msgstr "صافي المبيعات ÷ الطلبات المدفوعة"
+
+#: templates/restaurant/dashboard.html
+msgid "Voided items (pre-tax)"
+msgstr "الأصناف الملغاة (قبل الضريبة)"
+
+#: templates/restaurant/dashboard.html
+msgid "voids"
+msgstr "إلغاءات"
+
+#: templates/restaurant/dashboard.html
+msgid "of net sales"
+msgstr "من صافي المبيعات"
+
+#: templates/restaurant/dashboard.html
+msgid "Permission required"
+msgstr "الصلاحية مطلوبة"
+
+#: templates/restaurant/dashboard.html
+msgid "View voids and returns"
+msgstr "عرض الإلغاءات والمرتجعات"
+
+#: templates/restaurant/dashboard.html
+msgid "Cash variance on closed tills"
+msgstr "فروقات النقد في الخزن المغلقة"
+
+#: templates/restaurant/dashboard.html
+msgid "tills"
+msgstr "خزن"
+
+#: templates/restaurant/dashboard.html
+msgid "per-till details below"
+msgstr "تفاصيل كل خزنة أدناه"
+
+#: templates/restaurant/dashboard.html
+msgid "No closed tills in this period."
+msgstr "لا توجد خزن مغلقة خلال هذه الفترة."
+
+#: templates/restaurant/dashboard.html
+msgid "Live"
+msgstr "مباشر"
+
+#: templates/restaurant/dashboard.html
+msgid "View orders"
+msgstr "عرض الطلبات"
+
+#: templates/restaurant/dashboard.html
+msgid "Open orders"
+msgstr "الطلبات المفتوحة"
+
+#: templates/restaurant/dashboard.html
+msgid "Open tills"
+msgstr "الخزن المفتوحة"
+
+#: templates/restaurant/dashboard.html
+msgid "Active tables"
+msgstr "الطاولات النشطة"
+
+#: templates/restaurant/dashboard.html
+msgid "Sales by hour"
+msgstr "المبيعات حسب الساعة"
+
+#: templates/restaurant/dashboard.html
+msgid "Sales by active hour"
+msgstr "المبيعات حسب ساعة النشاط"
+
+#: templates/restaurant/dashboard.html
+msgid "No sales for this period."
+msgstr "لا توجد مبيعات خلال هذه الفترة."
+
+#: templates/restaurant/dashboard.html
+msgid "Payments by method"
+msgstr "المدفوعات حسب الطريقة"
+
+#: templates/restaurant/dashboard.html
+msgid "Payment share by method"
+msgstr "نسبة المدفوعات حسب الطريقة"
+
+#: templates/restaurant/dashboard.html
+msgid "Received by method, before refunds"
+msgstr "المستلم حسب الطريقة، قبل المرتجعات"
+
+#: templates/restaurant/dashboard.html
+msgid "No payment activity for this period."
+msgstr "لا توجد حركة مدفوعات خلال هذه الفترة."
+
+#: templates/restaurant/dashboard.html
+msgid "Payments received"
+msgstr "المدفوعات المستلمة"
+
+#: templates/restaurant/dashboard.html
+msgid "Total (net + VAT + service)"
+msgstr "الإجمالي (الصافي + الضريبة + الخدمة)"
+
+#: templates/restaurant/dashboard.html
+msgid "Unreconciled difference"
+msgstr "الفرق غير المسوّى"
+
+#: templates/restaurant/dashboard.html
+msgid "Top products"
+msgstr "المنتجات الأكثر مبيعاً"
+
+#: templates/restaurant/dashboard.html
+msgid "sold"
+msgstr "مباع"
+
+#: templates/restaurant/dashboard.html
+msgid "No product sales for this period."
+msgstr "لا توجد مبيعات منتجات خلال هذه الفترة."
+
+#: templates/restaurant/dashboard.html
+msgid "Order type analysis"
+msgstr "تحليل أنواع الطلبات"
+
+#: templates/restaurant/dashboard.html
+msgid "Order type"
+msgstr "نوع الطلب"
+
+#: templates/restaurant/dashboard.html
+msgid "Share"
+msgstr "النسبة"
+
+#: templates/restaurant/dashboard.html
+msgid "Sales share"
+msgstr "نسبة المبيعات"
+
+#: templates/restaurant/dashboard.html
+msgid "Average sale"
+msgstr "متوسط المبيعات"
+
+#: templates/restaurant/dashboard.html
+msgid "No orders for this period."
+msgstr "لا توجد طلبات خلال هذه الفترة."
+
+#: templates/restaurant/dashboard.html
+msgid "Closed till cash variance"
+msgstr "فروقات النقد في الخزن المغلقة"
+
+#: templates/restaurant/dashboard.html
+msgid "Showing"
+msgstr "عرض"
+
+#: templates/restaurant/dashboard.html
+msgid "of"
+msgstr "من"
+
+#: templates/restaurant/dashboard.html
+msgid "Deleted user"
+msgstr "مستخدم محذوف"
+
+#: templates/restaurant/dashboard.html
+msgid "View all tills"
+msgstr "عرض كل الخزن"
+
+#: templates/restaurant/dashboard.html
+msgid "Recent sales"
+msgstr "المبيعات الأخيرة"
+
+#: templates/restaurant/dashboard.html
+msgid "No recent sales for this period."
+msgstr "لا توجد مبيعات حديثة خلال هذه الفترة."
+
+#: restaurant/views.py
+msgid "Select a valid calendar date."
+msgstr "اختر تاريخاً صحيحاً للتقويم."
+
+#: restaurant/views.py
+msgid "Each branch's business date"
+msgstr "تاريخ العمل لكل فرع"
+
+#: restaurant/views.py
+#, python-format
+msgid "%(start)s – %(end)s"
+msgstr "%(start)s – %(end)s"
+
+#: restaurant/views.py
+#, python-format
+msgid "%(branch)s: %(date)s (%(state)s)"
+msgstr "فرع %(branch)s: %(date)s (%(state)s)"
+
+#: restaurant/views.py
+msgid "All branches · each branch's business date"
+msgstr "جميع الفروع · تاريخ العمل لكل فرع"
+
+#: restaurant/views.py
+#, python-format
+msgid "All branches · business dates: %(period)s"
+msgstr "جميع الفروع · تواريخ العمل: %(period)s"
+
+#: restaurant/views.py
+#, python-format
+msgid "Business day: %(date)s (%(state)s)"
+msgstr "يوم العمل: %(date)s (%(state)s)"
+
+#: restaurant/views.py
+#, python-format
+msgid "Last closed day: %(date)s"
+msgstr "آخر يوم مغلق: %(date)s"
+
+#: restaurant/views.py
+#, python-format
+msgid "Business date: %(date)s"
+msgstr "تاريخ العمل: %(date)s"
+
+#: restaurant/views.py
+#, python-format
+msgid "Business date: %(date)s (%(state)s)"
+msgstr "تاريخ العمل: %(date)s (%(state)s)"
+
+#: restaurant/views.py
+#, python-format
+msgid "Business dates: %(period)s"
+msgstr "تواريخ العمل: %(period)s"
+
+#: restaurant/views.py
+msgid "CLOSED"
+msgstr "مغلق"
+
+#: restaurant/views.py
+msgid "READY"
+msgstr "جاهز"
+
+#: restaurant/views.py
+msgid "BUSINESS DATE"
+msgstr "تاريخ العمل"
+
+#: templates/restaurant/dashboard.html
+msgid "Dine in"
+msgstr "داخل المطعم"
+
+#: templates/restaurant/dashboard.html
+msgid "Takeaway"
+msgstr "سفري"
+
+#: templates/restaurant/dashboard.html
+msgid "Delivery"
+msgstr "توصيل"
+
+#: templates/restaurant/dashboard.html
+msgid "Unallocated"
+msgstr "غير موزع"
+
+#: templates/layouts/base.html:103 templates/restaurant/pos.html:13
+msgid "Point of Sale"
+msgstr "نقطة البيع"
+
+#: templates/layouts/base.html
+msgid "Operations Center"
+msgstr "مركز العمليات"
+
+#: templates/layouts/base.html:108
+msgid "Modified Discounts"
+msgstr "الخصومات المعدّلة"
+
+#: templates/layouts/base.html:123
+msgid "Open Day"
+msgstr "فتح اليوم"
+
+#: templates/layouts/base.html:129 templates/restaurant/customer_menu.html:10
+msgid "Menu"
+msgstr "القائمة"
+
+#: templates/layouts/base.html:134
+msgid "Categories"
+msgstr "التصنيفات"
+
+#: templates/layouts/base.html:137 templates/products/list.html:6
+msgid "Products"
+msgstr "المنتجات"
+
+#: templates/layouts/base.html:140
+msgid "Modifiers"
+msgstr "الإضافات"
+
+#: templates/layouts/base.html:143
+msgid "Combos"
+msgstr "الوجبات المركبة"
+
+#: templates/layouts/base.html:148
+#: templates/restaurant/digital_menu_studio.html:7
+#: templates/restaurant/menu.html:19
+msgid "Digital Menu Studio"
+msgstr "استوديو القائمة الرقمية"
+
+#: templates/layouts/base.html:157
+msgid "Reports"
+msgstr "التقارير"
+
+#: templates/layouts/base.html:162
+msgid "Payments"
+msgstr "المدفوعات"
+
+#: templates/layouts/base.html:170
+msgid "Sales by Item"
+msgstr "المبيعات حسب الصنف"
+
+#: templates/layouts/base.html:173
+msgid "Top Selling Items"
+msgstr "الأصناف الأعلى مبيعًا"
+
+#: templates/layouts/base.html:178
+msgid "Sales"
+msgstr "المبيعات"
+
+#: templates/layouts/base.html:193 templates/layouts/base.html:217
+msgid "Inventory"
+msgstr "المخزون"
+
+#: templates/layouts/base.html
+msgid "Customers"
+msgstr "العملاء"
+
+#: templates/layouts/base.html templates/parties/list.html
+msgid "Suppliers"
+msgstr "الموردون"
+
+#: templates/layouts/base.html:196
+msgid "Stock Balance"
+msgstr "رصيد المخزون"
+
+#: templates/layouts/base.html:199
+msgid "Low Stock Alerts"
+msgstr "تنبيهات انخفاض المخزون"
+
+#: templates/layouts/base.html:212 templates/products/list.html:6
+msgid "Ingredients"
+msgstr "المكونات"
+
+#: templates/layouts/base.html:222
+msgid "Purchases"
+msgstr "المشتريات"
+
+#: templates/parties/list.html
+msgid "Add New"
+msgstr "إضافة جديد"
+
+#: templates/parties/create.html
+msgid "Add Customer"
+msgstr "إضافة عميل"
+
+#: templates/parties/create.html
+msgid "Add Supplier"
+msgstr "إضافة مورد"
+
+#: templates/parties/edit.html
+msgid "Edit Customer"
+msgstr "تعديل عميل"
+
+#: templates/parties/edit.html
+msgid "Edit Supplier"
+msgstr "تعديل مورد"
+
+#: templates/layouts/base.html:228
+msgid "Manage"
+msgstr "الإدارة"
+
+#: templates/layouts/base.html:243
+msgid "System Settings"
+msgstr "إعدادات النظام"
+
+#: templates/layouts/base.html:248
+msgid "Devices"
+msgstr "الأجهزة"
+
+#: templates/layouts/base.html:266 templates/layouts/base.html:267
+#: templates/layouts/base.html:270
+msgid "Hide navigation menu"
+msgstr "إخفاء قائمة التنقل"
+
+#: templates/layouts/base.html:268 templates/layouts/base.html:273
+msgid "Hide menu"
+msgstr "إخفاء القائمة"
+
+#: templates/layouts/base.html:269
+msgid "Show menu"
+msgstr "إظهار القائمة"
+
+#: templates/layouts/base.html:271
+msgid "Show navigation menu"
+msgstr "إظهار قائمة التنقل"
+
+#: templates/layouts/base.html:275
+msgid "Restaurant Management"
+msgstr "إدارة المطعم"
+
+#: templates/layouts/base.html:278 templates/restaurant/customer_menu.html:593
+#: templates/restaurant/customer_order_status.html:149
+msgid "Select language"
+msgstr "اختر اللغة"
+
+#: templates/layouts/base.html:281
+msgid "EN"
+msgstr "EN"
+
+#: templates/layouts/base.html:282
+msgid "AR"
+msgstr "AR"
+
+#: templates/layouts/base.html:288 templates/restaurant/customer_menu.html:611
+msgid "Light mode"
+msgstr "الوضع الفاتح"
+
+#: templates/layouts/base.html:289 templates/layouts/base.html:291
+#: templates/restaurant/customer_menu.html:612
+#: templates/restaurant/customer_menu.html:634
+msgid "Dark mode"
+msgstr "الوضع الداكن"
+
+#: templates/layouts/base.html:298
+msgid "Active branch"
+msgstr "الفرع النشط"
+
+#: templates/layouts/base.html:312
+msgid "Log out"
+msgstr "تسجيل الخروج"
+
+#: templates/layouts/base.html:317
+msgid "Log in"
+msgstr "تسجيل الدخول"
+
+#: templates/layouts/base.html:328
+msgid "Notifications"
+msgstr "الإشعارات"
+
+#: templates/layouts/base.html:335
+msgid "Dismiss notification"
+msgstr "إغلاق الإشعار"
+
+#: templates/products/create.html:6 templates/products/list.html:8
+msgid "Add product"
+msgstr "إضافة منتج"
+
+#: templates/products/create.html:15
+msgid "Save"
+msgstr "حفظ"
+
+#: templates/products/edit.html:6
+msgid "Edit product"
+msgstr "تعديل المنتج"
+
+#: templates/products/edit.html:15
+msgid "Save changes"
+msgstr "حفظ التغييرات"
+
+#: templates/products/list.html:17
+#: templates/shared/category_report_filters.html:12
+msgid "All major categories"
+msgstr "كل الفئات الرئيسية"
+
+#: templates/products/list.html:26
+#: templates/shared/category_report_filters.html:21
+msgid "All family categories"
+msgstr "كل الفئات الفرعية"
+
+#: templates/products/list.html:33
+#: templates/shared/category_report_filters.html:39
+msgid "Clear"
+msgstr "مسح"
+
+#: templates/products/list.html:50
+msgid "Stock"
+msgstr "المخزون"
+
+#: templates/products/list.html:52
+msgid "Stock status"
+msgstr "حالة المخزون"
+
+#: templates/products/list.html:87
+msgid "No products found."
+msgstr "لم يتم العثور على منتجات."
+
+#: templates/purchases/create.html:7 templates/purchases/list.html:16
+msgid "New Purchase Invoice"
+msgstr "فاتورة مشتريات جديدة"
+
+#: templates/purchases/create.html:36
+msgid "Save Invoice"
+msgstr "حفظ الفاتورة"
+
+#: templates/purchases/details.html:8
+msgid "Purchase Invoice"
+msgstr "فاتورة مشتريات"
+
+#: templates/purchases/details.html:78
+msgid "Post Invoice"
+msgstr "ترحيل الفاتورة"
+
+#: templates/purchases/list.html:9
+msgid "Purchase Invoices"
+msgstr "فواتير المشتريات"
+
+#: templates/restaurant/_pos_menu_picker.html:5
+msgid "Search menu"
+msgstr "البحث في القائمة"
+
+#: templates/restaurant/_pos_menu_picker.html:6
+msgid "Search dishes..."
+msgstr "ابحث عن الأصناف..."
+
+#: templates/restaurant/_pos_menu_picker.html:8
+#: templates/restaurant/_pos_menu_picker.html:9
+msgid "Search by"
+msgstr "البحث حسب"
+
+#: templates/restaurant/_pos_menu_picker.html:10
+msgid "All fields"
+msgstr "جميع الحقول"
+
+#: templates/restaurant/customer_menu.html:585
+msgid "Draft preview only. Ordering is disabled and this view is not public."
+msgstr "معاينة للمسودة فقط. الطلب معطّل وهذه الصفحة غير متاحة للعامة."
+
+#: templates/restaurant/customer_menu.html:638
+#: templates/restaurant/customer_order_status.html:171
+#: templates/restaurant/document_print.html:150
+#: templates/restaurant/table_qr_print.html:143
+msgid "Table"
+msgstr "الطاولة"
+
+#: templates/restaurant/customer_menu.html:641
+msgid "Filter menu by category"
+msgstr "تصفية القائمة حسب التصنيف"
+
+#: templates/restaurant/customer_menu.html:646
+#: templates/restaurant/digital_menu_studio.html:62
+msgid "All"
+msgstr "الكل"
+
+#: templates/restaurant/customer_menu.html:652
+msgid "Food"
+msgstr "الطعام"
+
+#: templates/restaurant/customer_menu.html:658
+msgid "Beverages"
+msgstr "المشروبات"
+
+#: templates/restaurant/customer_menu.html:666
+msgid "Add at least one item before sending."
+msgstr "أضف صنفًا واحدًا على الأقل قبل الإرسال."
+
+#: templates/restaurant/customer_menu.html:667
+msgid "Choose the required options for this item."
+msgstr "اختر الخيارات المطلوبة لهذا الصنف."
+
+#: templates/restaurant/customer_menu.html:668
+msgid "Enter a valid quantity."
+msgstr "أدخل كمية صالحة."
+
+#: templates/restaurant/customer_menu.html:669
+msgid "Could not send the order. Please try again."
+msgstr "تعذّر إرسال الطلب. يُرجى المحاولة مرة أخرى."
+
+#: templates/restaurant/customer_menu.html:670
+msgid "items selected"
+msgstr "أصناف محددة"
+
+#: templates/restaurant/customer_menu.html:709
+msgid "Choose options"
+msgstr "اختر الخيارات"
+
+#: templates/restaurant/customer_menu.html:711
+msgid "Options"
+msgstr "الخيارات"
+
+#: templates/restaurant/customer_menu.html:720
+#, python-format
+msgid "choose %(minimum)s to %(maximum)s"
+msgstr "اختر من %(minimum)s إلى %(maximum)s"
+
+#: templates/restaurant/customer_menu.html:738
+msgid "No options are currently available."
+msgstr "لا توجد خيارات متاحة حاليًا."
+
+#: templates/restaurant/customer_menu.html:759
+msgid "Notes for this item"
+msgstr "ملاحظات لهذا الصنف"
+
+#: templates/restaurant/customer_menu.html:765
+msgid "Add a note for the kitchen"
+msgstr "أضف ملاحظة للمطبخ"
+
+#: templates/restaurant/customer_menu.html:770
+msgid "Add to order"
+msgstr "أضف إلى الطلب"
+
+#: templates/restaurant/customer_menu.html:778
+msgid "No menu items are available right now."
+msgstr "لا توجد أصناف متاحة في القائمة حاليًا."
+
+#: templates/restaurant/customer_menu.html:781
+msgid "No menu items are available in this category."
+msgstr "لا توجد أصناف متاحة في هذا التصنيف."
+
+#: templates/restaurant/customer_menu.html:1085
+msgid "Cart"
+msgstr "السلة"
+
+#: templates/restaurant/customer_menu.html:1091
+msgid "Shopping cart"
+msgstr "سلة التسوق"
+
+#: templates/restaurant/customer_menu.html:1094
+msgid "Your cart"
+msgstr "سلتك"
+
+#: templates/restaurant/customer_menu.html:1098
+msgid "Close cart"
+msgstr "إغلاق السلة"
+
+#: templates/restaurant/customer_menu.html:1100
+msgid "Your cart is empty."
+msgstr "سلتك فارغة."
+
+#: templates/restaurant/customer_menu.html:1107
+msgid "All prices are exclusive of VAT and service charge."
+msgstr "جميع الأسعار لا تشمل ضريبة القيمة المضافة أو رسوم الخدمة."
+
+#: templates/restaurant/customer_menu.html:1114
+msgid "Send order"
+msgstr "إرسال الطلب"
+
+#: templates/restaurant/customer_order_status.html:10
+#: templates/restaurant/customer_order_status.html:167
+msgid "Order tracking"
+msgstr "تتبع الطلب"
+
+#: templates/restaurant/customer_order_status.html:164
+msgid "Could not refresh the order status. Retrying shortly."
+msgstr "تعذّر تحديث حالة الطلب. ستتم إعادة المحاولة قريبًا."
+
+#: templates/restaurant/customer_order_status.html:166
+#: templates/restaurant/customer_order_status.html:194
+msgid "Cancellation reason"
+msgstr "سبب الإلغاء"
+
+#: templates/restaurant/customer_order_status.html:169
+msgid "Order number"
+msgstr "رقم الطلب"
+
+#: templates/restaurant/customer_order_status.html:173
+msgid "Current status"
+msgstr "الحالة الحالية"
+
+#: templates/restaurant/customer_order_status.html:177
+msgid "Order items"
+msgstr "أصناف الطلب"
+
+#: templates/restaurant/customer_order_status.html:188
+msgid "No items in this order."
+msgstr "لا توجد أصناف في هذا الطلب."
+
+#: templates/restaurant/customer_order_status.html:198
+msgid "Order status refreshes automatically every 7 seconds."
+msgstr "يتم تحديث حالة الطلب تلقائيًا كل 7 ثوانٍ."
+
+#: templates/restaurant/digital_menu_studio.html:9
+msgid ""
+"Arrange customer-facing items, save a draft, preview its QR, then publish "
+"when ready."
+msgstr ""
+"رتّب الأصناف الظاهرة للعملاء، واحفظ مسودة، وعاين رمز QR، ثم انشرها عند "
+"الجاهزية."
+
+#: templates/restaurant/digital_menu_studio.html:14
+msgid "Back to categories"
+msgstr "العودة إلى التصنيفات"
+
+#: templates/restaurant/digital_menu_studio.html:21
+msgid ""
+"The public menu is still using its current settings. Your changes remain a "
+"draft until published."
+msgstr ""
+"لا تزال القائمة العامة تستخدم إعداداتها الحالية. ستبقى تغييراتك مسودة حتى "
+"نشرها."
+
+#: templates/restaurant/digital_menu_studio.html:25
+msgid ""
+"A saved draft is available. The public menu continues to use the published "
+"version."
+msgstr "توجد مسودة محفوظة. ستستمر القائمة العامة في استخدام النسخة المنشورة."
+
+#: templates/restaurant/digital_menu_studio.html:37
+msgid "Menu appearance and preview"
+msgstr "مظهر القائمة ومعاينتها"
+
+#: templates/restaurant/digital_menu_studio.html:49
+msgid "The QR preview is temporary and never enables ordering."
+msgstr "معاينة رمز QR مؤقتة ولا تتيح إرسال الطلبات."
+
+#: templates/restaurant/digital_menu_studio.html:57
+msgid "Filter family categories by major category"
+msgstr "تصفية التصنيفات الفرعية حسب التصنيف الرئيسي"
+
+#: templates/restaurant/digital_menu_studio.html:86
+#, python-format
+msgid "Reorder %(name)s"
+msgstr "إعادة ترتيب %(name)s"
+
+#: templates/restaurant/digital_menu_studio.html:90
+#: templates/restaurant/digital_menu_studio.html:141
+#, python-format
+msgid "Move %(name)s up"
+msgstr "نقل %(name)s إلى الأعلى"
+
+#: templates/restaurant/digital_menu_studio.html:94
+#: templates/restaurant/digital_menu_studio.html:145
+#, python-format
+msgid "Move %(name)s down"
+msgstr "نقل %(name)s إلى الأسفل"
+
+#: templates/restaurant/digital_menu_studio.html:116
+msgid "Unavailable in POS"
+msgstr "غير متاح في نقطة البيع"
+
+#: templates/restaurant/digital_menu_studio.html:122
+msgid "Show to customers"
+msgstr "إظهار للعملاء"
+
+#: templates/restaurant/digital_menu_studio.html:130
+msgid "Display order"
+msgstr "ترتيب العرض"
+
+#: templates/restaurant/digital_menu_studio.html:137
+msgid "Reorder item"
+msgstr "إعادة ترتيب الصنف"
+
+#: templates/restaurant/digital_menu_studio.html:149
+msgid "No items in this category."
+msgstr "لا توجد أصناف في هذا التصنيف."
+
+#: templates/restaurant/digital_menu_studio.html:155
+msgid ""
+"Add active menu items and categories before configuring the digital menu."
+msgstr "أضف أصنافًا وتصنيفات نشطة إلى القائمة قبل إعداد القائمة الرقمية."
+
+#: templates/restaurant/digital_menu_studio.html:162
+msgid "Save draft"
+msgstr "حفظ المسودة"
+
+#: templates/restaurant/digital_menu_studio.html:165
+msgid "Save and preview QR"
+msgstr "حفظ ومعاينة رمز QR"
+
+#: templates/restaurant/digital_menu_studio.html:168
+msgid "Publish menu"
+msgstr "نشر القائمة"
+
+#: templates/restaurant/digital_menu_studio.html:175
+msgid "Draft QR preview"
+msgstr "معاينة رمز QR للمسودة"
+
+#: templates/restaurant/digital_menu_studio.html:181
+msgid "QR code for the temporary draft preview"
+msgstr "رمز QR لمعاينة المسودة المؤقتة"
+
+#: templates/restaurant/digital_menu_studio.html:182
+msgid ""
+"Scan to view this draft. The link expires in 15 minutes and ordering is "
+"disabled."
+msgstr ""
+"امسح الرمز لعرض هذه المسودة. تنتهي صلاحية الرابط خلال 15 دقيقة ويكون الطلب "
+"معطّلًا."
+
+#: templates/restaurant/digital_menu_studio.html:187
+msgid "Open draft preview"
+msgstr "فتح معاينة المسودة"
+
+#: templates/restaurant/document_print.html:8
+#: templates/restaurant/document_print.html:139
+msgid "Invoice"
+msgstr "فاتورة"
+
+#: templates/restaurant/document_print.html:8
+#: templates/restaurant/document_print.html:139
+msgid "Guest Check"
+msgstr "حساب الضيف"
+
+#: templates/restaurant/document_print.html:141
+msgid "UNPAID · NOT AN INVOICE"
+msgstr "غير مدفوع · ليس فاتورة"
+
+#: templates/restaurant/document_print.html:152
+msgid "Invoice No"
+msgstr "رقم الفاتورة"
+
+#: templates/restaurant/document_print.html:153
+#: templates/restaurant/document_print.html:155
+#: templates/restaurant/payment_receipt.html:39
+msgid "Date & time"
+msgstr "التاريخ والوقت"
+
+#: templates/restaurant/document_print.html:157
+msgid "Customer"
+msgstr "العميل"
+
+#: templates/restaurant/document_print.html:157
+msgid "Guest"
+msgstr "ضيف"
+
+#: templates/restaurant/document_print.html:159
+msgid "Payment"
+msgstr "الدفع"
+
+#: templates/restaurant/document_print.html:159
+msgid "Paid"
+msgstr "مدفوع"
+
+#: templates/restaurant/document_print.html:165
+msgid "Qty"
+msgstr "الكمية"
+
+#: templates/restaurant/document_print.html:185
+#: templates/restaurant/pos.html:126
+#: templates/restaurant/return_receipt.html:43
+msgid "Subtotal"
+msgstr "المجموع الفرعي"
+
+#: templates/restaurant/document_print.html:186
+#: templates/restaurant/pos.html:130
+#: templates/restaurant/return_receipt.html:43
+msgid "Discount"
+msgstr "الخصم"
+
+#: templates/restaurant/document_print.html:188
+msgid "After discount"
+msgstr "بعد الخصم"
+
+#: templates/restaurant/document_print.html:189
+#: templates/restaurant/return_receipt.html:60
+msgid "Service charge"
+msgstr "رسوم الخدمة"
+
+#: templates/restaurant/document_print.html:191
+msgid "Taxable amount"
+msgstr "المبلغ الخاضع للضريبة"
+
+#: templates/restaurant/document_print.html:192
+#: templates/restaurant/pos.html:134
+msgid "VAT"
+msgstr "ضريبة القيمة المضافة"
+
+#: templates/restaurant/document_print.html:195
+msgid "Amount paid"
+msgstr "المبلغ المدفوع"
+
+#: templates/restaurant/document_print.html:196
+#: templates/restaurant/payment_receipt.html:49
+msgid "Change"
+msgstr "الباقي"
+
+#: templates/restaurant/document_print.html:198
+msgid "Paid so far"
+msgstr "المبلغ المدفوع حتى الآن"
+
+#: templates/restaurant/document_print.html:199
+#: templates/restaurant/payment_receipt.html:50
+msgid "Balance remaining"
+msgstr "الرصيد المتبقي"
+
+#: templates/restaurant/document_print.html:207
+#: templates/restaurant/payment_receipt.html:54
+#: templates/restaurant/return_receipt.html:13
+msgid "Back to order"
+msgstr "العودة إلى الطلب"
+
+#: templates/restaurant/order_detail.html:15
+#: templates/restaurant/orders.html:103
+msgid "QR order · Pending review"
+msgstr "طلب QR · بانتظار المراجعة"
+
+#: templates/restaurant/order_detail.html:17
+#: templates/restaurant/orders.html:105
+msgid "QR order"
+msgstr "طلب QR"
+
+#: templates/restaurant/order_detail.html:92
+msgid "Send to kitchen"
+msgstr "إرسال إلى المطبخ"
+
+#: templates/restaurant/payment_receipt.html:8
+msgid "Payment receipt"
+msgstr "إيصال الدفع"
+
+#: templates/restaurant/payment_receipt.html:32
+msgid "Payment Receipt"
+msgstr "إيصال الدفع"
+
+#: templates/restaurant/payment_receipt.html:38
+msgid "Receipt No"
+msgstr "رقم الإيصال"
+
+#: templates/restaurant/payment_receipt.html:41
+msgid "Check"
+msgstr "الحساب"
+
+#: templates/restaurant/payment_receipt.html:48
+msgid "Paid now"
+msgstr "المدفوع الآن"
+
+#: templates/restaurant/orders.html
+msgid "POS"
+msgstr "نقطة البيع"
+
+#: templates/restaurant/pos.html:37
+msgid "Tables"
+msgstr "الطاولات"
+
+#: templates/restaurant/pos.html:73
+msgid "Current order"
+msgstr "الطلب الحالي"
+
+#: templates/restaurant/pos.html:119
+msgid "No items in the order yet."
+msgstr "لا توجد أصناف في الطلب حتى الآن."
+
+#: templates/restaurant/pos.html:146
+msgid "Send new items to kitchen"
+msgstr "إرسال الأصناف الجديدة إلى المطبخ"
+
+#: templates/restaurant/return_receipt.html:8
+#: templates/restaurant/return_receipt.html:20
+msgid "Return recorded"
+msgstr "تم تسجيل المرتجع"
+
+#: templates/restaurant/return_receipt.html:9
+msgid "Credit note"
+msgstr "إشعار دائن"
+
+#: templates/restaurant/return_receipt.html:12
+msgid "Print credit note"
+msgstr "طباعة إشعار دائن"
+
+#: templates/restaurant/return_receipt.html:24
+msgid "CREDIT NOTE"
+msgstr "إشعار دائن"
+
+#: templates/restaurant/return_receipt.html:30
+msgid "Refund method"
+msgstr "طريقة الاسترداد"
+
+#: templates/restaurant/return_receipt.html:32
+msgid "Cash paid from till"
+msgstr "المبلغ النقدي المدفوع من الخزنة"
+
+#: templates/restaurant/return_receipt.html:39
+msgid "Note"
+msgstr "ملاحظة"
+
+#: templates/restaurant/return_receipt.html:43
+msgid "Disposition"
+msgstr "طريقة المعالجة"
+
+#: templates/restaurant/return_receipt.html:43
+msgid "Refund"
+msgstr "المبلغ المسترد"
+
+#: templates/restaurant/return_receipt.html:59
+msgid "Return subtotal"
+msgstr "المجموع الفرعي للمرتجع"
+
+#: templates/restaurant/return_receipt.html:62
+msgid "Total refund"
+msgstr "إجمالي المبلغ المسترد"
+
+#: templates/restaurant/return_receipt.html:67
+msgid "Recorded by"
+msgstr "سجّله"
+
+#: templates/restaurant/return_receipt.html:68
+msgid "Approved by"
+msgstr "اعتمده"
+
+#: templates/restaurant/table_qr_print.html:9
+msgid "Table QR codes"
+msgstr "رموز QR للطاولات"
+
+#: templates/restaurant/table_qr_print.html:134
+msgid "Print QR codes"
+msgstr "طباعة رموز QR"
+
+#: templates/restaurant/table_qr_print.html:146
+#, python-format
+msgid "QR code for table %(table_name)s"
+msgstr "رمز QR للطاولة %(table_name)s"
+
+#: templates/restaurant/table_qr_print.html:147
+msgid "Scan the code to view the menu and place an order."
+msgstr "امسح الرمز لعرض القائمة وإرسال طلب."
+
+#: templates/restaurant/table_qr_print.html:150
+msgid "No active tables are available to print."
+msgstr "لا توجد طاولات نشطة متاحة للطباعة."
+
+#: templates/restaurant/tables.html:14
+msgid "Print all table QR codes"
+msgstr "طباعة رموز QR لجميع الطاولات"
+
+#: templates/restaurant/tables.html:142 templates/restaurant/tables.html:203
+msgid "View QR"
+msgstr "عرض QR"
+
+#: templates/restaurant/tables.html:147 templates/restaurant/tables.html:208
+msgid "Print QR"
+msgstr "طباعة QR"
+
+#: templates/sales/details.html:93
+msgid "Post invoice"
+msgstr "ترحيل الفاتورة"
+
+#: templates/sales/details.html:102
+msgid "Cancel this invoice?"
+msgstr "هل تريد إلغاء هذه الفاتورة؟"
+
+#: templates/sales/details.html:104
+msgid "Cancel invoice"
+msgstr "إلغاء الفاتورة"
+
+#: templates/sales/list.html:9
+msgid "Sales Invoices"
+msgstr "فواتير المبيعات"
+
+#: templates/sales/return.html:68
+msgid "Confirm return"
+msgstr "تأكيد المرتجع"
+
+#: templates/shared/business_date_report_filters.html:5
+msgid "Report filters"
+msgstr "عوامل تصفية التقرير"
+
+#: templates/shared/business_date_report_filters.html:8
+msgid "Business date presets"
+msgstr "فترات تاريخ العمل"
+
+#: templates/shared/business_date_report_filters.html:25
+msgid "Date from"
+msgstr "من تاريخ"
+
+#: templates/shared/business_date_report_filters.html:31
+msgid "Date to"
+msgstr "إلى تاريخ"
+
+#: templates/shared/business_date_report_filters.html:50
+#: templates/shared/report_print_header.html:7
+msgid "All available branches"
+msgstr "جميع الفروع المتاحة"
+
+#: templates/shared/business_date_report_filters.html:64
+msgid "More filters"
+msgstr "عوامل تصفية إضافية"
+
+#: templates/shared/business_date_report_filters.html:70
+msgid "All cashiers"
+msgstr "جميع الكاشيرين"
+
+#: templates/shared/business_date_report_filters.html:83
+msgid "Payment method"
+msgstr "طريقة الدفع"
+
+#: templates/shared/business_date_report_filters.html:85
+msgid "All methods"
+msgstr "جميع الطرق"
+
+#: templates/shared/business_date_report_filters.html:98
+msgid "Category"
+msgstr "الفئة"
+
+#: templates/shared/business_date_report_filters.html:100
+msgid "All categories"
+msgstr "جميع الفئات"
+
+#: templates/shared/business_date_report_filters.html:115
+msgid "All items"
+msgstr "جميع الأصناف"
+
+#: templates/shared/business_date_report_filters.html:128
+msgid "Hour from"
+msgstr "الساعة من"
+
+#: templates/shared/business_date_report_filters.html:134
+msgid "Hour to"
+msgstr "الساعة إلى"
+
+#: templates/shared/business_date_report_filters.html:143
+msgid "Weekday"
+msgstr "يوم الأسبوع"
+
+#: templates/shared/business_date_report_filters.html:145
+msgid "All weekdays"
+msgstr "جميع أيام الأسبوع"
+
+#: templates/shared/business_date_report_filters.html:158
+msgid "Reason contains"
+msgstr "السبب يتضمن"
+
+#: templates/shared/business_date_report_filters.html:167
+msgid "Apply"
+msgstr "تطبيق"
+
+#: templates/shared/business_date_report_filters.html:168
+#: templates/shared/business_date_report_filters.html:175
+msgid "Reset"
+msgstr "إعادة تعيين"
+
+#: templates/shared/business_date_report_filters.html:174
+msgid "Apply filters"
+msgstr "تطبيق عوامل التصفية"
+
+#: templates/shared/business_date_report_filters.html:181
+msgid "Active filters"
+msgstr "عوامل التصفية النشطة"
+
+#: templates/shared/business_date_report_filters.html:191
+msgid "Remove filter"
+msgstr "إزالة عامل التصفية"
+
+#: templates/shared/category_report_filters.html:31
+msgid "All products"
+msgstr "كل المنتجات"
+
+#: templates/shared/export_toolbar.html:9
+#| msgid "Export to XLSX"
+msgid "Export to Excel"
+msgstr "تصدير إلى Excel"
+
+#: templates/shared/report_branch_filter.html:21
+msgid "Apply branch"
+msgstr "تطبيق الفرع"
+
+#: templates/shared/report_daily_trend.html:10
+msgid "Scroll horizontally to view each business date."
+msgstr "مرّر أفقيًا لعرض كل تاريخ عمل."
+
+#: templates/shared/report_empty_state.html:6
+msgid "No report activity found"
+msgstr "لم يتم العثور على نشاط في التقرير"
+
+#: templates/shared/report_empty_state.html:7
+msgid "No results were found for"
+msgstr "لم يتم العثور على نتائج لـ"
+
+#: templates/shared/report_empty_state.html:7
+msgid "and the selected filters."
+msgstr "وعوامل التصفية المحددة."
+
+#: templates/shared/report_empty_state.html:8
+msgid "Reset filters"
+msgstr "إعادة ضبط عوامل التصفية"
+
+#: templates/shared/report_print_header.html:6
+msgid "Branches"
+msgstr "الفروع"
+
+#: templates/shared/report_print_header.html:14
+#: templates/shared/report_print_header.html:21
+msgid "Filters"
+msgstr "عوامل التصفية"
+
+#: templates/shared/report_print_header.html:23
+msgid "Generated"
+msgstr "تم الإنشاء"
+
+#: templates/shared/report_summary_cards.html:3
+msgid "Report summary"
+msgstr "ملخص التقرير"
+
+#: finance/views.py
+msgid ""
+"Returns use their processing till business date. Restaurant voids use the "
+"order's till business date. Legacy returns and voids without a processing "
+"till are excluded."
+msgstr ""
+"تُحتسب المرتجعات وفق تاريخ العمل لخزنة معالجتها، وتُحتسب إلغاءات المطعم وفق "
+"تاريخ العمل لخزنة الطلب. تُستثنى المرتجعات والإلغاءات القديمة التي لا ترتبط "
+"بخزنة معالجة."
+
+#: finance/views.py
+msgid ""
+"Sales include posted, uncancelled invoices. Restaurant tender rows are "
+"included only for paid orders linked to posted, uncancelled invoices; "
+"invoices without restaurant tenders use the invoice method. Payment totals "
+"use actual tender lines. Date filters use the processing till business date; "
+"invoices and returns without a till are excluded."
+msgstr ""
+"تشمل المبيعات الفواتير المُرحّلة وغير الملغاة. ولا تُدرج طرق الدفع في طلبات "
+"المطعم إلا للطلبات المدفوعة المرتبطة بفواتير مُرحّلة وغير ملغاة؛ وتُستخدم طريقة "
+"الدفع في الفاتورة عند غياب تفاصيل الدفع الخاصة بالمطعم. تعتمد إجماليات "
+"المدفوعات على أسطر الدفع الفعلية. تستخدم عوامل تصفية التاريخ تاريخ العمل "
+"لخزنة المعالجة، وتُستثنى الفواتير والمرتجعات غير المرتبطة بخزنة."
+
+#: finance/views.py
+msgid ""
+"Sales, returns, and restaurant voids are attributed to the till business "
+"date. Invoices without a till and legacy voids without a processing till are "
+"excluded."
+msgstr ""
+"تُنسب المبيعات والمرتجعات وإلغاءات المطعم إلى تاريخ العمل للخزنة. وتُستثنى "
+"الفواتير غير المرتبطة بخزنة والإلغاءات القديمة التي لا ترتبط بخزنة معالجة."
+
+#: finance/views.py
+msgid "Net collections by business date"
+msgstr "صافي التحصيلات حسب تاريخ العمل"
+
+#: finance/views.py
+msgid "Net sales by business date"
+msgstr "صافي المبيعات حسب تاريخ العمل"
+
+#: reports/services.py
+msgid "Net sales before service and tax"
+msgstr "صافي المبيعات قبل الخدمة والضريبة"
+
+#: reports/services.py
+msgid "Net collections including tax"
+msgstr "صافي التحصيلات شامل الضريبة"
+
+#: finance/views.py
+msgid "Before service and tax"
+msgstr "قبل الخدمة والضريبة"
+
+#: finance/views.py
+msgid "Collections"
+msgstr "التحصيلات"
+
+#: finance/views.py
+msgid "Actual tenders, including tax"
+msgstr "مدفوعات فعلية شاملة الضريبة"
+
+#: finance/views.py
+msgid "Return amounts by tender method"
+msgstr "مبالغ المرتجعات حسب طريقة الدفع"
+
+#: finance/views.py
+msgid "Net collections"
+msgstr "صافي التحصيلات"
+
+#: finance/views.py
+msgid "After refunds, including tax"
+msgstr "بعد الاستردادات، شامل الضريبة"
+
+#: finance/views.py
+msgid "Distinct paid orders"
+msgstr "عدد الطلبات المدفوعة غير المكررة"
+
+#: finance/views.py
+msgid "Distinct orders with a payment"
+msgstr "عدد الطلبات غير المكررة التي تتضمن دفعة"
+
+#: finance/views.py
+msgid "Sales including tax"
+msgstr "المبيعات شاملة الضريبة"
+
+#: finance/views.py
+msgid "After returns"
+msgstr "بعد المرتجعات"
+
+#: finance/views.py
+msgid "Paid orders"
+msgstr "الطلبات المدفوعة"
+
+#: finance/views.py
+msgid "Posted and uncancelled"
+msgstr "مُرحّلة وغير ملغاة"
+
+#: finance/views.py
+msgid "Average order"
+msgstr "متوسط قيمة الطلب"
+
+#: finance/views.py
+msgid "Net sales per paid order"
+msgstr "صافي المبيعات لكل طلب مدفوع"
+
+#: finance/views.py
+msgid "Returns"
+msgstr "المرتجعات"
+
+#: finance/views.py
+msgid "Including service and tax"
+msgstr "شامل الخدمة والضريبة"
+
+#: finance/views.py
+msgid "Processed in the selected business dates"
+msgstr "تمت معالجتها خلال تواريخ العمل المحددة"
+
+#: finance/views.py
+msgid "Voids total"
+msgstr "إجمالي الإلغاءات"
+
+#: finance/views.py
+msgid "Recorded void lines"
+msgstr "أسطر الإلغاء المسجلة"
+
+#: finance/views.py
+msgid "Net after allocated discounts"
+msgstr "الصافي بعد توزيع الخصومات"
+
+#: finance/views.py
+msgid "Operations"
+msgstr "العمليات"
+
+#: finance/views.py
+msgid "Returns and void operations"
+msgstr "عمليات المرتجعات والإلغاءات"
+
+#: reports/filters.py
+msgid "Last 7 days"
+msgstr "آخر 7 أيام"
+
+#: reports/filters.py
+msgid "This week"
+msgstr "هذا الأسبوع"
+
+#: reports/filters.py
+msgid "This month"
+msgstr "هذا الشهر"
+
+#: reports/filters.py
+msgid "Custom"
+msgstr "مخصص"
+
+#: reports/filters.py
+msgid "All dates"
+msgstr "كل التواريخ"
+
+#: reports/filters.py
+msgid "Through"
+msgstr "حتى"
+
+#: reports/filters.py
+msgid "business dates"
+msgstr "تواريخ العمل"
+
+#: reports/filters.py
+msgid "Monday"
+msgstr "الاثنين"
+
+#: reports/filters.py
+msgid "Tuesday"
+msgstr "الثلاثاء"
+
+#: reports/filters.py
+msgid "Wednesday"
+msgstr "الأربعاء"
+
+#: reports/filters.py
+msgid "Thursday"
+msgstr "الخميس"
+
+#: reports/filters.py
+msgid "Friday"
+msgstr "الجمعة"
+
+#: reports/filters.py
+msgid "Saturday"
+msgstr "السبت"
+
+#: reports/filters.py
+msgid "Sunday"
+msgstr "الأحد"
+
+#: reports/filters.py
+msgid "Choose a valid hour range."
+msgstr "اختر نطاق ساعات صالحًا."
+
+#: reports/filters.py
+msgid "The start hour must not be after the end hour."
+msgstr "يجب ألا يتجاوز وقت البدء وقت الانتهاء."
+
+#: reports/filters.py
+msgid "Choose a valid weekday."
+msgstr "اختر يومًا صالحًا من أيام الأسبوع."
+
+#: reports/filters.py
+msgid "Choose a valid payment method."
+msgstr "اختر طريقة دفع صالحة."
+
+#: reports/services.py
+msgid "The start date is invalid."
+msgstr "تاريخ البدء غير صالح."
+
+#: reports/services.py
+msgid "The end date is invalid."
+msgstr "تاريخ الانتهاء غير صالح."
+
+#: reports/services.py
+msgid "The selected period is invalid."
+msgstr "الفترة المحددة غير صالحة."
+
+#: reports/services.py
+msgid "Choose a valid cashier."
+msgstr "اختر كاشيرًا صالحًا."
+
+#: reports/views.py
+msgid "Choose valid report filters."
+msgstr "اختر عوامل تصفية صالحة للتقرير."
+
+#: finance/views.py
+msgid "Choose a valid branch."
+msgstr "اختر فرعًا صالحًا."
+
+#: finance/views.py
+msgid "Choose a valid product."
+msgstr "اختر صنفًا صالحًا."
+
+#: finance/services.py
+#, python-format
+msgid "Voids (%(count)s)"
+msgstr "الإلغاءات (%(count)s)"
+
+#: finance/services.py
+#, python-format
+msgid "Refunds (%(count)s)"
+msgstr "المرتجعات (%(count)s)"
+
+#: finance/services.py
+#, python-format
+msgid "Comps (%(count)s)"
+msgstr "الأصناف المجانية (%(count)s)"
+
+#: finance/services.py
+msgid "Unpaid / open"
+msgstr "غير مدفوع / مفتوح"
+
+#: finance/services.py
+msgid "Overpaid / other"
+msgstr "مدفوع بزيادة / أخرى"
+
+msgid "POS Authorities"
+msgstr "صلاحيات نقطة البيع"
+
+msgid "Customer Authorities"
+msgstr "صلاحيات العملاء"
+
+msgid "Access POS"
+msgstr "دخول نقطة البيع"
+
+msgid "Complete sales"
+msgstr "إتمام المبيعات"
+
+msgid "View customers"
+msgstr "عرض العملاء"
+
+msgid "Purchase orders"
+msgstr "أوامر الشراء"
+
+msgid "Record receipt"
+msgstr "تسجيل استلام"
+
+msgid "New purchase order"
+msgstr "أمر شراء جديد"
+
+msgid "Record actual receipt"
+msgstr "تسجيل الاستلام الفعلي"
+
+msgid "Post receipt"
+msgstr "ترحيل الاستلام"
+
+msgid "Purchase order"
+msgstr "أمر الشراء"
+
+msgid "Receiving document"
+msgstr "مستند الاستلام"
+
+msgid "Receiving documents"
+msgstr "مستندات الاستلام"
+
+msgid "Purchase invoice"
+msgstr "فاتورة الشراء"
+
+msgid "No receipts recorded yet."
+msgstr "لم يتم تسجيل أي مستندات استلام حتى الآن."
+
+msgid "Receiving date"
+msgstr "تاريخ الاستلام"
+
+msgid "Due date"
+msgstr "تاريخ الاستحقاق"
+
+msgid "Unit cost"
+msgstr "تكلفة الوحدة"
+
+msgid "Purchase unit"
+msgstr "وحدة الشراء"
+
+msgid "Quantity received"
+msgstr "الكمية المستلمة"
+
+msgid "Save draft order"
+msgstr "حفظ أمر الشراء كمسودة"
+
+msgid "Received items"
+msgstr "الأصناف المستلمة"
+
+msgid "Purchase order (optional)"
+msgstr "أمر الشراء (اختياري)"
+
+msgid "Stock conversion factor"
+msgstr "معامل تحويل المخزون"
+
+msgid "Movement balance"
+msgstr "رصيد الحركة"
+
+msgid "Issued at"
+msgstr "تاريخ الإصدار"
+
+msgid "No purchase orders yet."
+msgstr "لا توجد أوامر شراء حتى الآن."
+
+msgid ""
+"Posting this document records the received stock and its supplier, branch, "
+"quantity, unit, cost, and receiving user."
+msgstr ""
+"يؤدي ترحيل هذا المستند إلى تسجيل المخزون المستلم والمورد والفرع والكمية "
+"والوحدة والتكلفة ومستخدم الاستلام."
+
+msgid "Unit price"
+msgstr "سعر الوحدة"
+
+msgid "Purchase invoice (optional)"
+msgstr "فاتورة الشراء (اختياري)"
+
+msgid "Add another item"
+msgstr "إضافة صنف آخر"
+
+msgid "Purchase order saved as draft."
+msgstr "تم حفظ أمر الشراء كمسودة."
+
+msgid "Receiving document posted."
+msgstr "تم ترحيل مستند الاستلام."
+
+msgid "Each product can appear only once on a purchase order."
+msgstr "يمكن إدراج الصنف مرة واحدة فقط في أمر الشراء."
+
+msgid "Each product can appear only once on a receiving document."
+msgstr "يمكن إدراج الصنف مرة واحدة فقط في مستند الاستلام."
+
+msgid "A purchase order can only be received after a receipt is posted."
+msgstr "لا يمكن ترحيل أمر الشراء إلا بعد ترحيل مستند استلام."
+
+msgid "The selected purchase order does not exist."
+msgstr "أمر الشراء المحدد غير موجود."
+
+msgid "The purchase order must belong to the active branch."
+msgstr "يجب أن ينتمي أمر الشراء إلى الفرع النشط."
+
+msgid "The purchase-order supplier must match the receipt supplier."
+msgstr "يجب أن يطابق مورد أمر الشراء مورد مستند الاستلام."
+
+msgid "This purchase order cannot receive additional stock."
+msgstr "لا يمكن استلام مخزون إضافي على أمر الشراء هذا."
+
+msgid "The receipt must belong to the active branch."
+msgstr "يجب أن ينتمي مستند الاستلام إلى الفرع النشط."
+
+msgid "Select an active branch for the receipt."
+msgstr "اختر فرعًا نشطًا لمستند الاستلام."
+
+msgid "A received item does not exist in this branch."
+msgstr "الصنف المستلم غير موجود في هذا الفرع."
+
+msgid "Receiving documents require active raw-material items."
+msgstr "تتطلب مستندات الاستلام أصناف مواد خام نشطة."
+
+msgid "Every received item must be included in the purchase order."
+msgstr "يجب أن يكون كل صنف مستلم مدرجًا في أمر الشراء."
+
+msgid "Add at least one item to the receipt."
+msgstr "أضف صنفًا واحدًا على الأقل إلى مستند الاستلام."
+
+msgid ""
+"A valuation baseline is required before receiving into existing unvalued "
+"stock."
+msgstr "يلزم وجود أساس لتقييم المخزون قبل الاستلام إلى رصيد قائم غير مقيّم."
+
+msgid "The purchase order is not open for receiving."
+msgstr "أمر الشراء غير مفتوح للاستلام."
+
+msgid "Every received item must match a purchase-order item."
+msgstr "يجب أن يطابق كل صنف مستلم أحد أصناف أمر الشراء."
+
+msgid "The received quantity exceeds the outstanding order quantity."
+msgstr "تتجاوز الكمية المستلمة الكمية المتبقية في أمر الشراء."
+
+msgid ""
+"Cannot value a receipt while this branch has negative stock; the negative-"
+"stock costing policy is not defined."
+msgstr ""
+"لا يمكن تقييم الاستلام مع وجود رصيد مخزون سالب في هذا الفرع؛ لم تُحدد سياسة "
+"تكلفة المخزون السالب."
+
+msgid "The receipt cannot produce a non-positive stock balance."
+msgstr "لا يمكن أن ينتج عن الاستلام رصيد مخزون صفري أو سالب."
+
+msgid "A closed purchase order cannot change status."
+msgstr "لا يمكن تغيير حالة أمر شراء مغلق."
+
+msgid "A purchase order with receipts cannot return to draft."
+msgstr "لا يمكن إعادة أمر شراء له مستندات استلام إلى المسودة."
+
+msgid "A purchase order cannot be edited after receiving starts."
+msgstr "لا يمكن تعديل أمر الشراء بعد بدء الاستلام."
+
+msgid "Purchase orders are retained for the audit trail."
+msgstr "تُحفظ أوامر الشراء لأغراض سجل التدقيق."
+
+msgid "A purchase order with posted receipts cannot be cancelled."
+msgstr "لا يمكن إلغاء أمر شراء له مستندات استلام مُرحّلة."
+
+msgid "Purchase-order items cannot change after receiving starts."
+msgstr "لا يمكن تعديل أصناف أمر الشراء بعد بدء الاستلام."
+
+msgid "Purchase-order items are retained after receiving starts."
+msgstr "تُحفظ أصناف أمر الشراء بعد بدء الاستلام."
+
+msgid "Purchase orders require raw-material items."
+msgstr "تتطلب أوامر الشراء أصناف مواد خام."
+
+msgid "Posted receiving documents are retained for the audit trail."
+msgstr "تُحفظ مستندات الاستلام المُرحّلة لأغراض سجل التدقيق."
+
+msgid "The purchase order must match the receipt supplier and branch."
+msgstr "يجب أن يطابق أمر الشراء مورد مستند الاستلام وفرعه."
+
+msgid "The purchase invoice must match the receipt supplier and branch."
+msgstr "يجب أن تطابق فاتورة الشراء مورد مستند الاستلام وفرعه."
+
+msgid "Receiving documents require raw-material items."
+msgstr "تتطلب مستندات الاستلام أصناف مواد خام."
+
+msgid "The purchase-order item must match the received product and branch."
+msgstr "يجب أن يطابق صنف أمر الشراء الصنف المستلم والفرع."
+
+msgid "Purchase movements must reference a receiving document item."
+msgstr "يجب أن ترتبط حركات الشراء بصنف في مستند استلام."
+
+msgid "A receiving document can only source a purchase movement."
+msgstr "يمكن لمستند الاستلام أن يكون مصدرًا لحركة شراء فقط."
+
+msgid "The purchase movement must match its receipt item."
+msgstr "يجب أن تطابق حركة الشراء صنف مستند الاستلام المرتبط بها."
+
+msgid "Purchase movements require a posted receiving document."
+msgstr "تتطلب حركات الشراء مستند استلام مُرحّلًا."
+
+msgid "A posted receiving document cannot be changed."
+msgstr "لا يمكن تعديل مستند استلام مُرحّل."
+
+msgid "Items on a posted receiving document cannot be changed."
+msgstr "لا يمكن تعديل أصناف مستند استلام مُرحّل."
+
+msgid "Items on a posted receiving document are retained."
+msgstr "تُحفظ أصناف مستند الاستلام المُرحّل."
+
+msgid "The selected purchase invoice does not exist."
+msgstr "فاتورة الشراء المحددة غير موجودة."
+
+msgid "Select a supplier."
+msgstr "اختر مورّدًا."
+
+msgid "Quantity must be greater than zero."
+msgstr "يجب أن تكون الكمية أكبر من صفر."
+
+msgid "Stock conversion factor must be greater than zero."
+msgstr "يجب أن يكون معامل تحويل المخزون أكبر من صفر."
+
+msgid "Every shift, running in sync."
+msgstr "كل وردية تسير بانسجام."
+
+msgid "Point of sale, inventory, and reporting—together in one workspace."
+msgstr "نقاط البيع والمخزون والتقارير، كلها في مساحة عمل واحدة."
+
+msgid "Welcome back"
+msgstr "مرحباً بعودتك"
+
+msgid "Sign in to continue to your workspace."
+msgstr "سجّل الدخول للمتابعة إلى مساحة العمل."
+
+msgid "Username"
+msgstr "اسم المستخدم"
+
+msgid "Invalid username or password."
+msgstr "اسم المستخدم أو كلمة المرور غير صحيحة."
+
+msgid "Cashier login PIN"
+msgstr "رمز PIN لتسجيل دخول الكاشير"
+
+msgid "Remove cashier login PIN"
+msgstr "إزالة رمز PIN لتسجيل دخول الكاشير"
+
+msgid "Set a new PIN or remove the current PIN, not both."
+msgstr "اختر تعيين رمز جديد أو إزالة الرمز الحالي، وليس كليهما."
+
+msgid "Optional 6-digit PIN for an eligible cashier to sign in at POS."
+msgstr ""
+"رمز PIN اختياري من 6 أرقام لتمكين الكاشير المخوّل من الدخول إلى نقطة البيع."
+
+msgid ""
+"Leave blank to keep the current PIN. Enter 6 digits to set or change it."
+msgstr "اتركه فارغاً للإبقاء على الرمز الحالي. أدخل 6 أرقام لتعيينه أو تغييره."
+
+msgid "A cashier login PIN requires an eligible cashier role."
+msgstr "يتطلب رمز دخول الكاشير تعيين دور كاشير مؤهل."
+
+msgid "Cashier sign in"
+msgstr "دخول الكاشير"
+
+msgid "Enter your username and 6-digit PIN to continue to POS."
+msgstr "أدخل اسم المستخدم ورمز PIN المكوّن من 6 أرقام للمتابعة إلى نقطة البيع."
+
+msgid "Invalid username or PIN."
+msgstr "اسم المستخدم أو رمز PIN غير صحيح."
+
+msgid "6-digit PIN"
+msgstr "رمز PIN من 6 أرقام"
+
+msgid "Continue to POS"
+msgstr "المتابعة إلى نقطة البيع"
+
+msgid "Use username and password instead"
+msgstr "استخدام اسم المستخدم وكلمة المرور بدلاً من ذلك"
+
+msgid "Sign in with cashier PIN"
+msgstr "تسجيل الدخول برمز PIN للكاشير"
+
+msgid "Switch cashier"
+msgstr "تبديل الكاشير"
+
+msgid "Login method"
+msgstr "طريقة تسجيل الدخول"
+
+msgid "User login"
+msgstr "دخول المستخدم"
+
+msgid "PIN login"
+msgstr "دخول PIN"
+
+msgid "Personal PIN"
+msgstr "رمز PIN الشخصي"
+
+msgid "Enter your personal PIN to continue to POS."
+msgstr "أدخل رمز PIN الشخصي للمتابعة إلى نقطة البيع."
+
+msgid "Enter personal PIN"
+msgstr "أدخل رمز PIN الشخصي"
+
+msgid "PIN keypad"
+msgstr "لوحة أرقام PIN"
+
+msgid "Digit 0"
+msgstr "الرقم 0"
+
+msgid "Digit 1"
+msgstr "الرقم 1"
+
+msgid "Digit 2"
+msgstr "الرقم 2"
+
+msgid "Digit 3"
+msgstr "الرقم 3"
+
+msgid "Digit 4"
+msgstr "الرقم 4"
+
+msgid "Digit 5"
+msgstr "الرقم 5"
+
+msgid "Digit 6"
+msgstr "الرقم 6"
+
+msgid "Digit 7"
+msgstr "الرقم 7"
+
+msgid "Digit 8"
+msgstr "الرقم 8"
+
+msgid "Digit 9"
+msgstr "الرقم 9"
+
+msgid "Delete last digit"
+msgstr "حذف الرقم الأخير"
+
+msgid "Invalid PIN."
+msgstr "رمز PIN غير صحيح."
+
+msgid "This PIN is already assigned to another user."
+msgstr "تم تعيين رمز PIN هذا لمستخدم آخر."
+
+#~ msgid "Sales Authorities"
+#~ msgstr "صلاحيات المبيعات"
+
+#~ msgid "Inventory Authorities"
+#~ msgstr "صلاحيات المخزون"
+
+#~ msgid "Manage Authorities"
+#~ msgstr "صلاحيات الإدارة"
+
+#~ msgid "Reports Authorities"
+#~ msgstr "صلاحيات التقارير"
+
+#~ msgid "Dashboard Authorities"
+#~ msgstr "صلاحيات لوحة التحكم"
+
+#~ msgid "Modified Discounts Authorities"
+#~ msgstr "صلاحيات الخصومات المعدلة"
+
+#~ msgid "Restaurant Authorities"
+#~ msgstr "صلاحيات المطعم"
+
+#~ msgid "Close own till"
+#~ msgstr "إغلاق الخزنة الخاصة"
+
+#~ msgid "Print till report"
+#~ msgstr "طباعة تقرير الخزنة"
+
+#~ msgid "View till variances"
+#~ msgstr "عرض فروقات الخزنة"
+
+#~ msgid "Edit cart"
+#~ msgstr "تعديل سلة المبيعات"
+
+#~ msgid "Apply discounts"
+#~ msgstr "تطبيق الخصومات"
+
+#~ msgid "Add and Edit Table"
+#~ msgstr "إضافة الطاولات وتعديلها"
+
+#~ msgid "Approve late returns"
+#~ msgstr "اعتماد المرتجعات المتأخرة"
+
+#~ msgid "Reprint Invoice"
+#~ msgstr "إعادة طباعة الفاتورة"
+
+#~ msgid "Cancel unpaid sales"
+#~ msgstr "إلغاء المبيعات غير المدفوعة"
+
+#~ msgid "Edit customers"
+#~ msgstr "تعديل بيانات العملاء"
+
+#~ msgid "Manage customer status"
+#~ msgstr "إدارة حالة العملاء"
+
+#~ msgid "Access Sales screen"
+#~ msgstr "دخول شاشة المبيعات"
+
+#~ msgid "View inventory"
+#~ msgstr "عرض المخزون"
+
+#~ msgid "Manage products"
+#~ msgstr "إدارة المنتجات"
+
+#~ msgid "Manage suppliers"
+#~ msgstr "إدارة الموردين"
+
+#~ msgid "Create purchases"
+#~ msgstr "إنشاء فواتير المشتريات"
+
+#~ msgid "Post purchases"
+#~ msgstr "ترحيل المشتريات"
+
+#~ msgid "Perform inventory spot checks"
+#~ msgstr "تنفيذ جرد المخزون"
+
+#~ msgid "View inventory costs"
+#~ msgstr "عرض تكاليف المخزون"
+
+#~ msgid "View system settings"
+#~ msgstr "عرض إعدادات النظام"
+
+#~ msgid "Edit system settings"
+#~ msgstr "تعديل إعدادات النظام"
+
+#~ msgid "Create roles"
+#~ msgstr "إنشاء الأدوار"
+
+#~ msgid "Add user"
+#~ msgstr "إضافة مستخدم"
+
+#~ msgid "Manage tills and treasury"
+#~ msgstr "إدارة الخزن والخزينة"
+
+#~ msgid "View Cost Adjustment History"
+#~ msgstr "عرض سجل تعديلات التكلفة"
+
+#~ msgid "View Tills Report"
+#~ msgstr "عرض تقرير الخزن"
+
+#~ msgid "View Voids & Returns Report"
+#~ msgstr "عرض تقرير الإلغاءات والمرتجعات"
+
+#~ msgid "View dashboard"
+#~ msgstr "عرض لوحة التحكم"
+
+#~ msgid "Open and manage Modified Discounts"
+#~ msgstr "فتح وإدارة الخصومات المعدلة"
+
+#~ msgid "Access restaurant"
+#~ msgstr "دخول واجهة المطعم"
+
+#~ msgid "Void sent items without PIN"
+#~ msgstr "إلغاء الأصناف المرسلة دون رمز اعتماد"
+
+#~ msgid "Comp items without PIN"
+#~ msgstr "اعتماد الأصناف دون مقابل دون رمز اعتماد"
+
+#~ msgid "Apply discounts without PIN"
+#~ msgstr "تطبيق الخصومات دون رمز اعتماد"
+
+#~ msgid "Process returns without PIN"
+#~ msgstr "معالجة المرتجعات دون رمز اعتماد"
+
+#~ msgid "Manage menu"
+#~ msgstr "إدارة القائمة"
+
+#~ msgid "Manage Digital Menu Studio"
+#~ msgstr "إدارة استوديو القائمة الرقمية"
+
+#~ msgid "Assign printers to menu items"
+#~ msgstr "تخصيص الطابعات لأصناف القائمة"
